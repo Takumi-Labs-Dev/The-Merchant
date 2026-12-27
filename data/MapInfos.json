@@ -1,0 +1,16 @@
+[
+null,
+{"id":1,"expanded":true,"name":"MAP001","order":1,"parentId":0,"scrollX":411.55555555555554,"scrollY":320.8888888888889},
+{"id":2,"expanded":true,"name":"Shop_Morning","order":3,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":3,"expanded":false,"name":"Shop_Dawn","order":2,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":4,"expanded":false,"name":"Shop_Afternoon","order":5,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":5,"expanded":false,"name":"Shop_Night","order":6,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":6,"expanded":false,"name":"Shop_Midnight","order":7,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":7,"expanded":true,"name":"Tavern_Dawn","order":8,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":8,"expanded":false,"name":"Tavern_Morning","order":9,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":9,"expanded":false,"name":"Tavern_Noon","order":10,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":10,"expanded":false,"name":"Tavern_Afternoon","order":11,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":11,"expanded":false,"name":"Tavern_Night","order":12,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":12,"expanded":false,"name":"Tavern_Midnight","order":13,"parentId":1,"scrollX":0,"scrollY":0,"quick":false},
+{"id":13,"expanded":true,"name":"Shop_Noon","order":4,"parentId":1,"scrollX":0,"scrollY":0,"quick":false}
+]
