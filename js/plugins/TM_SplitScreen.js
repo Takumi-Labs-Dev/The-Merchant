@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Map on the left, side panel, swap, peek and join.
+ * @plugindesc [TM] v0.5 Map on the left, side panel, swap, peek and join.
  * @author Takumi Labs
  *
  * @help TM_SplitScreen.js
@@ -31,6 +31,9 @@
  *
  * ARRIVAL POINT: <tm:peek> in an event's Note box. Without it you arrive on
  * the <tm:door> tile. Going back puts you where you left from.
+ *
+ * ART: TM_CG (below this plugin) draws Lily. Without it, a drawn
+ * placeholder is shown.
  *
  * Saved data: $gameSystem.tm.split
  *
@@ -368,6 +371,9 @@ TM.SplitScreen = TM.SplitScreen || {};
             48, 48, x, y, size, size);
     };
 
+    // Changes when TM_CG's picture would, so a sprite knows to redraw
+    const artStamp = state => TM.CG ? TM.CG.stamp("lily", state) : "";
+
     // State name with her balloon after it
     const writeState = (bitmap, text, emote, x, y, width, size) => {
         write(bitmap, text, x, y, width - 34, size, "#ffd24a");
@@ -406,7 +412,7 @@ TM.SplitScreen = TM.SplitScreen || {};
         circle(0, -74, 30, "#e8c3a0"); // face
         shape("#6b7f5e", [[-34, -40], [34, -40], [62, 118], [-62, 118]]);
         shape("#e9e2d0", [[-20, 4], [20, 4], [34, 100], [-34, 100]]);
-        if (state === "serving") {
+        if (state === "serving" || state === "joined") {
             shape("#b9965a", [[26, -6], [92, -6], [86, 4], [32, 4]]);
             circle(58, -18, 12, "#c9b08a");
         } else if (state === "upselling") {
@@ -543,6 +549,9 @@ TM.SplitScreen = TM.SplitScreen || {};
             notice: $gameTemp._tmNotice || "",
             thumb: !!$gameTemp._tmThumb,
             art: balloonReady(),
+            cg: mode === "joined" ? artStamp("joined")
+                : mode === "lily"
+                    ? artStamp(view.roaming ? "wander" : view.state) : "",
             counter: mode === "joined" && TM.Shift.counterInfo
                 ? TM.Shift.counterInfo() : null,
             hover: this.buttonAt(TouchInput.x, TouchInput.y)
@@ -602,7 +611,7 @@ TM.SplitScreen = TM.SplitScreen || {};
         const art = Math.min(200, bottom - y - 12);
         if (art >= 80) {
             TM.SplitScreen.drawLily(bitmap, 12, bottom - art, width, art,
-                "serving");
+                "joined");
         }
     };
 
@@ -725,7 +734,8 @@ TM.SplitScreen = TM.SplitScreen || {};
         if (!this.visible) return;
         const view = TM.Lily.view();
         const missed = $gameTemp._tmMissed || [];
-        const key = JSON.stringify([view, missed, balloonReady()]);
+        const key = JSON.stringify([view, missed, balloonReady(),
+            artStamp(view.state)]);
         if (key !== this._key) {
             this._key = key;
             this.redraw(view, missed);
