@@ -7,3 +7,4 @@
 !js/plugins/tm_*.js
 !data/*.json
 !docs/**
+!img/tm_cg/**

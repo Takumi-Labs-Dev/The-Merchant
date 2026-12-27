@@ -1,0 +1,43 @@
+{
+  "canvas": { "width": 436, "height": 572 },
+  "folder": "img/tm_cg/",
+  "cardAspect": 0.95,
+  "layerOrder": ["hairback", "body", "under", "outfit", "face", "hair", "acc", "fx"],
+  "poseLayers": ["body", "under", "outfit"],
+  "poses": ["standing", "serving", "leaning", "seated"],
+  "characters": {
+    "lily": {
+      "folder": "lily",
+      "placeholder": true,
+      "card": { "x": 0, "y": 0, "width": 436, "height": 353 },
+      "head": {
+        "standing": [0, 0],
+        "serving": [6, 2],
+        "leaning": [34, 24],
+        "seated": [0, 62]
+      },
+      "overrides": [],
+      "parts": { "body": "base", "under": "basic", "hair": "default", "hairback": "default", "acc": "ribbon" },
+      "outfit": "work",
+      "outfits": ["work", "showy"],
+      "expressions": ["neutral", "smile", "wink", "laugh", "closed", "curious", "happy"],
+      "overlays": ["blush", "sweat", "sparkle"],
+      "tiredOverlay": "sweat",
+      "states": {
+        "idle":        { "pose": "standing", "expression": "neutral" },
+        "serving":     { "pose": "serving",  "expression": "smile" },
+        "upselling":   { "pose": "leaning",  "expression": "wink", "overlays": ["sparkle"] },
+        "interaction": { "pose": "seated",   "expression": "laugh", "overlays": ["blush"] },
+        "closed":      { "pose": "seated",   "expression": "closed", "opacity": 160 },
+        "wander":      { "pose": "standing", "expression": "curious" },
+        "joined":      { "pose": "serving",  "expression": "happy" }
+      },
+      "frames": {
+        "face_neutral": { "fps": 8, "sequence": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2] },
+        "face_smile":   { "fps": 8, "sequence": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2] },
+        "face_curious": { "fps": 8, "sequence": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2] },
+        "fx_sweat":     { "fps": 3, "sequence": [1,2] }
+      }
+    }
+  }
+}
