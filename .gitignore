@@ -1,0 +1,9 @@
+*
+!*/
+!.gitignore
+!CLAUDE.md
+!js/plugins.js
+!js/plugins/TM_*.js
+!js/plugins/tm_*.js
+!data/*.json
+!docs/**
