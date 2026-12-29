@@ -1,5 +1,5 @@
 **Tʜᴇ Mᴇʀᴄʜᴀɴᴛ — Bᴇᴛᴀ Rᴏᴀᴅᴍᴀᴘ**
-*Dᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ Tᴀᴋᴜᴍɪ Lᴀʙs · Dᴇᴠᴇʟᴏᴘᴍᴇɴᴛ sᴛᴀʀᴛᴇᴅ Dᴇᴄ 23, 2026 · Uᴘᴅᴀᴛᴇᴅ Dᴇᴄ 28*
+*Dᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ Tᴀᴋᴜᴍɪ Lᴀʙs · Dᴇᴠᴇʟᴏᴘᴍᴇɴᴛ sᴛᴀʀᴛᴇᴅ Dᴇᴄ 23, 2026 · Uᴘᴅᴀᴛᴇᴅ Dᴇᴄ 29*
 
 > Tʜᴇ ʙᴇᴛᴀ ғᴏᴄᴜsᴇs ᴏɴ ᴛʜᴇ sʜᴏᴘ ᴀɴᴅ ᴛᴀᴠᴇʀɴ. Wᴇ'ʀᴇ ʀᴜɴɴɪɴɢ ᴀʜᴇᴀᴅ, sᴏ ᴅᴀᴛᴇs ᴀʀᴇ ʟᴀᴛᴇsᴛ ᴛᴀʀɢᴇᴛs ᴀɴᴅ ᴍᴀʏ ᴍᴏᴠᴇ ᴇᴀʀʟɪᴇʀ.
 
@@ -25,16 +25,17 @@
 `Dec 27` · Join her, or call her to you ✅
 `Dec 27` · Lily walks, serves and wanders off-shift ✅
 `Dec 28` · Skill trees: 60 skills for you, 120 for Lily (🔞 included) 🔶 *built, now testing*
-`Jan 29 – Feb 4` · Layered CG art (7d) ⬜
-`Feb 5–10` · Full Lily auto-serving (6d) 🔶 *early version playable*
-`Feb 11–16` · Character creation & trait stats (6d) ⬜
-`Feb 17–21` · Outfit system, changed at Dawn (5d) ⬜
-`Feb 22–28` · Decision cards & Let Her Decide (7d) ⬜
+`Dec 28` · Layered art system ✅ *placeholder art*
+`Jan 29 – Feb 3` · Full Lily auto-serving (6d) 🔶 *early version playable*
+`Feb 4–9` · Character creation & trait stats (6d) ⬜
+`Feb 10–14` · Outfit system, changed at Dawn (5d) ⬜
+`Feb 15–21` · Decision cards & Let Her Decide (7d) ⬜
 
 **Pʜᴀsᴇ 4 · Bᴇᴛᴀ Rᴇʟᴇᴀsᴇ**
-`Mar 1–5` · Save/load, menus & tutorial (5d) 🔶 *theme & sounds done*
-`Mar 6–26` · 🔞 Heat, regulars & private scenes (21d) ⬜
-`Mar 27 – Apr 2` · Balance & bug-fix week (7d) ⬜
+`Feb 22–26` · Save/load, menus & tutorial (5d) 🔶 *theme & sounds done*
+`Feb 27 – Mar 19` · 🔞 Heat, regulars & private scenes (21d) ⬜
+`Mar 20–26` · Balance & bug-fix week (7d) ⬜
+`Mar 27 – Apr 2` · Final art & CGs (7d) ⬜
 `Apr 3–5` · Build packaging & beta launch ⬜
 
 **Bᴇᴛᴀ Wɪʟʟ Iɴᴄʟᴜᴅᴇ**
@@ -77,4 +78,4 @@ __Together__ · Shared Tea, Shoulder Rub, Sweet Words, Evening Bath, Practice Ru
 • 🔞 Named characters and their scenes, starting with Mirela
 • 🔞 Scene replay log
 
-*🔞 Cᴏɴᴛᴀɪɴs 18+ ᴄᴏɴᴛᴇɴᴛ. Aʟʟ ᴄʜᴀʀᴀᴄᴛᴇʀs ᴀʀᴇ ᴀᴅᴜʟᴛs.*
+*🔞 Cᴏɴᴛᴀɪɴs 18+ ᴄᴏɴᴛᴇɴᴛ. Aʟʟ ᴄʜᴀʀᴀᴄᴛᴇʀs ᴀʀᴇ ᴀᴅᴜʟᴛs.*

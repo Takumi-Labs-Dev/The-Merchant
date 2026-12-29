@@ -26,6 +26,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - All saved data lives under $gameSystem.tm.
 - Plugins are prefixed TM_. Not yet built: TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
 - Tunable numbers and lists go in plugin parameters or JSON data files.
+- Final art and CGs come last in the beta, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). StrainPenalty is 0 until TM_Scenes is built.
 - Skill effects come from TM.Skills (mod, flat and its hooks). New code keeps calling them.
 - All characters are adults.
