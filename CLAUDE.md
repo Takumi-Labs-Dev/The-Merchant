@@ -3,7 +3,7 @@
 The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx and docs/The_Merchant_Alpha_Prompts.docx. Discord embeds are in docs/embeds/. Where a task message conflicts with the plan, the message wins.
 
 ## Beta scope
-- Beta release date: January 10, 2027. Game plan section 18 lists what can move to a beta update.
+- Beta release date: January 10, 2027. All 13 beta steps ship then. Game plan section 18 has the test rounds.
 - The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries and dungeon trips, Lily's four-chapter story with quests, my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
 - I am a merchant. I never enter a dungeon or fight. Mercenaries I hire do that, off screen, as saved data. No dungeon maps or battles.
 - Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental and tabs.
