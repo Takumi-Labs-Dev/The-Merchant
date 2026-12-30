@@ -3251,12 +3251,24 @@ TM.Stock = TM.Stock || {};
                 if (TM.Lily && TM.Lily.setRoom) {
                     TM.Lily.setRoom(TM.Shift.stationHere());
                 }
+                const owed = sleep.autosave;
                 if (sleep.mine) next("beside");
                 else $gameTemp._tmSleep = null;
+                if (owed) SceneManager._scene.requestAutosave();
             }
         } else if (!sleep.mine || !playerOn(sleep.mine) || TM.Time.shift()) {
             $gameTemp._tmSleep = null; // you got up, so does she
         }
+    };
+
+    // MZ autosaves when a map opens. The save keeps the screen's brightness,
+    // so while it is dark the autosave waits until the fade-in has finished.
+    const _shouldAutosaveForSleep = Scene_Map.prototype.shouldAutosave;
+    Scene_Map.prototype.shouldAutosave = function() {
+        const should = _shouldAutosaveForSleep.call(this);
+        if (!should || !resting()) return should;
+        $gameTemp._tmSleep.autosave = true;
+        return false;
     };
 
     const _canMoveForSleep = Game_Player.prototype.canMove;
