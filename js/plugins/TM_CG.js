@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Layered character art: pose, outfit, expression.
+ * @plugindesc [TM] v0.2 Layered character art: pose, outfit, expression.
  * @author Takumi Labs
  * @base TM_SplitScreen
  * @orderAfter TM_SplitScreen
@@ -43,6 +43,7 @@
  * by clear; pass null to any setter to reset just that one.
  *
  * FOR OTHER PLUGINS
+ *   TM.CG.outfit(characterId)         the chosen outfit id
  *   TM.CG.draw(bitmap, x, y, width, height, characterId, state)
  *   TM.CG.stamp(characterId, state)   changes when the picture would change
  *   TM.CG.current(characterId, state) pose, expression, outfit, overlays
@@ -161,7 +162,17 @@ TM.CG = TM.CG || {};
     //-------------------------------------------------------------------------
     // What to show
     //-------------------------------------------------------------------------
-    // STAND-IN until the real TM_Lily: she is tired below TM_Lily's limit
+    TM.CG.outfit = id => {
+        const data = config() && character(id);
+        return saved(id).outfit || (data ? data.outfit : null);
+    };
+
+    // TM_Lily saves the pose of her shift; other states use the data file
+    const savedPose = (id, state) => id === "lily" && state !== "wander" &&
+        state !== "joined" && TM.Lily && TM.Lily.pose && TM.Time &&
+        TM.Time.day ? TM.Lily.pose() : null;
+
+    // She is tired below TM_Lily's limit
     const isTired = id => {
         if (id !== "lily" || !(TM.Lily && TM.Lily.view && TM.Time &&
             TM.Time.day && TM.Shift)) return false;
@@ -178,7 +189,7 @@ TM.CG = TM.CG || {};
             overlays.push(data.tiredOverlay);
         }
         return {
-            pose: mine.pose || base.pose,
+            pose: mine.pose || savedPose(id, state) || base.pose,
             expression: mine.expression || base.expression,
             outfit: mine.outfit || data.outfit,
             overlays: [...new Set(overlays)],

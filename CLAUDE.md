@@ -12,12 +12,12 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 
 ## Current plugins (load order)
 - TM_SplitScreen v0.5: side panel, swap, peek, join, call Lily
-- TM_CG v0.1: layered character art (data/TM_CG.json, img/tm_cg/)
+- TM_CG v0.2: layered character art (data/TM_CG.json, img/tm_cg/)
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
 - TM_Stock v0.4: stock, prices, restock, cash box (data/TM_Items.json)
 - TM_Shift v0.11: shop and tavern shifts, queue, orders, bed, time-of-day maps
-- TM_Lily v0.3: STAND-IN for Lily, to be replaced
+- TM_Lily v0.4: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.1: skill trees, XP, your stamina (data/TM_Skills.json)
 - TM_UI v0.2: theme, sounds, sparkle
 
@@ -28,6 +28,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - Tunable numbers and lists go in plugin parameters or JSON data files.
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). StrainPenalty is 0 until TM_Scenes is built.
 - Skill effects come from TM.Skills (mod, flat and its hooks). New code keeps calling them.
+- Real layered CG art is made last; keep the placeholders until then.
 - All characters are adults.
 
 ## How to work
