@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.11 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.12 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -31,10 +31,21 @@
  * order. Fetch it, face them again to serve. They eat until your next
  * delivery (or leave at once if nobody else is waiting), line up at the
  * bell, and you charge them there.
+ * On your own, "Take orders" on the orders panel walks you to everyone
+ * seated and back. A direction key or a tap on the map stops it.
+ *
+ * SERVING: stand across the counter from the customer (or one tile to the
+ * side) and the conversation opens when they arrive. After "Not yet", step
+ * away and back, or press OK.
  * Dishes and their times of day are in data/TM_Items.json. "src" is the
  * picture's x, y, width, height on the tile sheet.
  *
- * BED: plugin command "Use bed" (next time slot, or sleep).
+ * BED: plugin command "Use bed" (next time slot, or sleep). Sleeping puts
+ * you and Lily on the bed events, side by side, and you wake there at Dawn.
+ *
+ * LILY'S ROAMING AREA: paint region 1 (plugin parameter) on the floor where
+ * she may walk when there is no shift. Each time-of-day map has its own. If
+ * only one station's map for the time is painted, she is at that station.
  *
  * LILY (needs TM_Lily and TM_SplitScreen)
  *   <tm:lily>            optional, on either map: where Lily waits. Without
@@ -98,6 +109,7 @@
  *   TM.Shift.samePlace(a, b)        true for time variants of one map
  *   TM.Shift.whyStay()              why you cannot step away now, or null
  *   TM.Shift.join(lilyQueue)        close your station and take hers
+ *   TM.Shift.takeOrders()           walk the tavern and take orders
  *   TM.Shift.callLily()             close her station; she helps at yours
  *   TM.Shift.stationHere()          "shop", "tavern" or null for this map
  *   TM.Shift.isOccupied(x, y)       someone or a chair blocks the player
@@ -203,6 +215,14 @@
  * @param lookMage
  * @default People4:0,People4:1
  *
+ * @param roamRegion
+ * @text Lily's roaming region
+ * @desc Paint this region ID where Lily may roam. One area per map.
+ * @type number
+ * @min 1
+ * @max 255
+ * @default 1
+ *
  * @param walkSpeed
  * @text Customer walk speed
  * @type number
@@ -279,6 +299,7 @@ TM.Stock = TM.Stock || {};
             ? fallback : Number(params[key]);
 
     const COUNTS = { 1: num("count1", 4), 2: num("count2", 6), 3: num("count3", 8) };
+    const ROAM_REGION = num("roamRegion", 1);
     const WALK_SPEED = num("walkSpeed", 4);
     const ENTRY_MIN = num("entryDelayMin", 90);
     const ENTRY_MAX = Math.max(ENTRY_MIN, num("entryDelayMax", 210));
@@ -1433,11 +1454,53 @@ TM.Stock = TM.Stock || {};
         !!TM.Lily.room && TM.Shift.stationHere() === TM.Lily.room();
 
     // Floor without events, chairs or you
-    const canRoam = (x, y) => $gameMap.isValid(x, y) && !isSolid(x, y) &&
+    const openForRoam = (x, y) => $gameMap.isValid(x, y) && !isSolid(x, y) &&
         !chairAt(x, y) && !playerOn({ x, y }) &&
         $gameMap.events().every(e => e.x !== x || e.y !== y);
 
+    // Her painted area (region ID in the map editor). Empty if not painted.
+    const areaTiles = () => {
+        const tiles = [];
+        for (let y = 0; y < $gameMap.height(); y++) {
+            for (let x = 0; x < $gameMap.width(); x++) {
+                if ($gameMap.regionId(x, y) === ROAM_REGION) {
+                    tiles.push({ x, y, face: 0 });
+                }
+            }
+        }
+        return tiles;
+    };
+    const canRoam = (x, y) => openForRoam(x, y) &&
+        (areaTiles().length === 0 || $gameMap.regionId(x, y) === ROAM_REGION);
+
+    // Stations whose map for this time has a painted area
+    const roamScan = () => ["shop", "tavern"].filter(station => {
+        const id = TM.Shift.stationMap(station);
+        const map = id > 0 && window["$dataTmRoam" + id];
+        if (!map) return false;
+        const size = map.width * map.height;
+        return map.data.slice(size * 5, size * 6).includes(ROAM_REGION);
+    });
+    TM.Shift.roamStations = roamScan;
+
+    // Unloaded maps are read once, to know which have a painted area
+    const _Scene_Boot_start = Scene_Boot.prototype.start;
+    Scene_Boot.prototype.start = function() {
+        _Scene_Boot_start.call(this);
+        for (const info of $dataMapInfos.filter(Boolean)) {
+            if (/^(shop|tavern)(_|$)/i.test(info.name) ||
+                [num("shopMapId", 0), num("tavernMapId", 0)]
+                    .includes(info.id)) {
+                DataManager.loadDataFile("$dataTmRoam" + info.id,
+                    "Map%1.json".format(info.id.padZero(3)));
+            }
+        }
+    };
+
     const roamTiles = (cx, cy, reach) => {
+        const area = areaTiles().filter(t => (t.x !== cx || t.y !== cy) &&
+            openForRoam(t.x, t.y));
+        if (area.length > 0) return area;
         const tiles = [];
         for (let y = cy - reach; y <= cy + reach; y++) {
             for (let x = cx - reach; x <= cx + reach; x++) {
@@ -1453,6 +1516,8 @@ TM.Stock = TM.Stock || {};
     };
 
     const roamStart = () => {
+        const area = areaTiles().filter(t => openForRoam(t.x, t.y));
+        if (area.length > 0) return randomOf(area);
         const mark = marker("lily");
         if (mark && !playerOn(standTile(mark))) return standTile(mark);
         const middle = [Math.floor($gameMap.width() / 2),
@@ -1551,11 +1616,43 @@ TM.Stock = TM.Stock || {};
         }
     };
 
+    const sleepingLily = (data, look, tile) => {
+        if (!data.lily) data.lily = newLily(look, tile);
+        const actor = data.lily;
+        if (!actor._woke || tileKey(actor) !== tileKey(tile)) {
+            actor.locate(tile.x, tile.y);
+            actor.setDirection(2);
+            actor._path = [];
+            actor._goal = null;
+            actor._claim = tileKey(tile);
+            actor._woke = true;
+            actor._roamWait = 90;
+        }
+        actor.update();
+    };
+
+    // Up for the day but needed in the other room: out through the door
+    const leaveRoom = data => {
+        const actor = data.lily;
+        const door = nearestDoor(actor, markers("door"));
+        actor._claim = null;
+        actor._face = 0;
+        actor.setGoal(door.x, door.y);
+        actor.update();
+        if (actor.hasArrived()) data.lily = null;
+    };
+
     const updateLily = (data, queue, waiting) => {
         hideLilyMarker();
         const look = TM.Lily && TM.Lily.look ? TM.Lily.look() : null;
         if (data.lily && look && data.lily._lookKey !== look.join()) {
             data.lily = null;
+        }
+        const sleep = $gameTemp._tmSleep;
+        if (sleep && sleep.stage !== "lie") { // beside you in bed
+            $gameTemp._tmLilySpot = null;
+            if (look && sleep.hers) sleepingLily(data, look, sleep.hers);
+            return;
         }
         const spot = $gameTemp._tmLilySpot;
         if (spot && !TM.Time.shift()) {
@@ -1576,6 +1673,8 @@ TM.Stock = TM.Stock || {};
             if (look && roamsHere()) {
                 roam(data, look);
                 if (data.lily) lilyFeels(data);
+            } else if (data.lily && data.lily._woke && markers("door")[0]) {
+                leaveRoom(data);
             } else {
                 data.lily = null;
             }
@@ -2899,19 +2998,56 @@ TM.Stock = TM.Stock || {};
         this._key = "";
     };
 
+    // "Take orders", on the right of the panel heading
+    const BUTTON = { y: 3, width: 124, height: 26 };
+
+    Sprite_TmOrders.prototype.updateButton = function() {
+        const show = TM.Shift.canTakeOrders() && !$gameMessage.isBusy() &&
+            !$gameTemp._tmSwapView;
+        const x = this.bitmap.width - BUTTON.width - 12;
+        const lx = TouchInput.x - this.parent.x - x;
+        const ly = TouchInput.y - this.y - BUTTON.y;
+        const over = show && lx >= 0 && lx < BUTTON.width &&
+            ly >= 0 && ly < BUTTON.height;
+        if (over && TouchInput.isTriggered() && TM.Shift.takeOrders()) {
+            SoundManager.playOk();
+        }
+        return { show, over, x };
+    };
+
+    Sprite_TmOrders.prototype.drawButton = function(button) {
+        if (!button.show) return;
+        const bitmap = this.bitmap;
+        if (TM.Theme) {
+            TM.Theme.button(bitmap, button.x, BUTTON.y, BUTTON.width,
+                BUTTON.height, "Take orders", true, button.over);
+        } else {
+            bitmap.fillRect(button.x, BUTTON.y, BUTTON.width, BUTTON.height,
+                button.over ? "#77654c" : "#5a4c3a");
+            bitmap.fontSize = 17;
+            bitmap.drawText("Take orders", button.x, BUTTON.y, BUTTON.width,
+                BUTTON.height, "center");
+        }
+    };
+
     Sprite_TmOrders.prototype.update = function() {
         Sprite.prototype.update.call(this);
         const queue = tavernQueue();
+        const button = queue ? this.updateButton() : { show: false };
         const rows = queue ? orderRows(queue) : [];
         const faces = rows.map(c => ImageManager.loadCharacter(c.sheet));
         const key = JSON.stringify([queue && queue.tray, isJoined(queue),
             rows.map(c => [c.id, c.stage, c.got]),
             queue && isJoined(queue) && rows[0] && nextStep(rows[0]),
-            faces.every(f => f.isReady()), foodBitmap().isReady()]);
+            faces.every(f => f.isReady()), foodBitmap().isReady(),
+            button.show, button.over]);
         if (key === this._key) return;
         this._key = key;
         this.bitmap.clear();
-        if (queue) this.drawOrders(queue, rows, faces);
+        if (queue) {
+            this.drawOrders(queue, rows, faces);
+            this.drawButton(button);
+        }
     };
 
     Sprite_TmOrders.prototype.text = function(text, x, y, size, width) {
@@ -3012,7 +3148,7 @@ TM.Stock = TM.Stock || {};
     //-------------------------------------------------------------------------
     // Bed: skip to the next slot, or sleep
     //-------------------------------------------------------------------------
-    const bedDialog = () => {
+    const bedDialog = bedId => {
         let done = false;
         return () => {
             if (done) return false;
@@ -3035,10 +3171,343 @@ TM.Stock = TM.Stock || {};
                 if (value === "rest" && TM.Time.advance() && TM.Skills) {
                     TM.Skills.rest();
                 }
-                if (value === "sleep") TM.Time.endDay();
+                if (value === "sleep") {
+                    $gameTemp._tmSleep = { stage: "lie", t: 0, bed: bedId };
+                }
             });
             return true;
         };
+    };
+
+    //-------------------------------------------------------------------------
+    // Sleeping: you both get into bed, the screen fades, you wake at Dawn.
+    // Display only, except for the one TM.Time.endDay() call.
+    //-------------------------------------------------------------------------
+    const ZZZ_FRAMES = 100;
+    const DARK_FRAMES = 60;
+    const BED_FADE = 45;
+
+    const isBed = event => (event.event().pages || []).some(page =>
+        page.list.some(cmd => cmd.code === 357 &&
+            /TM_Shift$/.test(cmd.parameters[0]) &&
+            cmd.parameters[1] === "useBed"));
+
+    // Your bed tile and hers: side by side if the bed is that wide
+    const bedTiles = id => {
+        const beds = $gameMap.events().filter(isBed);
+        const mine = beds.find(b => b.eventId() === id) || beds[0];
+        if (!mine) return null;
+        const next = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) =>
+            beds.find(b => b.x === mine.x + dx && b.y === mine.y + dy))
+            .find(Boolean);
+        const hers = next ? { x: next.x, y: next.y }
+            : freeBeside(mine.x, mine.y, [4, 6, 2, 8]);
+        return { mine: { x: mine.x, y: mine.y }, hers };
+    };
+
+    const resting = () => !!$gameTemp._tmSleep &&
+        $gameTemp._tmSleep.stage !== "beside";
+
+    const updateSleep = () => {
+        const sleep = $gameTemp._tmSleep;
+        if (!sleep) return;
+        sleep.t += 1;
+        const next = stage => Object.assign(sleep, { stage, t: 0 });
+        const balloons = id => {
+            $gameTemp.requestBalloon($gamePlayer, id);
+            if (crowd().lily) $gameTemp.requestBalloon(crowd().lily, id);
+        };
+        if (sleep.stage === "lie") {
+            if ($gameMessage.isBusy() || $gameMap.isEventRunning()) return;
+            const tiles = bedTiles(sleep.bed);
+            if (tiles) {
+                $gamePlayer.locate(tiles.mine.x, tiles.mine.y);
+                $gamePlayer.setDirection(2);
+                sleep.mine = tiles.mine;
+                sleep.hers = tiles.hers;
+            }
+            $gameTemp.clearDestination();
+            next("zzz");
+        } else if (sleep.stage === "zzz") {
+            if (sleep.t === 2) balloons(10); // she is on screen by now
+            if (sleep.t >= ZZZ_FRAMES) {
+                $gameScreen.startFadeOut(BED_FADE);
+                next("dark");
+            }
+        } else if (sleep.stage === "dark") {
+            if (sleep.t < DARK_FRAMES) return;
+            if (TM.Time.endDay() && needsSwap()) {
+                $gamePlayer.reserveTransfer($gameMap.mapId(),
+                    $gamePlayer.x, $gamePlayer.y, 2, 2);
+            }
+            next("wake");
+        } else if (sleep.stage === "wake") {
+            if ($gamePlayer.isTransferring()) {
+                sleep.t = 0;
+            } else if (sleep.t === 20) {
+                $gameScreen.startFadeIn(BED_FADE);
+            } else if (sleep.t >= 20 + BED_FADE) {
+                balloons(1);
+                if (TM.Lily && TM.Lily.setRoom) {
+                    TM.Lily.setRoom(TM.Shift.stationHere());
+                }
+                const owed = sleep.autosave;
+                if (sleep.mine) next("beside");
+                else $gameTemp._tmSleep = null;
+                if (owed) SceneManager._scene.requestAutosave();
+            }
+        } else if (!sleep.mine || !playerOn(sleep.mine) || TM.Time.shift()) {
+            $gameTemp._tmSleep = null; // you got up, so does she
+        }
+    };
+
+    // MZ autosaves when a map opens. The save keeps the screen's brightness,
+    // so while it is dark the autosave waits until the fade-in has finished.
+    const _shouldAutosaveForSleep = Scene_Map.prototype.shouldAutosave;
+    Scene_Map.prototype.shouldAutosave = function() {
+        const should = _shouldAutosaveForSleep.call(this);
+        if (!should || !resting()) return should;
+        $gameTemp._tmSleep.autosave = true;
+        return false;
+    };
+
+    const _canMoveForSleep = Game_Player.prototype.canMove;
+    Game_Player.prototype.canMove = function() {
+        return !resting() && _canMoveForSleep.call(this);
+    };
+
+    const _isMenuCalledForSleep = Scene_Map.prototype.isMenuCalled;
+    Scene_Map.prototype.isMenuCalled = function() {
+        return !resting() && _isMenuCalledForSleep.call(this);
+    };
+
+    //-------------------------------------------------------------------------
+    // Walking for you (take orders). One step at a time, never through
+    // anything you could not walk through yourself.
+    //-------------------------------------------------------------------------
+    // The shortest way to any goal tile: {first: direction of the first step,
+    // 0 if already there, steps}, or null if none can be reached
+    const wayTo = goals => {
+        const wanted = new Set(goals.map(tileKey));
+        const start = { x: $gamePlayer.x, y: $gamePlayer.y,
+            first: 0, steps: 0 };
+        const seen = new Set([tileKey(start)]);
+        const open = [start];
+        while (open.length > 0) {
+            const here = open.shift();
+            if (wanted.has(tileKey(here))) return here;
+            for (const d of [2, 4, 6, 8]) {
+                if (!$gamePlayer.canPass(here.x, here.y, d)) continue;
+                const x = $gameMap.roundXWithDirection(here.x, d);
+                const y = $gameMap.roundYWithDirection(here.y, d);
+                if (seen.has(x + "," + y)) continue;
+                seen.add(x + "," + y);
+                open.push({ x, y, first: here.first || d,
+                    steps: here.steps + 1 });
+            }
+        }
+        return null;
+    };
+
+    // Tiles you can talk to x, y from: beside it, or across a table
+    const reachTiles = (x, y) => {
+        const tables = furniture();
+        const tiles = [];
+        for (const d of [2, 4, 6, 8]) {
+            const near = stepFrom({ x, y }, d);
+            const across = tables.has(tileKey(near)) ||
+                $gameMap.isCounter && $gameMap.isCounter(near.x, near.y);
+            tiles.push(across ? stepFrom({ x, y }, d, 2) : near);
+        }
+        return tiles.filter(t => $gameMap.isValid(t.x, t.y));
+    };
+
+    const directionTo = (x, y) => {
+        const dx = x - $gamePlayer.x;
+        const dy = y - $gamePlayer.y;
+        return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 6 : 4)
+            : (dy > 0 ? 2 : 8);
+    };
+
+    //-------------------------------------------------------------------------
+    // Where you stand to serve: across the counter from the customer
+    //-------------------------------------------------------------------------
+    // Direction from the customer to the counter
+    const counterToward = mark => {
+        const tile = standTile(mark);
+        return tile.face || [8, 2, 4, 6].find(d =>
+            isSolid(stepFrom(tile, d).x, stepFrom(tile, d).y) &&
+            openFloor(stepFrom(tile, d, 2))) || 8;
+    };
+
+    // Straight across the counter, or one tile to either side of that
+    const behindCounter = (customer, toward) => {
+        const spot = stepFrom(customer, toward, 2);
+        const dx = $gamePlayer.x - spot.x;
+        const dy = $gamePlayer.y - spot.y;
+        return toward === 8 || toward === 2
+            ? dy === 0 && Math.abs(dx) <= 1
+            : dx === 0 && Math.abs(dy) <= 1;
+    };
+
+    // The customer who has reached the counter for you, or null
+    const atYourCounter = () => {
+        const mark = marker("counter");
+        if (!mark) return null;
+        const queue = TM.Shift.queue();
+        if (!queue || !onThisMap(queue)) return null;
+        const shop = queue.station === "shop";
+        if (!shop && isJoined(queue)) return null; // she takes payments
+        const c = shop ? myCustomer(queue) : payers(queue)[0];
+        const actor = c && crowd().actors[c.id];
+        const spot = shop ? standTile(mark) : lineSpot(0);
+        const there = !!actor && !!spot && actor.hasArrived() &&
+            actor.x === spot.x && actor.y === spot.y &&
+            (shop || tileKey(actor) !== c.seat);
+        return { customer: there ? c : null, shop,
+            tile: spot, toward: shop ? counterToward(mark) : 8 };
+    };
+
+    const STILL_FRAMES = 12;
+
+    // Opens the conversation by itself. After "Not yet" it stays closed for
+    // that customer until you step away.
+    const watchCounter = () => {
+        if ($gameTemp._tmRound || $gameTemp._tmSleep) return;
+        const here = atYourCounter();
+        if (!here || !here.tile ||
+            !behindCounter(here.tile, here.toward)) {
+            $gameTemp._tmAsked = null;
+            $gameTemp._tmStill = 0;
+            return;
+        }
+        if (!here.customer || $gameTemp._tmAsked === here.customer) return;
+        const busy = $gameMessage.isBusy() || $gameMap.isEventRunning() ||
+            $gameTemp._tmDialog || $gameTemp._tmLater ||
+            $gameTemp._tmSwapView || $gamePlayer.isMoving() ||
+            $gamePlayer.isTransferring() || Input.dir4 ||
+            $gameTemp.isDestinationValid();
+        $gameTemp._tmStill = busy ? 0 : ($gameTemp._tmStill || 0) + 1;
+        if ($gameTemp._tmStill < STILL_FRAMES) return;
+        $gameTemp._tmStill = 0;
+        $gameTemp._tmAsked = here.customer;
+        $gamePlayer.setDirection(10 - here.toward);
+        if (here.shop) $gameTemp._tmDialog = serveDialog();
+        else charge();
+    };
+
+    //-------------------------------------------------------------------------
+    // Take orders (solo tavern): you walk to everyone seated, then back
+    // behind the counter. Serving stays one table at a time.
+    //-------------------------------------------------------------------------
+    const ORDER_PAUSE = 24;
+
+    const soloTavern = () => {
+        const queue = tavernQueue();
+        return queue && !isJoined(queue) && onThisMap(queue) ? queue : null;
+    };
+    const unordered = queue => TM.Queue.waiting(queue).filter(c => {
+        const actor = crowd().actors[c.id];
+        return c.stage === "seated" && !!actor && actor.hasArrived();
+    });
+
+    TM.Shift.canTakeOrders = () => {
+        const queue = soloTavern();
+        return !!queue && !$gameTemp._tmRound && unordered(queue).length > 0;
+    };
+
+    TM.Shift.takeOrders = () => {
+        if (!TM.Shift.canTakeOrders() || $gameMessage.isBusy() ||
+            $gameMap.isEventRunning()) return false;
+        const mark = marker("counter");
+        const line = lineSpot(0);
+        const back = mark && line ? stepFrom(line, 8, 2)
+            : { x: $gamePlayer.x, y: $gamePlayer.y };
+        $gameTemp.clearDestination();
+        $gameTemp._tmRound = { back, skip: [], wait: 0 };
+        return true;
+    };
+
+    const endRound = () => { $gameTemp._tmRound = null; };
+
+    const stopAsked = () => Input.dir4 > 0 || Input.isTriggered("cancel") ||
+        TouchInput.isCancelled() || (TouchInput.isTriggered() &&
+        TouchInput.x < (TM.SplitScreen && TM.SplitScreen.mapWidth
+            ? TM.SplitScreen.mapWidth() : Graphics.width));
+
+    // Their order, with no popup. Sold-out patrons leave with a notice.
+    const noteOrder = (queue, c) => {
+        const actor = crowd().actors[c.id];
+        if (PARTS.some(k => c.order[k] && obtainable(queue, c, k))) {
+            c.stage = "ordered";
+            sfx("order");
+            emote(actor, [3]);
+            return;
+        }
+        leave(queue, c, "soldout");
+        notice("Table " + c.table + " left: sold out.");
+        release(queue);
+        const done = closeIfDone();
+        if (done) sayShiftOver(done);
+    };
+
+    const updateRound = () => {
+        const round = $gameTemp._tmRound;
+        if (!round) return;
+        const queue = soloTavern();
+        if (!queue || $gameTemp._tmSwapView || stopAsked()) return endRound();
+        if ($gameMessage.isBusy() || $gameMap.isEventRunning() ||
+            $gamePlayer.isMoving() || $gamePlayer.isTransferring()) return;
+        $gameTemp.clearDestination();
+        if (round.wait > 0) {
+            round.wait -= 1;
+            return;
+        }
+        // Walk to one patron at a time: the nearest when you set off
+        const left = unordered(queue).filter(c => !round.skip.includes(c.id));
+        const goalsOf = c => {
+            const actor = crowd().actors[c.id];
+            return reachTiles(actor.x, actor.y);
+        };
+        let target = left.find(c => c.id === round.target);
+        if (!target) {
+            let best = Infinity;
+            for (const c of left) {
+                const way = wayTo(goalsOf(c));
+                if (way && way.steps < best) {
+                    best = way.steps;
+                    target = c;
+                }
+            }
+            if (!target && left.length > 0) { // none can be reached
+                round.skip.push(...left.map(c => c.id));
+            }
+            round.target = target ? target.id : null;
+        }
+        const way = wayTo(target ? goalsOf(target) : [round.back]);
+        if (!way) { // cannot get there
+            if (target) round.skip.push(target.id);
+            else endRound();
+        } else if (way.first > 0) {
+            $gamePlayer.moveStraight(way.first);
+        } else if (target) {
+            const actor = crowd().actors[target.id];
+            $gamePlayer.setDirection(directionTo(actor.x, actor.y));
+            noteOrder(queue, target);
+            round.wait = ORDER_PAUSE;
+        } else {
+            $gamePlayer.setDirection(2); // facing the counter
+            endRound();
+        }
+    };
+
+    const _updateForWalk = Game_Map.prototype.update;
+    Game_Map.prototype.update = function(sceneActive) {
+        _updateForWalk.call(this, sceneActive);
+        if (!sceneActive) return;
+        updateSleep();
+        updateRound();
+        watchCounter();
     };
 
     PluginManager.registerCommand(PLUGIN, "tavernBell", function() {
@@ -3051,7 +3520,7 @@ TM.Stock = TM.Stock || {};
     });
 
     PluginManager.registerCommand(PLUGIN, "useBed", function() {
-        openDialog(this, bedDialog());
+        openDialog(this, bedDialog(this.eventId()));
     });
 
     PluginManager.registerCommand(PLUGIN, "startShopShift", function() {

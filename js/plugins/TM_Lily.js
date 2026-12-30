@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Lily's station: saved state, tick, choices, pose.
+ * @plugindesc [TM] v0.5 Lily's station: saved state, tick, choices, pose.
  * @author Takumi Labs
  * @base TM_Shift
  * @orderAfter TM_Shift
@@ -17,7 +17,9 @@
  * and tavern reputation.
  *
  * When there is no shift she roams the shop or the tavern, one of them per
- * time slot. After a shift she starts where she worked.
+ * time slot. After a shift she starts where she worked. Paint her area with
+ * TM_Shift's roaming region: if only one station's map for the time has it,
+ * she is at that station.
  *
  * Her price choice depends on her skills, stamina, mood and outfit. Mood and
  * outfit also change her tips. Numbers and poses are in data/TM_Lily.json.
@@ -372,7 +374,15 @@ TM.Traits = TM.Traits || {};
         return d.roam;
     };
 
-    TM.Lily.room = () => roamState().station;
+    // If only one station has a painted area for this time, she is there
+    TM.Lily.room = () => {
+        const painted = TM.Shift.roamStations
+            ? TM.Shift.roamStations() : [];
+        return painted.length === 1 ? painted[0] : roamState().station;
+    };
+    TM.Lily.setRoom = station => {
+        if (station) roamState().station = station;
+    };
 
     // After a shift she is still in the room she worked in
     const followShift = d => {
