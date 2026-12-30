@@ -17,20 +17,22 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_CG v0.2: layered character art (data/TM_CG.json, img/tm_cg/)
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
-- TM_Stock v0.4: stock, prices, restock, cash box (data/TM_Items.json)
-- TM_Shift v0.12: shop and tavern shifts, queue, orders, bed, time-of-day maps
+- TM_Stock v0.5: stock, prices, restock, cash box (data/TM_Items.json)
+- TM_Shift v0.13: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.5: her station, choices and pose (data/TM_Lily.json)
-- TM_Skills v0.1: skill trees, XP, your stamina (data/TM_Skills.json)
+- TM_Skills v0.2: skill trees, XP, your stamina (data/TM_Skills.json)
+- TM_Craft v0.1: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_UI v0.2: theme, sounds, sparkle
 
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
 - All saved data lives under $gameSystem.tm. When a save from an older version loads, fill in what is missing.
-- Plugins are prefixed TM_. Not yet built: TM_Craft, TM_Mercs, TM_Battle, TM_Story, TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
+- Plugins are prefixed TM_. Not yet built: TM_Mercs, TM_Battle, TM_Story, TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
 - Tunable numbers and lists go in plugin parameters or JSON data files.
 - Mechanics come first in every release. Final art and CGs come last, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). StrainPenalty is 0 until TM_Scenes is built.
 - Skill effects come from TM.Skills (mod, flat and its hooks). New code keeps calling them.
+- Shop customers come for a display and pick any item on it (chosen by me). Goods added by plugins go through TM.Stock.addGoods, and materials through TM.Craft.give and take.
 - All characters are adults.
 
 ## How to work

@@ -144,19 +144,19 @@
       {"name": "Alchemist", "effect": "Unlock advanced recipes.", "stats": {"Potions skill": 1}, "needs": "Brewing system"},
       {"name": "Master Brewer", "effect": "Brew any known recipe at Fine odds.", "stats": {"Potions skill": 1}, "needs": "Brewing system"}
     ]},
-    {"name": "Crafting", "color": "#c9a86a", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
-      {"name": "Tinkerer", "effect": "Craft basic goods.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Careful Cuts", "effect": "Use less material.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Sturdy Joints", "effect": "Crafted goods sell for more.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Salvage", "effect": "Recover material from failures.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Tool Care", "effect": "Tools last longer.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Blueprints", "effect": "Learn new designs.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Quality Work", "effect": "Better quality odds.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Quick Hands Work", "effect": "Crafting takes less time.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Engraving", "effect": "Add value to finished goods.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Custom Order", "effect": "Take made-to-order jobs.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Artisan", "effect": "Unlock advanced designs.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"},
-      {"name": "Master Crafter", "effect": "Top quality much more often.", "stats": {"Crafting skill": 1}, "needs": "Crafting system"}
+    {"name": "Crafting", "color": "#c9a86a", "trees": ["you"], "release": "beta", "adult": false, "skills": [
+      {"name": "Tinkerer", "effect": "+1 score on recipes with a base price under 30G.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftSmallScore": 1}},
+      {"name": "Careful Cuts", "effect": "15% chance to keep one material.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftKeep": 15}},
+      {"name": "Sturdy Joints", "effect": "Crafted goods sell for 5% more.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftPrice": 5}},
+      {"name": "Salvage", "effect": "A ruined piece returns all its materials.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftSalvage": 1}},
+      {"name": "Tool Care", "effect": "A full craft costs 2 less Stamina.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftStamina": 2}},
+      {"name": "Blueprints", "effect": "Learn the Iron Shield recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"recipeShield": 1}},
+      {"name": "Quality Work", "effect": "Steady works 10% more often.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftSteady": 10}},
+      {"name": "Quick Hands Work", "effect": "Quick craft can make 3 at once.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftBatch": 1}},
+      {"name": "Engraving", "effect": "Fine and Masterwork goods sell for 10% more.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftFinePrice": 10}},
+      {"name": "Custom Order", "effect": "One more open special order, and orders pay 10% more.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"orderSlots": 1, "orderPay": 10}},
+      {"name": "Artisan", "effect": "Learn the Beast Core Blade recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"recipeBlade": 1}},
+      {"name": "Master Crafter", "effect": "+1 score on every recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftScore": 1}}
     ]},
     {"name": "Dungeons", "color": "#b5645a", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
       {"name": "Lantern Bearer", "effect": "See further in the dark.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
