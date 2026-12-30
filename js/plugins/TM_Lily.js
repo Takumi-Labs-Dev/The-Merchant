@@ -3,35 +3,39 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3 STAND-IN. Lily's station: saved state and tick.
+ * @plugindesc [TM] v0.4 Lily's station: saved state, tick, choices, pose.
  * @author Takumi Labs
  * @base TM_Shift
  * @orderAfter TM_Shift
  *
  * @help TM_Lily.js
  *
- * *** STAND-IN *** Enough of Lily to test swap, peek and join. It will be
- * replaced by the real TM_Lily, TM_Traits and TM_CG.
- *
- * Load order: TM_SplitScreen, TM_Time, TM_Stock, TM_Shift, TM_Lily, TM_UI.
- *
  * While you work one station, Lily works the other. Her customers are saved
- * data. Each time one of your customers is finished, one of hers is too.
- * Her sales use the real stock, gold, cash box and tavern reputation.
+ * data. Each time one of your customers is finished, she serves one of hers
+ * from the wave that is on her map. Anyone she has not reached when your
+ * shift ends is served then. Her sales use the real stock, gold, cash box
+ * and tavern reputation.
  *
  * When there is no shift she roams the shop or the tavern, one of them per
  * time slot. After a shift she starts where she worked.
  *
- * Saved data: $gameSystem.tm.lily
+ * Her price choice depends on her skills, stamina, mood and outfit. Mood and
+ * outfit also change her tips. Numbers and poses are in data/TM_Lily.json.
+ * Every dice roll that matters is made at tick time and saved.
  *
- * SKILLS (TM_Skills, optional): her tree changes her stamina, mood, price
- * choice and, through TM_Shift, her sales.
+ * Load order: below TM_Shift. TM_Skills and TM_CG are optional.
+ *
+ * STAND-INS: traits are neutral (TM_Traits), and the outfit is the one set
+ * in TM_CG with its numbers from data/TM_Lily.json (TM_Outfit).
+ *
+ * Saved data: $gameSystem.tm.lily
  *
  * Script calls
  *   TM.Lily.boost(stamina, mood)   adds to today's values
  *   TM.Lily.view()     everything the panels show
  *   TM.Lily.queue()    her queue, or null
  *   TM.Lily.room()     where she roams when there is no shift
+ *   TM.Lily.pose()     the saved pose of her shift, or null
  *
  * @command testSupplies
  * @text TEST: fill stock and gold
@@ -180,6 +184,31 @@ TM.Traits = TM.Traits || {};
         Math.max(0, Math.min(maxStamina(), value));
 
     //-------------------------------------------------------------------------
+    // Data file
+    //-------------------------------------------------------------------------
+    const _loadDatabase = DataManager.loadDatabase;
+    DataManager.loadDatabase = function() {
+        _loadDatabase.call(this);
+        this.loadDataFile("$dataTmLily", "TM_Lily.json");
+    };
+
+    const _isDatabaseLoaded = DataManager.isDatabaseLoaded;
+    DataManager.isDatabaseLoaded = function() {
+        return _isDatabaseLoaded.call(this) && !!window.$dataTmLily;
+    };
+
+    const rules = () => window.$dataTmLily;
+    const randomOf = list => list[Math.floor(Math.random() * list.length)];
+    const poseFor = state =>
+        randomOf(rules().poses[state] || rules().poses.idle);
+
+    // STAND-IN for TM_Outfit: what her outfit changes
+    const outfit = () => {
+        const id = TM.CG && TM.CG.outfit ? TM.CG.outfit("lily") : "work";
+        return rules().outfits[id] || rules().outfits.work;
+    };
+
+    //-------------------------------------------------------------------------
     // Saved data (plain objects only)
     //-------------------------------------------------------------------------
     const data = () => {
@@ -188,11 +217,21 @@ TM.Traits = TM.Traits || {};
         if (d.day !== TM.Time.day()) { // a new day: rested
             Object.assign(d, {
                 day: TM.Time.day(), serial: null, station: null, queue: null,
-                state: "idle", stamina: maxStamina(), wind: false,
+                state: "idle", pose: "standing",
+                stamina: maxStamina(), wind: false,
                 mood: TM.Traits.stat(num("moodBase", 70), skill("moodStart")),
                 takings: 0, events: [],
-                beat: null, last: ""
+                beat: null, last: "", summary: null
             });
+        }
+        if (d.version !== 2) { // saved by the stand-in: add what is new
+            d.version = 2;
+            d.pose = d.pose || "standing";
+            d.events = d.events || [];
+            d.takings = d.takings || 0;
+            d.last = d.last || "";
+            d.summary = d.summary || null;
+            if (d.beat) d.beat.pose = d.beat.pose || d.pose;
         }
         return d;
     };
@@ -203,6 +242,7 @@ TM.Traits = TM.Traits || {};
         d.queue = null;
         d.beat = null;
         d.state = "idle";
+        d.pose = "standing";
         d.last = "";
     };
 
@@ -226,6 +266,7 @@ TM.Traits = TM.Traits || {};
         clearShift(d);
         d.serial = serial;
         const shift = TM.Time.shift();
+        d.summary = null;
         const station = TM.Time.lilyStation();
         if (!station) return;
         d.station = station;
@@ -235,6 +276,7 @@ TM.Traits = TM.Traits || {};
             TM.Time.isOpen(station, shift.start + length)) length += 1;
         if (length === 0) {
             d.state = "closed";
+            d.pose = "seated";
             return;
         }
         const tired = TM.Time.fatigue("lily") * num("staminaPerFatigue", 10);
@@ -251,8 +293,9 @@ TM.Traits = TM.Traits || {};
         queue.mapId = TM.Shift.stationMap(station);
         if (TM.Skills) TM.Skills.startFeast(queue, "lily");
         d.queue = queue;
-        d.state = nextCustomer(queue) ? "serving" : "idle";
         showWave(queue);
+        d.state = TM.Queue.current(queue) ? "serving" : "idle";
+        d.pose = d.state === "serving" ? "serving" : "standing";
     };
 
     // Matches her data to the player's shift. ticking: during the player's
@@ -268,6 +311,7 @@ TM.Traits = TM.Traits || {};
             d.station = null;
             d.queue = null;
             d.beat = null;
+            d.summary = null;
             d.state = "joined";
             return d;
         }
@@ -283,8 +327,14 @@ TM.Traits = TM.Traits || {};
                     if (!c.result) c.result = "closed";
                 }
                 d.state = "closed";
+                d.pose = "seated";
             }
             showWave(d.queue);
+            // A new wave has arrived while she was waiting
+            if (d.state === "idle" && TM.Queue.current(d.queue)) {
+                d.state = "serving";
+                d.pose = "serving";
+            }
         }
         return d;
     };
@@ -362,13 +412,31 @@ TM.Traits = TM.Traits || {};
     //-------------------------------------------------------------------------
     // Choices and stats
     //-------------------------------------------------------------------------
+    // Chances of haggle and overcharge, from skill, stamina, mood and outfit
+    const choiceChances = d => {
+        const { mood, stamina, skill: perPoint } = rules();
+        const feeling = d.mood >= mood.high.from ? mood.high
+            : d.mood < mood.low.below ? mood.low : {};
+        const wear = outfit();
+        const weary = d.stamina < stamina.wearyBelow
+            ? stamina.wearyChoicePct / 100 : 1;
+        const chance = (key, base) => Math.max(0, base + (feeling[key] || 0) +
+            (wear[key] || 0) + perPoint[key + "ChoicePerPoint"] *
+            skill(key + "Chance")) * weary;
+        return {
+            haggle: chance("haggle", num("haggleChance", 25)),
+            overcharge: chance("overcharge", num("overchargeChance", 10))
+        };
+    };
+
     // Rolled when the sale is made. Too tired means the fair price.
     TM.Lily.pickPrice = () => {
-        if (data().stamina < num("tiredBelow", 20)) return "fair";
+        const d = data();
+        if (isTired(d)) return "fair";
+        const { haggle, overcharge } = choiceChances(d);
         const roll = Math.random() * 100;
-        const over = num("overchargeChance", 10);
-        if (roll < over) return "overcharge";
-        return roll < over + num("haggleChance", 25) ? "haggle" : "fair";
+        if (roll < overcharge) return "overcharge";
+        return roll < overcharge + haggle ? "haggle" : "fair";
     };
 
     TM.Lily.worked = (outcome, station) => {
@@ -377,7 +445,8 @@ TM.Traits = TM.Traits || {};
         const saved = skill("staminaSaved") +
             (station === "tavern" ? skill("carrySave") : 0);
         d.stamina = clampStamina(d.stamina -
-            Math.max(1, num("staminaPerCustomer", 4) - saved));
+            Math.max(1, num("staminaPerCustomer", 4) - saved) -
+            (outfit().staminaCost || 0));
         if (isTired(d) && !d.wind && skill("secondWind")) { // once a day
             d.wind = true;
             d.stamina = clampStamina(d.stamina + skill("secondWind"));
@@ -397,16 +466,17 @@ TM.Traits = TM.Traits || {};
     //-------------------------------------------------------------------------
     // Events on her side: data beats, one line per tick
     //-------------------------------------------------------------------------
-    const advanceBeat = (d, watched) => {
+    const advanceBeat = (d, watched, mayStart) => {
         if (d.beat) {
             d.beat.step += 1;
             if (d.beat.step < d.beat.lines.length) return;
             d.beat = null;
         }
         const list = BEATS[d.station] || [];
-        if (list.length > 0 && Math.random() * 100 < num("beatChance", 25)) {
-            const lines = list[Math.floor(Math.random() * list.length)];
-            d.beat = { lines, step: 0 };
+        if (mayStart && list.length > 0 &&
+            Math.random() * 100 < num("beatChance", 25)) {
+            const lines = randomOf(list);
+            d.beat = { lines, step: 0, pose: poseFor("interaction") };
             if (!watched) {
                 d.events.push(lines[0]);
                 if (d.events.length > 20) d.events.shift();
@@ -422,37 +492,124 @@ TM.Traits = TM.Traits || {};
     //-------------------------------------------------------------------------
     // Tick: one of hers for each one of yours
     //-------------------------------------------------------------------------
-    TM.Lily.tick = () => {
-        const d = TM.Lily.sync(true);
-        const queue = d.queue;
-        const customer = queue && nextCustomer(queue);
-        if (!customer) return;
-        if (TM.SplitScreen && TM.SplitScreen.notice) {
-            TM.SplitScreen.notice(""); // old news
-        }
-        advanceBeat(d, !!($gameTemp && $gameTemp._tmSwapView));
-        queue.slot = customer.slot;
+    // One sale: the choice, the dice, the books and her own state
+    const serve = (d, queue, customer) => {
         const choice = TM.Lily.pickPrice();
         const outcome = TM.Shift.autoOutcome(queue, customer, choice);
-        TM.Queue.resolve(queue, outcome);
+        TM.Queue.resolve(queue, outcome, customer);
         TM.Lily.worked(outcome, queue.station);
         const wanted = TM.Lily.wantsText(queue.station, customer);
         d.last = outcome.result === "sale"
             ? "Sold " + wanted + " for " + (outcome.gold + outcome.tip) + "G."
             : outcome.result === "soldout" ? "Sold out of " + wanted + "."
                 : "Lost a sale of " + wanted + ".";
-        const upsold = choice !== "fair" && outcome.result !== "soldout";
-        if (d.beat) feel(d, 2);
-        else if (upsold && outcome.result === "sale") feel(d, 9);
-        if (isTired(d)) feel(d, 10);
-        d.state = d.beat ? "interaction" : upsold ? "upselling"
-            : nextCustomer(queue) ? "serving" : "idle";
+        return { outcome, upsold: choice !== "fair" &&
+            outcome.result !== "soldout" };
+    };
+
+    TM.Lily.tick = () => {
+        const d = TM.Lily.sync(true);
+        const queue = d.queue;
+        if (!queue || d.state === "closed") return;
+        const customer = TM.Queue.current(queue); // only who is on her map
+        if (!customer && !d.beat) {
+            d.state = "idle";
+            d.pose = poseFor("idle");
+            return;
+        }
+        if (TM.SplitScreen && TM.SplitScreen.notice) {
+            TM.SplitScreen.notice(""); // old news
+        }
+        advanceBeat(d, !!($gameTemp && $gameTemp._tmSwapView), !!customer);
+        const done = customer && serve(d, queue, customer);
         showWave(queue);
+        if (done) {
+            if (d.beat) feel(d, 2);
+            else if (done.upsold && done.outcome.result === "sale") feel(d, 9);
+            if (isTired(d)) feel(d, 10);
+        }
+        d.state = d.beat ? "interaction" : done && done.upsold ? "upselling"
+            : TM.Queue.current(queue) ? "serving" : "idle";
+        d.pose = d.beat ? d.beat.pose : poseFor(d.state);
     };
 
     TM.Shift.onTick(info => {
         if (info.by === "player") TM.Lily.tick();
     });
+
+    //-------------------------------------------------------------------------
+    // The end of your shift: nobody of hers is forgotten
+    //-------------------------------------------------------------------------
+    const summaryOf = queue => [
+        "Lily (" + TM.Time.stationName(queue.station) + "): sales " +
+        queue.sales + ", lost " + queue.walkouts + ", " +
+        (queue.gold + queue.tips) + "G."
+    ];
+
+    const wrapUp = () => {
+        const d = data();
+        const queue = d.queue;
+        if (!queue) return;
+        let customer;
+        while ((customer = queue.customers.find(c => !c.result))) {
+            if (!TM.Time.isOpen(queue.station, customer.slot)) {
+                customer.result = "closed";
+                continue;
+            }
+            queue.slot = customer.slot;
+            serve(d, queue, customer);
+        }
+        // Kept, because the message can come after her shift is cleared
+        d.summary = summaryOf(queue);
+    };
+
+    const _finishShift = TM.Time.finishShift;
+    TM.Time.finishShift = function() {
+        if (TM.Time.shift()) wrapUp();
+        return _finishShift.apply(this, arguments);
+    };
+
+    //-------------------------------------------------------------------------
+    // Mood and outfit on her tips. TM_Skills loads later, so this waits for
+    // the game to boot.
+    //-------------------------------------------------------------------------
+    const moodTips = () => {
+        const d = data();
+        const { high, low } = rules().mood;
+        return d.mood >= high.from ? high.tipChance
+            : d.mood < low.below ? low.tipChance : 0;
+    };
+
+    let hooked = false;
+    const hookSkills = () => {
+        if (hooked || !(TM.Skills && TM.Skills.quoteMods)) return;
+        hooked = true;
+        const quoteMods = TM.Skills.quoteMods;
+        TM.Skills.quoteMods = function(who, context) {
+            const mods = quoteMods.call(this, who, context);
+            if (who === "lily") {
+                mods.tipChance += moodTips() + (outfit().tipChance || 0);
+            }
+            return mods;
+        };
+        const settle = TM.Skills.settle;
+        TM.Skills.settle = function(queue, customer, outcome, who, pool) {
+            const fresh = !outcome.settled;
+            settle.call(this, queue, customer, outcome, who, pool);
+            const percent = outfit().tipSizePct || 0;
+            if (who === "lily" && fresh && outcome.tip > 0 && percent) {
+                outcome.tip += TM.Skills.carry("lilyOutfitTip",
+                    outcome.tip * percent / 100);
+            }
+            return outcome;
+        };
+    };
+
+    const _bootStart = Scene_Boot.prototype.start;
+    Scene_Boot.prototype.start = function() {
+        hookSkills();
+        _bootStart.call(this);
+    };
 
     //-------------------------------------------------------------------------
     // What the panels show
@@ -481,13 +638,14 @@ TM.Traits = TM.Traits || {};
     TM.Lily.view = () => {
         const d = data();
         const queue = d.queue;
-        const open = queue ? queue.customers.filter(c => !c.result) : [];
+        const open = queue ? TM.Queue.waiting(queue) : []; // as on the map
         const roaming = !TM.Shift.queue();
         return {
             roaming: roaming ? TM.Lily.room() : null,
             emote: d.emote || 0,
             station: d.station,
             state: d.state,
+            pose: d.pose,
             stateName: STATES[d.state] || d.state,
             now: open[0] ? describe(d.station, open[0]) : "",
             next: open.slice(1, 4).map(c => describe(d.station, c)),
@@ -502,14 +660,16 @@ TM.Traits = TM.Traits || {};
         };
     };
 
+    TM.Lily.pose = () => {
+        const d = data();
+        return d.queue || d.state === "closed" ? d.pose : null;
+    };
+
     // Extra line for the end-of-shift message
     TM.Lily.summaryLines = () => {
         const d = data();
-        const queue = d.queue;
-        if (!queue) return [];
-        return ["Lily (" + TM.Time.stationName(queue.station) +
-            "): sales " + queue.sales + ", lost " + queue.walkouts + ", " +
-            (queue.gold + queue.tips) + "G."];
+        return d.summary ? d.summary.slice()
+            : d.queue ? summaryOf(d.queue) : [];
     };
 
     const _updateForLily = Game_Map.prototype.update;

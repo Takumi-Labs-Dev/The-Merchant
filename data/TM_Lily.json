@@ -1,0 +1,19 @@
+{
+  "mood": {
+    "high": { "from": 75, "haggle": 5, "overcharge": 5, "tipChance": 5 },
+    "low": { "below": 45, "haggle": -15, "overcharge": -10, "tipChance": -5 }
+  },
+  "stamina": { "wearyBelow": 40, "wearyChoicePct": 50 },
+  "skill": { "haggleChoicePerPoint": 1, "overchargeChoicePerPoint": 1 },
+  "outfits": {
+    "work": { "haggle": 0, "overcharge": 0, "tipChance": 0, "tipSizePct": 0, "staminaCost": 0 },
+    "showy": { "haggle": 5, "overcharge": 5, "tipChance": 10, "tipSizePct": 10, "staminaCost": 1 }
+  },
+  "poses": {
+    "idle": ["standing"],
+    "serving": ["serving", "serving", "standing"],
+    "upselling": ["leaning"],
+    "interaction": ["seated", "leaning", "standing"],
+    "closed": ["seated"]
+  }
+}
