@@ -1,10 +1,12 @@
 # The Merchant (RPG Maker MZ, by Takumi Labs)
 
-The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx. Where a task message conflicts with the plan, the message wins.
+The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx and docs/The_Merchant_Alpha_Prompts.docx. Discord embeds are in docs/embeds/. Where a task message conflicts with the plan, the message wins.
 
 ## Beta scope
-- The beta covers only the shop, the tavern, Lily, my 60 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
-- Later alphas: loan, dungeons, foraging, brewing, crafting, clothworking, smelting, locked skill branches, named NPCs and their scenes, rotation, Advertise, replay log, instruction gates, dialogue picker, supplier unlocks, rumors, room rental and tabs.
+- Beta release date: January 10, 2027. Game plan section 18 lists what can move to a beta update.
+- The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries and dungeon trips, Lily's four-chapter story with quests, my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
+- I am a merchant. I never enter a dungeon or fight. Mercenaries I hire do that, off screen, as saved data. No dungeon maps or battles.
+- Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental and tabs.
 - The shop and tavern are separate MZ maps, with a version per time of day. Both are playable.
 - Station state is stored as data. Maps and side panel only display it, because unloaded maps do not run.
 - Scenes on Lily's side are data beats that advance one per tick, not common events, so they never block my message window.
@@ -23,10 +25,10 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
-- All saved data lives under $gameSystem.tm.
-- Plugins are prefixed TM_. Not yet built: TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
+- All saved data lives under $gameSystem.tm. When a save from an older version loads, fill in what is missing.
+- Plugins are prefixed TM_. Not yet built: TM_Craft, TM_Mercs, TM_Story, TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
 - Tunable numbers and lists go in plugin parameters or JSON data files.
-- Final art and CGs come last in the beta, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
+- Mechanics come first in every release. Final art and CGs come last, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). StrainPenalty is 0 until TM_Scenes is built.
 - Skill effects come from TM.Skills (mod, flat and its hooks). New code keeps calling them.
 - All characters are adults.

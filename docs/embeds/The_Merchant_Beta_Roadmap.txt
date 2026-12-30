@@ -1,81 +1,55 @@
 **Tʜᴇ Mᴇʀᴄʜᴀɴᴛ — Bᴇᴛᴀ Rᴏᴀᴅᴍᴀᴘ**
-*Dᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ Tᴀᴋᴜᴍɪ Lᴀʙs · Dᴇᴠᴇʟᴏᴘᴍᴇɴᴛ sᴛᴀʀᴛᴇᴅ Dᴇᴄ 23, 2026 · Uᴘᴅᴀᴛᴇᴅ Dᴇᴄ 29*
+*Dᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ Tᴀᴋᴜᴍɪ Lᴀʙs*
+**🗓️ Bᴇᴛᴀ Rᴇʟᴇᴀsᴇ · Jᴀɴᴜᴀʀʏ 10, 2027**
 
-> Tʜᴇ ʙᴇᴛᴀ ғᴏᴄᴜsᴇs ᴏɴ ᴛʜᴇ sʜᴏᴘ ᴀɴᴅ ᴛᴀᴠᴇʀɴ. Wᴇ'ʀᴇ ʀᴜɴɴɪɴɢ ᴀʜᴇᴀᴅ, sᴏ ᴅᴀᴛᴇs ᴀʀᴇ ʟᴀᴛᴇsᴛ ᴛᴀʀɢᴇᴛs ᴀɴᴅ ᴍᴀʏ ᴍᴏᴠᴇ ᴇᴀʀʟɪᴇʀ.
+> Rᴜɴ ᴛʜᴇ sʜᴏᴘ ᴀɴᴅ ᴛᴀᴠᴇʀɴ, ᴄʀᴀғᴛ ᴡʜᴀᴛ ʏᴏᴜ sᴇʟʟ, ʜɪʀᴇ ᴍᴇʀᴄᴇɴᴀʀɪᴇs, ᴀɴᴅ ғɪɴᴅ ᴏᴜᴛ ᴡʜᴀᴛ Lɪʟʏ ɪs ɴᴏᴛ ᴛᴇʟʟɪɴɢ ʏᴏᴜ. Aɴʏᴛʜɪɴɢ ɴᴏᴛ ʀᴇᴀᴅʏ ᴀᴛ ʟᴀᴜɴᴄʜ ᴀʀʀɪᴠᴇs ɪɴ ʙᴇᴛᴀ ᴜᴘᴅᴀᴛᴇs.
 
 ✅ Done · 🔶 In progress · ⬜ Not started
 
 **Pʜᴀsᴇ 1 · Tʜᴇ Sʜᴏᴘ** ✅
-`Dec 23` · Merchant Shop interior ✅
-`Dec 24` · Time system: 6 slots, 7-day calendar ✅
-`Dec 24` · Customer waves, browsing & sale loop ✅
-`Dec 24` · Shop changes with the time of day ✅
-`Dec 24` · Stock, prices, restocking & cash box ✅
-`Dec 24` · Customer emotes & interaction sparkles ✅
+• Shop interior that changes with the time of day ✅
+• Time system: 6 slots, 7-day calendar ✅
+• Customer waves, browsing & sale loop ✅
+• Stock, prices, restocking & cash box ✅
 
 **Pʜᴀsᴇ 2 · Tʜᴇ Tᴀᴠᴇʀɴ** ✅
-`Dec 24` · Tavern stock & restocking ✅
-`Dec 27` · Tavern interior ✅
-`Dec 27` · Patrons take seats and order food or drinks ✅
-`Dec 27` · Cook, pour and serve to the table ✅
-`Dec 27` · Pay at the bell, tips & reputation ✅
+• Tavern interior & stock ✅
+• Seats, orders, cooking & serving ✅
+• Pay at the bell, tips & reputation ✅
 
-**Pʜᴀsᴇ 3 · Lɪʟʏ**
-`Dec 27` · Split screen (75/25), swap & peek ✅
-`Dec 27` · Join her, or call her to you ✅
-`Dec 27` · Lily walks, serves and wanders off-shift ✅
-`Dec 28` · Skill trees: 60 skills for you, 120 for Lily (🔞 included) 🔶 *built, now testing*
-`Dec 28` · Layered art system ✅ *placeholder art*
-`Jan 29 – Feb 3` · Full Lily auto-serving (6d) 🔶 *early version playable*
-`Feb 4–9` · Character creation & trait stats (6d) ⬜
-`Feb 10–14` · Outfit system, changed at Dawn (5d) ⬜
-`Feb 15–21` · Decision cards & Let Her Decide (7d) ⬜
+**Pʜᴀsᴇ 3 · Wᴏʀᴋɪɴɢ ᴡɪᴛʜ Lɪʟʏ**
+• Split screen (75/25), swap & peek ✅
+• Join her, or call her to you ✅
+• Layered art system ✅ *placeholder art*
+• Lily runs her own station 🔶 *built, now testing*
+• Skill trees for you and Lily 🔶 *built, now testing*
 
-**Pʜᴀsᴇ 4 · Bᴇᴛᴀ Rᴇʟᴇᴀsᴇ**
-`Feb 22–26` · Save/load, menus & tutorial (5d) 🔶 *theme & sounds done*
-`Feb 27 – Mar 19` · 🔞 Heat, regulars & private scenes (21d) ⬜
-`Mar 20–26` · Balance & bug-fix week (7d) ⬜
-`Mar 27 – Apr 2` · Final art & CGs (7d) ⬜
-`Apr 3–5` · Build packaging & beta launch ⬜
+**Pʜᴀsᴇ 4 · Cʀᴀғᴛɪɴɢ**
+• Workbench: shape, join & finish each piece ⬜
+• Plain, Fine & Masterwork quality ⬜
+• 12 recipes & special orders ⬜
 
-**Bᴇᴛᴀ Wɪʟʟ Iɴᴄʟᴜᴅᴇ**
-• Shop & tavern run side by side with Lily
-• Swap, peek, join her or call her over
-• Shifts of 1–3 time slots with a customer forecast
-• Townsfolk, adventurers, guards and mages
-• Customers who arrive in waves, browse, react and buy
-• Fair, haggle or overcharge pricing
-• Table orders, a kitchen and a cellar
-• A shop and tavern that change from dawn to midnight
-• Restocking, daily earnings and tavern reputation
-• Lily’s trait creator and 2 outfits
-• Decision cards
-• Radial skill trees for you and Lily
-• Stamina for you as well as Lily
-• Affection, trust and Strain (first version)
+**Pʜᴀsᴇ 5 · Mᴇʀᴄᴇɴᴀʀɪᴇs & Dᴜɴɢᴇᴏɴs**
+• Notice board with 6 mercenaries to hire ⬜
+• Contracts, supplies & loaned gear ⬜
+• 2 dungeons with 3 floors each ⬜
+• Loot to craft with or sell ⬜
 
-**Lɪʟʏ's 🔞 Cᴏɴᴛᴇɴᴛ (Bᴇᴛᴀ)**
-• Patron heat & seduction
-• Regulars who return, book and tip bigger
-• Private scenes with patrons, only with your permission (she can decline)
-• Private scenes with you
+**Pʜᴀsᴇ 6 · Lɪʟʏ's Sᴛᴏʀʏ**
+• Quests, journal & talks at the right time of day ⬜
+• 4 chapters, starting on day 1 ⬜
+• Small talk, favors & choices she remembers ⬜
 
-**Lɪʟʏ's 🔞 Sᴋɪʟʟ Bʀᴀɴᴄʜᴇs**
-__Seduction__ · Lingering Glance, Lean In, Playful Touch, Teasing Words, Slow Pour, Whispered Promise, Private Booth, Enchantress, Silk Whisper, Slow Dance, Irresistible, Queen of Hearts
-__Patrons__ · Familiar Face, Patron, Favorites, Gifts, Devoted, Big Spender, After Hours, Generous Patron, Name Day, Word of Mouth, Inner Circle, Legend of the House
-__Composure__ · Polite No, Cool Head, Read the Room, Gentle Redirect, House Rules, Guard's Friend, Untouchable, Queen of Her Floor, Signal Word, Clear Terms, Afterglow Calm, Her Own Rules
-__Private Hours__ · Reserved Table, Private Dance, Upstairs Room, Evening Booking, Massage, Bath House, Masquerade, Moonlit Walk, Higher Fee, Discretion, Long Night, Courtesan's Grace
-__Together__ · Shared Tea, Shoulder Rub, Sweet Words, Evening Bath, Practice Run, Dressing Up, Night In, Trusted Hands, Day Off, Her Initiative, Vow, Heart and Hearth
-*Special effects of these branches arrive with heat & private scenes.*
+**Pʜᴀsᴇ 7 · Wʜᴏ Lɪʟʏ Is**
+• Character creation & trait stats ⬜
+• Outfits, changed at Dawn ⬜
+• Decision cards & Let Her Decide ⬜
+• 🔞 Heat, regulars & private scenes ⬜
 
-**Cᴏᴍɪɴɢ ɪɴ Aʟᴘʜᴀ** 🔒
-• Potion making
-• Crafting
-• Dungeons
-• Clothworking
-• Smelting
-• 60 more skills in your tree
-• 🔞 Named characters and their scenes, starting with Mirela
-• 🔞 Scene replay log
+**Pʜᴀsᴇ 8 · Rᴇʟᴇᴀsᴇ**
+• Save/load, menus & tutorial 🔶 *theme & sounds done*
+• Balance & bug fixes ⬜
+• Final art & CGs ⬜
+• Packaging & beta launch ⬜
 
 *🔞 Cᴏɴᴛᴀɪɴs 18+ ᴄᴏɴᴛᴇɴᴛ. Aʟʟ ᴄʜᴀʀᴀᴄᴛᴇʀs ᴀʀᴇ ᴀᴅᴜʟᴛs.*

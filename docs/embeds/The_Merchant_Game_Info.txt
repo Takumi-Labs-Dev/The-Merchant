@@ -1,33 +1,34 @@
 ## ᴛʜᴇ ᴍᴇʀᴄʜᴀɴᴛ — ɢᴀᴍᴇ ɪɴꜰᴏ
-***ᴅᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ ᴛᴀᴋᴜᴍɪ ʟᴀʙꜱ · ɪɴ ᴅᴇᴠᴇʟᴏᴘᴍᴇɴᴛ***
+***ᴅᴇᴠᴇʟᴏᴘᴇᴅ ʙʏ ᴛᴀᴋᴜᴍɪ ʟᴀʙꜱ · ʙᴇᴛᴀ ʀᴇʟᴇᴀꜱᴇ ᴊᴀɴᴜᴀʀʏ 10, 2027***
 
-> You've inherited your family's shop, a tavern attached to it, and a debt nobody warned you about. Run both, grow the business, and see where the town takes you.
+> You've inherited your uncle's shop, the tavern attached to it, and a ledger with one page torn out. Lily knows what was on it. Open the doors, grow the business, and earn the truth.
 
 ### ᴡʜᴀᴛ ɪꜱ ɪᴛ?
-*The Merchant* is a low-pressure sandbox management RPG built in RPG Maker MZ. Run your inherited shop and tavern, dive into dungeons for rare goods, brew potions, and build relationships with the townsfolk.
+*The Merchant* is a low-pressure management RPG with a story, built in RPG Maker MZ. You are the merchant, not the hero: you craft, trade and hire, and other people swing the swords.
 
 ### ᴛᴡᴏ ꜱᴛᴀᴛɪᴏɴꜱ, ᴏɴᴇ ꜱᴄʀᴇᴇɴ
 You and **Lily**, your shop partner, each work a station on a split screen — **75%** yours, **25%** hers. Everything is turn-based, so take your time: peek in on her, join her, call her over, or let her handle things on her own.
 
 ### ᴄᴏʀᴇ ɢᴀᴍᴇᴘʟᴀʏ
-▸ **The Shop** — Serve customers one by one, set prices, and restock your shelves. Later, fulfill rare dungeon requests and partner with other shops to bring in knights and mages with deeper pockets.
-▸ **The Tavern** — Seat patrons, cook, pour and serve. Later, welcome a weekly rotation of regulars, catch rumors, rent out rooms, and advertise to pack the house.
-▸ **Skill Trees** — Every paid customer earns experience. Spend points at Dawn on two radial trees, one for you and one for Lily.
-▸ **Dungeons & Foraging** — Turn-based runs for rare goods, ingredients, and tavern specials. Every trip costs part of your day, so plan carefully.
-▸ **Brewing & Crafting** — Brew potions, then craft, sew and smelt new goods to sell, serve, or gift. Some potions change how people act around you.
+▸ **The Shop** — Serve customers one by one, set prices, and fill your shelves with goods you bought or made.
+▸ **The Tavern** — Seat patrons, cook, pour and serve. A good name brings better mercenaries to your notice board.
+▸ **Crafting** — Shape, join and finish each piece. Play it safe, or push your luck for a Masterwork.
+▸ **Mercenaries & Dungeons** — Hire a crew, pack their supplies, lend them your best blade and set their orders. They bring back materials and treasure.
+▸ **Skill Trees** — Customers, orders and trips earn experience. Spend points at Dawn on two radial trees, one for you and one for Lily.
 
 ### ʟɪʟʏ & ᴛʜᴇ ᴛᴏᴡɴ
+▸ **Her Story** — Four chapters of quests, talks and choices, starting the morning you arrive.
 ▸ **Lily** — Choose her personality and work style at the start. Her traits shape how she serves, responds to orders, and acts on her own. Change her stat-boosting outfit each Dawn.
-▸ **The Town** — Meet seven more named characters, from a polite debt collector to six townsfolk with their own routines, stories, and reactions to Lily. Earn *respect* for better deals and quests, and *affection* for personal storylines.
+▸ **The Town** *(alpha)* — Meet seven more named characters, from a polite debt collector to six townsfolk with their own routines, stories, and reactions to Lily.
 
 ### ᴛɪᴍᴇ & ᴘʀᴏɢʀᴇꜱꜱɪᴏɴ
-▸ **The Day** — Six slots: `Dawn` · `Morning` · `Noon` · `Afternoon` · `Night` · `Midnight`. Decide when to work, dive, and rest.
-▸ **The Loan** — A collector visits every Sunday about your inherited debt. **No game over** — pay it down at your own pace.
+▸ **The Day** — Six slots: `Dawn` · `Morning` · `Noon` · `Afternoon` · `Night` · `Midnight`. Decide when to work, craft, talk and rest.
+▸ **No Rush** — No countdowns, no missable quests, and **no game over**.
 
 ### ᴘʀᴏᴊᴇᴄᴛ ꜱᴛᴀᴛᴜꜱ
 **Platform:** PC · **Engine:** RPG Maker MZ
-**Beta:** Shop, tavern & Lily · Targeting April 2027
-**Alpha v1:** Dungeons, brewing, crafting & the loan · Targeting July 2027
-**Alpha v2:** Full town & character stories · Date to be announced
+**Beta:** Shop, tavern, crafting, mercenaries & Lily's story · **January 10, 2027**
+**Alpha v1:** The town, the loan, brewing & Mirela · Follows the beta
+**Alpha v2:** Full town & character stories · Follows alpha v1
 
 -# **ᴄᴏɴᴛᴇɴᴛ ɴᴏᴛɪᴄᴇ:** *The Merchant* contains mature themes and is intended for players **18+**. All characters are adults.
