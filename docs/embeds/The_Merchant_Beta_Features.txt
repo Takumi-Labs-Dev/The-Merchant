@@ -14,9 +14,10 @@
 • Sell what you make, fill special orders, or equip your crew
 
 **Mᴇʀᴄᴇɴᴀʀɪᴇs & Dᴜɴɢᴇᴏɴs**
-• You are the merchant. They do the fighting
-• Choose the crew, the contract, the supplies and the orders
-• A letter from the road: go deeper, or come home?
+• 6 mercenaries to hire, each with ranks and 4 skills to unlock
+• Turn-based battles: you give the orders, they do the fighting
+• Skills made for certain dungeons and monsters, so pick the right crew
+• After every floor: go deeper, or call them home?
 
 **Lɪʟʏ's Sᴛᴏʀʏ**
 • A torn ledger page, a missing crew and a key that fits nothing

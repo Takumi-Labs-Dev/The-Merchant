@@ -4,7 +4,7 @@
 > You've inherited your uncle's shop, the tavern attached to it, and a ledger with one page torn out. Lily knows what was on it. Open the doors, grow the business, and earn the truth.
 
 ### ᴡʜᴀᴛ ɪꜱ ɪᴛ?
-*The Merchant* is a low-pressure management RPG with a story, built in RPG Maker MZ. You are the merchant, not the hero: you craft, trade and hire, and other people swing the swords.
+*The Merchant* is a low-pressure management RPG with a story, built in RPG Maker MZ. You are the merchant, not the hero: you craft, trade and hire, and other people swing the swords on your orders.
 
 ### ᴛᴡᴏ ꜱᴛᴀᴛɪᴏɴꜱ, ᴏɴᴇ ꜱᴄʀᴇᴇɴ
 You and **Lily**, your shop partner, each work a station on a split screen — **75%** yours, **25%** hers. Everything is turn-based, so take your time: peek in on her, join her, call her over, or let her handle things on her own.
@@ -13,7 +13,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 ▸ **The Shop** — Serve customers one by one, set prices, and fill your shelves with goods you bought or made.
 ▸ **The Tavern** — Seat patrons, cook, pour and serve. A good name brings better mercenaries to your notice board.
 ▸ **Crafting** — Shape, join and finish each piece. Play it safe, or push your luck for a Masterwork.
-▸ **Mercenaries & Dungeons** — Hire a crew, pack their supplies, lend them your best blade and set their orders. They bring back materials and treasure.
+▸ **Mercenaries & Dungeons** — Hire the right crew for each dungeon, lend them your best blade, and command them in turn-based battles from your own counter. They bring back materials and treasure.
 ▸ **Skill Trees** — Customers, orders and trips earn experience. Spend points at Dawn on two radial trees, one for you and one for Lily.
 
 ### ʟɪʟʏ & ᴛʜᴇ ᴛᴏᴡɴ

@@ -3,9 +3,9 @@
 The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx and docs/The_Merchant_Alpha_Prompts.docx. Discord embeds are in docs/embeds/. Where a task message conflicts with the plan, the message wins.
 
 ## Beta scope
-- Beta release date: January 10, 2027. All 13 beta steps ship then. Game plan section 18 has the test rounds.
-- The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries and dungeon trips, Lily's four-chapter story with quests, my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
-- I am a merchant. I never enter a dungeon or fight. Mercenaries I hire do that, off screen, as saved data. No dungeon maps or battles.
+- Beta release date: January 10, 2027. All 14 beta steps ship then. Game plan section 18 has the test rounds.
+- The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries with turn-based battles, Lily's four-chapter story with quests, my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
+- I am a merchant. I never enter a dungeon and I am never in a battle. I hire mercenaries and command them in turn-based battles (MZ's own system, front view) from the shop. Their ranks and skills suit certain dungeons and monsters. No dungeon maps to walk.
 - Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental and tabs.
 - The shop and tavern are separate MZ maps, with a version per time of day. Both are playable.
 - Station state is stored as data. Maps and side panel only display it, because unloaded maps do not run.
@@ -26,7 +26,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
 - All saved data lives under $gameSystem.tm. When a save from an older version loads, fill in what is missing.
-- Plugins are prefixed TM_. Not yet built: TM_Craft, TM_Mercs, TM_Story, TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
+- Plugins are prefixed TM_. Not yet built: TM_Craft, TM_Mercs, TM_Battle, TM_Story, TM_Traits, TM_Outfit, TM_Decisions, TM_Scenes.
 - Tunable numbers and lists go in plugin parameters or JSON data files.
 - Mechanics come first in every release. Final art and CGs come last, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). StrainPenalty is 0 until TM_Scenes is built.
