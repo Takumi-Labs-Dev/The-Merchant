@@ -8,16 +8,16 @@
   "characters": {
     "lily": {
       "folder": "lily",
-      "placeholder": true,
+      "placeholder": false,
       "card": { "x": 0, "y": 0, "width": 436, "height": 353 },
       "head": {
         "standing": [0, 0],
-        "serving": [6, 2],
-        "leaning": [34, 24],
-        "seated": [0, 62]
+        "serving": [0, 0],
+        "leaning": [0, 0],
+        "seated": [0, 0]
       },
       "overrides": [],
-      "parts": { "body": "base", "under": "basic", "hair": "default", "hairback": "default", "acc": "ribbon" },
+      "parts": {},
       "outfit": "work",
       "outfits": ["work", "showy"],
       "expressions": ["neutral", "smile", "wink", "laugh", "closed", "curious", "happy"],
