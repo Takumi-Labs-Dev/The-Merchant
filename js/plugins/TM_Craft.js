@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.7 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.8 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -903,10 +903,11 @@ TM.Craft = TM.Craft || {};
                 this.closeActions();
                 return;
             }
-            const before = !!state().piece || !!this._result;
+            const phase = () => state().piece ? 1 : this._result ? 2 : 0;
+            const before = phase();
             run();
             this.refresh();
-            if (before !== (!!state().piece || !!this._result)) {
+            if (before !== phase()) { // so "Done" is picked, not the last way
                 this._actions.select(0);
             }
             this._actions.activate();

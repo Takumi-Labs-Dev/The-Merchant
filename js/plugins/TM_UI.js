@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3.1 Theme, sounds, sparkle, main menu, ledger, first tips.
+ * @plugindesc [TM] v0.3.2 Theme, sounds, sparkle, main menu, ledger, first tips.
  * @author Takumi Labs
  * @orderAfter TM_Shift
  * @orderAfter TM_SplitScreen
@@ -216,9 +216,9 @@ var TM = TM || {};
             edge(bitmap, x, y, w, h - 2, 3, "#7a5530");
             edge(bitmap, x + 3, y + 3, w - 6, h - 8, 1,
                 "rgba(255,247,220,0.7)");
-            for (const [nx, ny] of [[7, 7], [w - 11, 7], [7, h - 13],
-                [w - 11, h - 13]]) { // nails
-                bitmap.fillRect(x + nx, y + ny, 4, 4, "#5a3d22");
+            for (const [nx, ny] of [[4, 4], [w - 7, 4], [4, h - 9],
+                [w - 7, h - 9]]) { // nails, clear of the text
+                bitmap.fillRect(x + nx, y + ny, 3, 3, "#5a3d22");
                 bitmap.fillRect(x + nx, y + ny, 2, 2, "#c79a5a");
             }
         },
