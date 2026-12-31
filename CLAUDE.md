@@ -21,15 +21,15 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Shift v0.14: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.6: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.3: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.4: workbench, materials, recipes, special orders (data/TM_Craft.json)
-- TM_Mercs v0.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
+- TM_Craft v0.1.5: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Mercs v0.1.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.1: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1.1: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
-- TM_Traits v0.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
+- TM_Story v0.1.2: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
 - TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
 - TM_Scenes v0.1: heat, regulars, Strain, private scenes and their setting (data/TM_Scenes.json)
-- TM_UI v0.2.1: theme, sounds, sparkle
+- TM_UI v0.3: theme, sounds, sparkle, main menu, ledger, first-use tips (data/TM_Tips.json)
 
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
@@ -44,6 +44,10 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - Affection and trust change only through TM.Story.addAffection and addTrust. Choices are TM.Story.flag values. New quests, talks and favors go in data/TM_Story.json (format in the TM_Story help). Names there are filled in from its "names" list.
 - New rows in Lily's talk menu go through TM.Story.addTalkOption.
 - Pages about Lily go through TM.Traits.addPage, and side panel badges through TM.Decisions.addBadge.
+- The main menu, the ledger (Today, Stock, Earnings, Special orders, Mercenaries) and first-use tips belong to TM_UI. Tips are data in data/TM_Tips.json, each tied to a plugin command or a scene.
+- Saving is allowed everywhere except while a crew is inside a dungeon. Anything new under $gameSystem.tm must survive a save in the middle of a shift.
+- Whatever starts by itself on the map (talks, reports, scenes, cards) first checks $gameTemp._tmScene and _tmDecide, so two never overlap.
+- Inside a window or scene, do not reuse MZ method names, and remember that activate() selects the current row again.
 - All characters are adults.
 
 ## How to work
