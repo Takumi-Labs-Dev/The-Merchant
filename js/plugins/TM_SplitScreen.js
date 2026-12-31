@@ -471,6 +471,10 @@ TM.SplitScreen = TM.SplitScreen || {};
 
     const meter = (bitmap, label, value, max, x, y, width, color) => {
         write(bitmap, label + " " + value, x, y, width, 16);
+        if (TM.Theme && TM.Theme.meter) {
+            TM.Theme.meter(bitmap, x, y + 25, width, 11, value / max, color);
+            return;
+        }
         bitmap.fillRect(x, y + 26, width, 8, tone("#3a332b"));
         bitmap.fillRect(x, y + 26,
             Math.round(width * Math.max(0, Math.min(1, value / max))), 8,
@@ -583,6 +587,13 @@ TM.SplitScreen = TM.SplitScreen || {};
         const rows = state.buttons.length;
         const buttonY = height - 12 - rows * 42;
         bitmap.clear();
+        sheetTop = 0;
+        const counter = !!TM.Theme && !!TM.Theme.counter; // TM_UI
+        if (counter && (state.mode === "lily" || state.mode === "joined")) {
+            this.drawAtCounter(state, height, rows);
+            this.drawButtons(state.buttons, buttonY, state.hover);
+            return;
+        }
         if (TM.Theme) {
             TM.Theme.card(bitmap, 4, 0, panelWidth - 8, height - 6);
         } else {
@@ -596,6 +607,77 @@ TM.SplitScreen = TM.SplitScreen || {};
             this.drawMine(state, width, buttonY);
         }
         this.drawButtons(state.buttons, buttonY, state.hover);
+    };
+
+    // Where a badge can hang over: the screen y of the paper on the counter,
+    // or of her headband when there is little room. 0 without a counter.
+    let sheetTop = 0;
+    TM.SplitScreen.sheetTop = () => sheetTop;
+
+    // With TM_UI: Lily stands in the room behind the counter. Her news and
+    // numbers are a sheet of paper on it, the buttons lie below.
+    Sprite_TmCard.prototype.drawAtCounter = function(state, height, rows) {
+        const bitmap = this.bitmap;
+        const view = state.view;
+        const joined = state.mode === "joined";
+        const roaming = view.roaming;
+        const x = 18;
+        const width = panelWidth - 36;
+        const lines = joined && state.counter ? 2 : 0;
+        const news = joined ? state.notice
+            : state.notice || view.beat || view.last;
+        const now = !joined && view.now;
+        const sheet = 116 + lines * 23 + (news ? 44 : 0) + (now ? 23 : 0);
+        const top = height - 10 - rows * 42 - sheet;
+        TM.Theme.standing(bitmap, 0, panelWidth, joined ? "joined"
+            : roaming ? "wander" : view.state);
+        TM.Theme.counter(bitmap, top - 14, panelWidth);
+        TM.Theme.card(bitmap, 6, top, panelWidth - 12, sheet);
+        sheetTop = top < 190 ? state.top + 48 : state.top + top;
+        const name = joined ? "Lily, with you" : roaming ? "Lily"
+            : "Lily, " + TM.Time.stationName(view.station || state.name);
+        TM.Theme.heading(bitmap, name, x, top + 2, width, 23,
+            TM.Theme.colors.green);
+        drawBalloon(bitmap, view.emote, panelWidth - 50, top + 2, 32);
+        let y = top + 32;
+        if (joined) {
+            write(bitmap, "Takings today", x, y, width, 17, "#cfc4ae");
+            write(bitmap, view.money + "G", x + 110, y, 90, 17);
+        } else {
+            write(bitmap, roaming ? "Wandering the " + NAMES[roaming]
+                : view.stateName, x, y, width, 18, "#ffd24a");
+        }
+        y += 25;
+        if (lines) { // who is at the counter
+            write(bitmap, "Your customer: " + (state.counter.mine || "-"),
+                x, y, width, 17);
+            write(bitmap, "Her customer: " + (state.counter.hers || "-"),
+                x, y + 23, width, 17);
+            y += 46;
+        }
+        if (now) {
+            wrap(bitmap, now, x, y, width, 17, 1);
+            y += 23;
+        }
+        if (news) {
+            wrap(bitmap, news, x, y, width, 16, 2,
+                state.notice ? "#ffd24a" : "#cfc4ae");
+        }
+        y = top + sheet - 58;
+        const half = Math.floor(width / 2) - 8;
+        const right = x + half + 16;
+        if (!joined) {
+            write(bitmap, "Money +" + view.money + "G", x, y - 1, half, 16);
+            write(bitmap, "Missed " + view.missed.length, right, y - 1,
+                half, 16);
+        }
+        const bar = (label, value, max, bx, color) => {
+            write(bitmap, label + " " + value, bx, y + 21, 78, 15);
+            TM.Theme.meter(bitmap, bx + 82, y + 28, half - 82, 11,
+                value / max, color);
+        };
+        bar("Stamina", view.stamina, view.maxStamina, x, "#7fa65a");
+        bar("Mood", view.mood, 100, right, "#5b93c9");
     };
 
     Sprite_TmCard.prototype.drawTogether = function(state, width, bottom) {
@@ -763,8 +845,13 @@ TM.SplitScreen = TM.SplitScreen || {};
         } else {
             bitmap.fillAll("#241f1a");
         }
-        write(bitmap, "Lily - " + TM.Time.stationName(view.station), 32, 24,
-            440, 34);
+        const title = "Lily - " + TM.Time.stationName(view.station);
+        if (TM.Theme && TM.Theme.heading) {
+            TM.Theme.heading(bitmap, title, 32, 24, 440, 34,
+                TM.Theme.colors.green);
+        } else {
+            write(bitmap, title, 32, 24, 440, 34);
+        }
         writeState(bitmap, view.stateName, view.emote, 32, 72, 440, 24);
         TM.SplitScreen.drawLily(bitmap, 32, 116, 436, 572, view.state);
         let y = 116;

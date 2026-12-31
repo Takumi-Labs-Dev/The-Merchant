@@ -1111,14 +1111,18 @@ TM.Story = TM.Story || {};
             const bitmap = this.bitmap;
             bitmap.clear();
             if (!text) return;
-            if (TM.Theme) {
+            const pinned = TM.Theme && TM.Theme.note ? 14 : 0;
+            if (pinned) { // TM_UI: a note held by a pin
+                TM.Theme.note(bitmap, 6, 0, bitmap.width - 12, STRIP);
+            } else if (TM.Theme) {
                 TM.Theme.card(bitmap, 4, 0, bitmap.width - 8, STRIP - 4);
-                TM.Theme.ink(bitmap);
             }
+            if (TM.Theme) TM.Theme.ink(bitmap);
             bitmap.fontFace = $gameSystem.mainFontFace();
             bitmap.fontSize = 17;
             bitmap.textColor = tone("#ffd24a");
-            bitmap.drawText(text, 14, 2, bitmap.width - 28, STRIP - 10);
+            bitmap.drawText(text, 16 + pinned, 2, bitmap.width - 30 - pinned,
+                STRIP - 10);
         }
     }
 
@@ -1307,8 +1311,10 @@ TM.Story = TM.Story || {};
         showPage(page) {
             this.contents.clear();
             if (!page) return;
-            const width = Math.max(10, Math.floor(this.innerWidth /
-                Math.max(1, this.textWidth("n"))));
+            // Letters across, by the average width of real text
+            const sample = "Lily has the keys, and probably the answers.";
+            const width = Math.max(10, Math.floor(this.innerWidth * 0.95 /
+                Math.max(1, this.textWidth(sample) / sample.length)));
             let y = 0;
             for (const line of page.lines.flatMap(l => wrap(l, width))) {
                 this.drawText(line, 0, y, this.innerWidth);
@@ -1338,6 +1344,7 @@ TM.Story = TM.Story || {};
         }
     }
     TM.Story.Scene = Scene_TmJournal;
+    TM.Story.Parts = { Page: Window_TmJournalPage };
 
     if (MENU_LABEL) {
         const _addOriginal = Window_MenuCommand.prototype.addOriginalCommands;

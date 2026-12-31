@@ -270,7 +270,7 @@ TM.Traits = TM.Traits || {};
 
     // The side of the screen the map scene's panel normally covers
     const addSide = scene => {
-        if (!TM.SplitScreen || !TM.Theme) return;
+        if (!TM.SplitScreen || !TM.Theme || scene._tmSide) return;
         const width = TM.SplitScreen.panelWidth();
         const sprite = new Sprite(new Bitmap(width, Graphics.height));
         TM.Theme.wood(sprite.bitmap, 0, 0, width, Graphics.height);

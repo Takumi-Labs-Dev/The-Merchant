@@ -981,7 +981,11 @@ TM.Skills = TM.Skills || {};
                 Math.min(MAP_W - width - 4, x - width / 2));
             if (y < -20 || y > HEIGHT || x < -60 || x > MAP_W + 60) return;
             const top = Math.max(2, Math.min(HEIGHT - size - 10, y));
-            bitmap.fillRect(left, top, width, size + 8, "#ead7ab");
+            if (TM.Theme && TM.Theme.label) {
+                TM.Theme.label(bitmap, left, top, width, size + 8);
+            } else {
+                bitmap.fillRect(left, top, width, size + 8, "#ead7ab");
+            }
             write(bitmap, text, left, top, width, size, "#ffffff", "center");
         }
 
@@ -1268,18 +1272,24 @@ TM.Skills = TM.Skills || {};
 
     Sprite_TmStamina.prototype.initialize = function(width) {
         Sprite.prototype.initialize.call(this);
-        this.bitmap = new Bitmap(width, 34);
-        this.y = 42;
+        const onCalendar = TM.Theme && TM.Theme.stamina;
+        this.bitmap = new Bitmap(width, onCalendar ? 118 : 34);
+        this.y = onCalendar ? 0 : 42;
         this._text = "";
     };
 
     Sprite_TmStamina.prototype.update = function() {
         Sprite.prototype.update.call(this);
+        const line = !!TM.Time.shift() || TM.Time.isDayOver();
         const text = "Stamina " + TM.Skills.stamina() +
             (TM.Skills.tired() ? " (tired)" : "");
-        if (text === this._text) return;
-        this._text = text;
+        if (text + line === this._text) return;
+        this._text = text + line;
         this.bitmap.clear();
+        if (TM.Theme && TM.Theme.stamina) { // a bar on TM_UI's calendar
+            TM.Theme.stamina(this.bitmap, this.bitmap.width, line);
+            return;
+        }
         write(this.bitmap, text, 16, 3, this.bitmap.width - 32, 18,
             "#ffffff", "right");
     };

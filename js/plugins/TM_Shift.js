@@ -3184,7 +3184,7 @@ TM.Stock = TM.Stock || {};
     };
 
     // "Take orders", on the right of the panel heading
-    const BUTTON = { y: 3, width: 124, height: 26 };
+    const BUTTON = { y: 6, width: 124, height: 26 };
 
     Sprite_TmOrders.prototype.updateButton = function() {
         const show = TM.Shift.canTakeOrders() && !$gameMessage.isBusy() &&

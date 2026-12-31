@@ -457,7 +457,10 @@ TM.Decisions = TM.Decisions || {};
             const shift = TM.Time.shift();
             const mine = shift && !shift.joined && (TM.SplitScreen.isSwapped()
                 || TM.Shift.stationHere() !== shift.station);
-            this.y = mine ? Graphics.height - 150 : top + 70;
+            const sheet = !mine && TM.SplitScreen.sheetTop
+                ? TM.SplitScreen.sheetTop() : 0; // above the paper of TM_UI
+            this.y = mine ? Graphics.height - 150 : sheet ? sheet - 46
+                : top + 70;
             this._count += 1;
             const lit = Math.floor(this._count / 30) % 2 === 0;
             const text = "! " + badge.text +
@@ -472,7 +475,8 @@ TM.Decisions = TM.Decisions || {};
             const width = this.bitmap.width - 32;
             this.bitmap.clear();
             if (TM.Theme) {
-                TM.Theme.button(this.bitmap, 16, 0, width, 40, text, true, lit);
+                TM.Theme.button(this.bitmap, 16, 0, width, 40, text, true, lit,
+                    "wax");
                 return;
             }
             this.bitmap.fillRect(16, 0, width, 40, lit ? "#a8713d" : "#8a5a30");

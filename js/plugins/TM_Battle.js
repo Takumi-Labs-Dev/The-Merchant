@@ -689,8 +689,12 @@ TM.Battle = TM.Battle || {};
                 b.fillRect(0, 0, b.width, b.height, "#1e1a17");
                 b.textColor = "#ffffff";
             }
-            b.blt(this._icons, 4 * 32, 13 * 32, 32, 32, b.width / 2 - 32, 42,
-                64, 64);
+            if (TM.Theme && TM.Theme.thing) {
+                TM.Theme.thing(b, "lantern", b.width / 2 - 48, 24, 96);
+            } else {
+                b.blt(this._icons, 4 * 32, 13 * 32, 32, 32,
+                    b.width / 2 - 32, 42, 64, 64);
+            }
             this.line(d.name, 122, 24, null, "center");
             this.line("Floor " + info.floor + " of " + d.floors.length +
                 ", battle " + (info.battle + 1) + " of 2", 154, 18, "#cfc4ae",
