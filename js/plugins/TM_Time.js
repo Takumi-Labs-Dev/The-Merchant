@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Day slots, calendar, shift rules and fatigue.
+ * @plugindesc [TM] v0.4.1 Day slots, calendar, shift rules and fatigue.
  * @author Takumi Labs
  * @base TM_SplitScreen
  * @orderAfter TM_SplitScreen
@@ -588,7 +588,11 @@ TM.Time = TM.Time || {};
         this._lines = joined;
         const bitmap = this.bitmap;
         bitmap.clear();
-        if (TM.Theme) { // TM_UI: parchment card, dark ink
+        if (TM.Theme && TM.Theme.calendar) { // TM_UI: a wall calendar
+            TM.Theme.calendar(bitmap, bitmap.width, lines[2]);
+            return;
+        }
+        if (TM.Theme) {
             TM.Theme.card(bitmap, 8, 4, bitmap.width - 16, 112);
             TM.Theme.ink(bitmap);
         }

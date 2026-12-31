@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3.2 Theme, sounds, sparkle, main menu, ledger, first tips.
+ * @plugindesc [TM] v0.4 The look of the shop, sounds, main menu, ledger, tips.
  * @author Takumi Labs
  * @orderAfter TM_Shift
  * @orderAfter TM_SplitScreen
@@ -14,14 +14,24 @@
  *
  * @help TM_UI.js
  *
- * THEME: the side panel, clock, order list and buttons are drawn as wood and
- * parchment. The message and menu windows use img/system/TM_Window.png.
+ * THEME: the side panel is the shop wall with Lily behind the counter and a
+ * wall calendar. Talk is written on the black cloth of her dress. The menus
+ * are books, letters, notices and pattern paper on the work table.
+ * It needs img/tm_ui/ (Wall, Counter, Table, Things) and fonts/TM_Book.woff2
+ * and fonts/TM_Heading.woff2. If one is missing the game still runs, with
+ * MZ's letters or plain colors. The letters are Alegreya, free to use and to
+ * share (fonts/TM_Fonts_License.txt).
+ *
+ * Each screen's paper, cover color, title and things on the table are in the
+ * list LOOKS in this file, by scene name. A new screen without an entry gets
+ * a plain sheet. Other plugins draw with TM.Theme: card, note, label, button,
+ * meter, heading, thing (a picture of Things.png by name), frame, wood.
  *
  * SOUNDS: the files are audio/se/TM_*.ogg. Replace any of them with your own
  * file of the same name.
  *
- * IMPORTANT: copy the picture and all the sound files into your project
- * before you turn this on. MZ stops with a loading error on a missing file.
+ * IMPORTANT: copy all the sound files into your project before you turn this
+ * on. MZ stops with a loading error on a missing sound.
  *
  * An item in TM_Items.json can name its own sound with "sound": "Name"
  * (a file in audio/se, without .ogg).
@@ -55,15 +65,15 @@
  *
  *
  * @param theme
- * @text Wood and parchment theme
+ * @text Look of the shop
  * @type boolean
  * @default true
  *
- * @param windowSkin
- * @text Window skin
- * @desc Picture in img/system. Leave empty to keep your own window skin.
+ * @param currency
+ * @text Currency sign
+ * @desc Shown after amounts of gold. Leave empty for the one in the Database.
  * @type string
- * @default TM_Window
+ * @default G
  *
  * @param sounds
  * @text Sounds
@@ -123,138 +133,987 @@ var TM = TM || {};
     const COLOR = String(params.color || "#ffd24a");
     const SIZE = Number(params.size || 18);
     const SPREAD = Number(params.spread || 18);
-    const SKIN = params.windowSkin === undefined
-        ? "TM_Window" : String(params.windowSkin).trim();
+    const CURRENCY = String(params.currency === undefined ? "G"
+        : params.currency).trim();
     const VOLUME = params.volume === undefined || params.volume === ""
         ? 70 : Number(params.volume);
 
-    //=========================================================================
-    // Theme. Textures are painted once from a fixed seed, then copied.
-    //=========================================================================
     const seeded = seed => () => {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
     };
-    const cache = {};
 
-    const PLANK = 48;
-    const woodTexture = () => {
-        if (cache.wood) return cache.wood;
-        const bitmap = cache.wood = new Bitmap(PLANK * 8, 360);
-        const random = seeded(11);
-        const shades = ["#5c3b22", "#66422a", "#583820", "#613e25"];
-        for (let p = 0; p < 8; p++) {
-            const x = p * PLANK;
-            bitmap.fillRect(x, 0, PLANK, 360,
-                shades[Math.floor(random() * shades.length)]);
-            for (let i = 0; i < 34; i++) { // grain
-                bitmap.fillRect(x + 3 + Math.floor(random() * (PLANK - 8)),
-                    Math.floor(random() * 340), 1 + Math.floor(random() * 2),
-                    12 + Math.floor(random() * 56),
-                    random() < 0.5 ? "rgba(30,15,5,0.22)"
-                        : "rgba(255,210,150,0.09)");
+    //=========================================================================
+    // Theme: the shop itself. The side panel is the shop wall with Lily behind
+    // the counter, talk is written on the black cloth of her dress with its
+    // white ruffle and brass buttons, and the menus are books, letters and
+    // notices on the work table. Painted parts come from img/tm_ui, the rest
+    // is drawn here with the same dark line and flat shadow as the pictures.
+    //=========================================================================
+    const PICTURES = {};
+    const picture = name => PICTURES[name] = PICTURES[name] ||
+        Bitmap.load("img/tm_ui/" + name + ".png");
+    const loaded = name => picture(name).isReady() &&
+        !picture(name).isError();
+
+    const BOOK = "tm-book";
+    const HEADING = "tm-heading";
+    const C = {
+        line: "#2b2024", paper: "#f1e6cb", shade: "#dfcfa9", deep: "#c9b488",
+        ink: "#35262a", soft: "#66534c", wax: "#96303a", green: "#355a49",
+        moss: "#5f7f6c", cloth: "#29252e", fold: "#1f1b24", lit: "#3a3542",
+        white: "#f7f3f2", lilac: "#cfc7db", brass: "#c4974a",
+        gold: "#ecca7e", wood: "#5d4335", cream: "#f8eed8"
+    };
+    // Covers of the books on the table
+    const COVERS = { green: ["#3f6150", "#2e483c"], wine: ["#7c2f3a", "#5b2029"],
+        blue: ["#41597a", "#2f425c"], brown: ["#7a573c", "#593d29"] };
+
+    // Things.png: 7 pictures in a row, 128 pixels each
+    const THINGS = ["quill", "coins", "keys", "tools", "scissors", "thread",
+        "letter", "candle", "rope", "tea", "flowers", "crates", "calendar",
+        "scales", "swords", "book", "diary", "mirror", "toolbox",
+        "hourglass", "door", "bell", "bag", "tag", "lantern", "watch",
+        "parcel", "trophy"];
+    const thing = (context, name, x, y, size) => {
+        const n = THINGS.indexOf(name);
+        if (n < 0 || !loaded("Things")) return;
+        context.imageSmoothingQuality = "high";
+        context.drawImage(picture("Things").canvas, n % 7 * 128,
+            Math.floor(n / 7) * 128, 128, 128, x, y, size, size);
+    };
+
+    //-------------------------------------------------------------------------
+    // Drawing by hand: lines that are never quite straight
+    //-------------------------------------------------------------------------
+    // A closed outline around x, y, w, h. The same place gives the same line.
+    const outline = (c, x, y, w, h, round = 3, loose = 1.1) => {
+        const random = seeded(Math.floor(x * 7 + y * 13 + w * 3 + h) % 9973 + 1);
+        const off = () => (random() - 0.5) * 2 * loose;
+        const corners = [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+        const cut = Math.min(round, w / 2, h / 2);
+        c.beginPath();
+        corners.forEach(([ax, ay], i) => {
+            const [bx, by] = corners[(i + 1) % 4];
+            const long = Math.hypot(bx - ax, by - ay) || 1;
+            const ux = (bx - ax) / long;
+            const uy = (by - ay) / long;
+            const start = [ax + ux * cut, ay + uy * cut];
+            if (i === 0) c.moveTo(...start);
+            else c.quadraticCurveTo(ax, ay, ...start);
+            const steps = Math.max(1, Math.round(long / 90));
+            for (let s = 1; s <= steps; s++) {
+                const at = cut + (long - cut * 2) * s / steps;
+                const mid = at - (long - cut * 2) / steps / 2;
+                const wave = off();
+                c.quadraticCurveTo(ax + ux * mid - uy * wave,
+                    ay + uy * mid + ux * wave, ax + ux * at, ay + uy * at);
             }
-            bitmap.fillRect(x, 0, 2, 360, "rgba(20,10,4,0.65)"); // seam
-            bitmap.fillRect(x + 2, 0, 1, 360, "rgba(255,220,170,0.14)");
-        }
-        return bitmap;
+        });
+        c.quadraticCurveTo(x, y, x + cut, y);
+        c.closePath();
     };
 
-    const paperTexture = (name, base, seed) => {
-        if (cache[name]) return cache[name];
-        const bitmap = cache[name] = new Bitmap(320, 360);
-        const random = seeded(seed);
-        bitmap.fillRect(0, 0, 320, 360, base);
-        for (let i = 0; i < 900; i++) { // fibres and flecks
-            bitmap.fillRect(Math.floor(random() * 318),
-                Math.floor(random() * 358), 1 + Math.floor(random() * 3), 1,
-                random() < 0.6 ? "rgba(120,85,40,0.16)"
-                    : "rgba(255,250,230,0.35)");
-        }
-        return bitmap;
+    const ink = (c, width = 2, color = C.line) => {
+        c.lineWidth = width;
+        c.strokeStyle = color;
+        c.lineJoin = "round";
+        c.stroke();
     };
 
-    const tile = (bitmap, source, x, y, w, h) => {
-        for (let ty = 0; ty < h; ty += source.height) {
-            for (let tx = 0; tx < w; tx += source.width) {
-                const cw = Math.min(source.width, w - tx);
-                const ch = Math.min(source.height, h - ty);
-                bitmap.blt(source, 0, 0, cw, ch, x + tx, y + ty);
+    const inside = (c, draw) => {
+        c.save();
+        c.clip();
+        draw();
+        c.restore();
+    };
+
+    // One pen stroke, thin at both ends
+    const stroke = (c, x, y, w, color, thick = 1.6) => {
+        c.beginPath();
+        c.moveTo(x, y);
+        c.quadraticCurveTo(x + w * 0.4, y - thick, x + w, y);
+        c.quadraticCurveTo(x + w * 0.5, y + thick, x, y);
+        c.fillStyle = color;
+        c.fill();
+    };
+
+    // Fibres and a few spots, so that paper is not a flat color
+    const fibres = (c, x, y, w, h, seed = 7) => {
+        const random = seeded(seed + Math.round(w));
+        const count = Math.min(420, w * h / 420);
+        for (let i = 0; i < count; i++) {
+            c.fillStyle = random() < 0.55 ? "rgba(128, 92, 52, 0.10)"
+                : "rgba(255, 252, 240, 0.28)";
+            c.fillRect(x + random() * w, y + random() * h,
+                2 + random() * 7, 1);
+        }
+    };
+
+    const paper = (c, x, y, w, h, o = {}) => {
+        if (!o.flat) {
+            c.save();
+            c.translate(3, 5);
+            outline(c, x, y, w, h, o.round);
+            c.fillStyle = "rgba(24, 14, 14, 0.38)";
+            c.fill();
+            c.restore();
+        }
+        outline(c, x, y, w, h, o.round);
+        c.fillStyle = o.color || C.paper;
+        c.fill();
+        inside(c, () => {
+            fibres(c, x, y, w, h, o.seed);
+            c.fillStyle = "rgba(150, 112, 62, 0.20)"; // flat shadow
+            c.beginPath();
+            c.moveTo(x + w, y);
+            c.quadraticCurveTo(x + w - 9, y + h * 0.5, x + w - 5, y + h - 7);
+            c.quadraticCurveTo(x + w * 0.5, y + h - 9, x, y + h - 4);
+            c.lineTo(x, y + h + 2);
+            c.lineTo(x + w + 2, y + h + 2);
+            c.lineTo(x + w + 2, y);
+            c.fill();
+            if (o.paint) o.paint();
+        });
+        outline(c, x, y, w, h, o.round);
+        ink(c, o.line || 2);
+    };
+
+    const pin = (c, x, y, color = C.wax) => {
+        c.beginPath();
+        c.ellipse(x + 3, y + 5, 7, 4, 0.5, 0, 7);
+        c.fillStyle = "rgba(24, 14, 14, 0.4)";
+        c.fill();
+        c.beginPath();
+        c.arc(x, y, 6.5, 0, 7);
+        c.fillStyle = color;
+        c.fill();
+        ink(c, 1.8);
+        c.beginPath();
+        c.arc(x - 2, y - 2, 2, 0, 7);
+        c.fillStyle = "rgba(255, 255, 255, 0.65)";
+        c.fill();
+    };
+
+    const brass = (c, x, y, r = 7) => {
+        c.beginPath();
+        c.arc(x, y, r, 0, 7);
+        c.fillStyle = C.brass;
+        c.fill();
+        ink(c, 1.8);
+        c.beginPath();
+        c.arc(x, y, r * 0.55, 0, 7);
+        ink(c, 1.1, "#7d5a28");
+        c.beginPath();
+        c.arc(x - r * 0.3, y - r * 0.35, r * 0.24, 0, 7);
+        c.fillStyle = "#fbe9b8";
+        c.fill();
+    };
+
+    // The white ruffle of her headband and cuffs, along the top of a cloth
+    const ruffle = (c, x, y, w) => {
+        const random = seeded(Math.round(w) + 5);
+        const count = Math.round(w / 25);
+        const step = w / count;
+        for (let i = 0; i < count; i++) {
+            const a = x + i * step;
+            const top = y - 11 - random() * 4;
+            const lean = (random() - 0.5) * 6;
+            c.beginPath();
+            c.moveTo(a - 1, y + 7);
+            c.bezierCurveTo(a - 6, y - 2, a + 1 + lean, top, a + step / 2, top);
+            c.bezierCurveTo(a + step - 1 + lean, top, a + step + 6, y - 2,
+                a + step + 1, y + 7);
+            c.closePath();
+            c.fillStyle = C.white;
+            c.fill();
+            c.save();
+            c.clip();
+            c.beginPath(); // the fold
+            c.moveTo(a + step * 0.62, y + 8);
+            c.quadraticCurveTo(a + step * 0.55, y - 4, a + step * 0.86, top);
+            c.lineTo(a + step + 6, y + 8);
+            c.fillStyle = C.lilac;
+            c.fill();
+            c.restore();
+            c.beginPath();
+            c.moveTo(a - 1, y + 7);
+            c.bezierCurveTo(a - 6, y - 2, a + 1 + lean, top, a + step / 2, top);
+            c.bezierCurveTo(a + step - 1 + lean, top, a + step + 6, y - 2,
+                a + step + 1, y + 7);
+            ink(c, 1.7);
+        }
+        c.beginPath();
+        c.rect(x, y + 4, w, 5);
+        c.fillStyle = C.white;
+        c.fill();
+        ink(c, 1.4);
+    };
+
+    const cloth = (c, x, y, w, h, o = {}) => {
+        outline(c, x, y, w, h, 5);
+        c.fillStyle = C.cloth;
+        c.fill();
+        inside(c, () => { // folds, as on the sleeves
+            const fold = (from, width, lean, color) => {
+                c.beginPath();
+                c.moveTo(x + from, y);
+                c.quadraticCurveTo(x + from + lean, y + h * 0.6,
+                    x + from + lean * 0.4, y + h);
+                c.lineTo(x + from + width + lean * 1.5, y + h);
+                c.quadraticCurveTo(x + from + width * 0.7 + lean, y + h * 0.5,
+                    x + from + 3, y);
+                c.fillStyle = color;
+                c.fill();
+            };
+            for (let at = 30, i = 0; at < w; at += 150 + i % 3 * 45, i++) {
+                fold(at, 20 + i % 2 * 12, i % 2 ? -9 : 9,
+                    i % 2 ? C.fold : "#2f2a35");
+            }
+        });
+        outline(c, x, y, w, h, 5);
+        ink(c, 2.4, "#120e14");
+        c.save(); // the seam
+        c.setLineDash([7, 5]);
+        outline(c, x + 7, y + 7, w - 14, h - 14, 4, 0.5);
+        ink(c, 1.2, "rgba(214, 200, 190, 0.38)");
+        c.restore();
+        if (o.ruffle) ruffle(c, x + 2, y, w - 4);
+        if (o.buttons) {
+            for (let i = 0; i < 3; i++) {
+                brass(c, x + w - 24, y + 36 + i * (h - 64) / 2);
             }
         }
     };
 
-    const edge = (bitmap, x, y, w, h, size, color) => {
-        bitmap.fillRect(x, y, w, size, color);
-        bitmap.fillRect(x, y + h - size, w, size, color);
-        bitmap.fillRect(x, y + size, size, h - size * 2, color);
-        bitmap.fillRect(x + w - size, y + size, size, h - size * 2, color);
+    const plank = (c, x, y, w, h) => {
+        c.save();
+        c.translate(2, 4);
+        outline(c, x, y, w, h, 4);
+        c.fillStyle = "rgba(24, 14, 14, 0.4)";
+        c.fill();
+        c.restore();
+        outline(c, x, y, w, h, 4);
+        c.fillStyle = C.wood;
+        c.fill();
+        inside(c, () => {
+            if (loaded("Table")) {
+                const source = picture("Table").canvas;
+                c.drawImage(source, 20, 262, Math.min(w, 900),
+                    Math.min(h, 200), x, y, w, h);
+            }
+            c.fillStyle = "rgba(255, 226, 186, 0.22)";
+            c.fillRect(x, y, w, 4);
+            c.fillStyle = "rgba(24, 12, 12, 0.32)";
+            c.fillRect(x, y + h - 5, w, 5);
+        });
+        outline(c, x, y, w, h, 4);
+        ink(c, 2.2);
     };
+
+    //-------------------------------------------------------------------------
+    // What the other plugins draw with
+    //-------------------------------------------------------------------------
+    const done = bitmap => bitmap._baseTexture.update();
 
     // Dark-panel colors and their ink versions on parchment
     const INK = {
-        "#ffffff": "#3b2a1a", "#ffd24a": "#96461a", "#cfc4ae": "#5c4a36",
-        "#c9a86a": "#76511f", "#a89c88": "#7a6850", "#3a332b": "#bda275"
+        "#ffffff": C.ink, "#ffd24a": C.wax, "#cfc4ae": C.soft,
+        "#c9a86a": C.green, "#a89c88": "#7c6a5c", "#3a332b": "#cdb98f"
     };
 
+    // Light through the shop window, by time of day
+    const LIGHT = ["#f1e4e0", "#ffffff", "#fffdf2", "#ffecd2", "#a9acc9",
+        "#8488ad"];
+    const tint = (c, x, y, w, h) => {
+        const slot = TM.Time && $gameSystem && $gameSystem.tm &&
+            $gameSystem.tm.time ? TM.Time.slot() : 1;
+        c.save();
+        c.globalCompositeOperation = "multiply";
+        c.fillStyle = LIGHT[slot] || "#ffffff";
+        c.fillRect(x, y, w, h);
+        c.restore();
+    };
+
+    let bare = false;
     const theme = {
+        colors: C,
+        headingFace: HEADING,
         color: color => INK[color] || color,
 
         // Call before drawing text on parchment
         ink(bitmap) {
-            bitmap.textColor = INK["#ffffff"];
+            bitmap.textColor = C.ink;
             bitmap.outlineWidth = 0;
         },
 
+        // The back of a screen: the shop wall for the side panel, else the
+        // table
         wood(bitmap, x, y, w, h) {
-            tile(bitmap, woodTexture(), x, y, w, h);
+            const c = bitmap.context;
+            const wall = w <= 330 && h > 400;
+            const name = wall ? "Wall" : "Table";
+            c.fillStyle = wall ? "#87968c" : C.wood;
+            c.fillRect(x, y, w, h);
+            if (h < 60) plank(c, x + 2, y + 1, w - 6, h - 5);
+            else if (loaded(name)) {
+                c.drawImage(picture(name).canvas, x, y, w, h);
+                if (wall) tint(c, x, y, w, h);
+            }
+            if (wall) { // the beam between the room and the panel
+                c.fillStyle = "#3a2a27";
+                c.fillRect(x, y, 5, h);
+                c.fillStyle = "#6d5143";
+                c.fillRect(x + 1, y, 2, h);
+            }
+            done(bitmap);
         },
 
         card(bitmap, x, y, w, h) {
-            bitmap.fillRect(x + 3, y + 4, w, h - 2, "rgba(20,10,4,0.45)");
-            tile(bitmap, paperTexture("paper", "#ead7ab", 7), x, y, w, h - 2);
-            edge(bitmap, x, y, w, h - 2, 3, "#7a5530");
-            edge(bitmap, x + 3, y + 3, w - 6, h - 8, 1,
-                "rgba(255,247,220,0.7)");
-            for (const [nx, ny] of [[4, 4], [w - 7, 4], [4, h - 9],
-                [w - 7, h - 9]]) { // nails, clear of the text
-                bitmap.fillRect(x + nx, y + ny, 3, 3, "#5a3d22");
-                bitmap.fillRect(x + nx, y + ny, 2, 2, "#c79a5a");
+            paper(bitmap.context, x + 2, y + 2, w - 5, h - 8);
+            done(bitmap);
+        },
+
+        // A small note, held by a pin
+        note(bitmap, x, y, w, h) {
+            paper(bitmap.context, x + 2, y + 3, w - 5, h - 8,
+                { color: "#f8f1df", seed: 31 });
+            pin(bitmap.context, x + 14, y + 11);
+            done(bitmap);
+        },
+
+        // The wall behind a picture inside a page
+        frame(bitmap, x, y, w, h) {
+            if (bare) return;
+            const c = bitmap.context;
+            outline(c, x + 1, y + 1, w - 2, h - 2, 3);
+            c.fillStyle = "#87968c";
+            c.fill();
+            inside(c, () => {
+                if (!loaded("Wall")) return;
+                const wall = picture("Wall");
+                const high = Math.min(660, 320 * h / w);
+                c.drawImage(wall.canvas, 0, 660 - high, 320,
+                    high, x, y, w, h);
+                tint(c, x, y, w, h);
+            });
+            outline(c, x + 1, y + 1, w - 2, h - 2, 3);
+            ink(c, 2.4);
+            done(bitmap);
+        },
+
+        // Lily, from the head down, in front of the wall. top is the y of
+        // the space above her.
+        standing(bitmap, top, width, state) {
+            if (!TM.SplitScreen) return;
+            bare = true; // no frame around her here
+            TM.SplitScreen.drawLily(bitmap, Math.round(width / 2) - 206, top,
+                412, 541, state);
+            bare = false;
+        },
+
+        // The counter, from y down
+        counter(bitmap, y, width) {
+            const c = bitmap.context;
+            const h = bitmap.height - y;
+            c.fillStyle = "#8a6a54";
+            c.fillRect(0, y, width, h);
+            if (loaded("Counter")) {
+                c.drawImage(picture("Counter").canvas, 0, y, width,
+                    Math.max(210, h));
+            }
+            tint(c, 0, y, width, h);
+            done(bitmap);
+        },
+
+        button(bitmap, x, y, w, h, label, enabled, hover, tone) {
+            const c = bitmap.context;
+            const face = !enabled ? "#a79a86"
+                : tone === "wax" ? hover ? "#b4434a" : C.wax : hover ? "#4c7a64" : C.green;
+            c.save();
+            c.translate(1, 3);
+            outline(c, x + 1, y + 1, w - 2, h - 4, 7);
+            c.fillStyle = "rgba(24, 14, 14, 0.45)";
+            c.fill();
+            c.restore();
+            outline(c, x + 1, y + 1, w - 2, h - 4, 7);
+            c.fillStyle = face;
+            c.fill();
+            inside(c, () => {
+                c.fillStyle = "rgba(16, 24, 20, 0.24)";
+                c.fillRect(x, y + h - 10, w, 10);
+                c.fillStyle = "rgba(240, 250, 235, 0.22)";
+                c.fillRect(x + 7, y + 4, w - 20, 2);
+            });
+            outline(c, x + 1, y + 1, w - 2, h - 4, 7);
+            ink(c, 2, enabled ? C.line : "#75685a");
+            done(bitmap);
+            bitmap.fontFace = $gameSystem.mainFontFace();
+            bitmap.fontSize = 18;
+            bitmap.outlineWidth = 0;
+            bitmap.textColor = enabled ? C.cream : "#5c5044";
+            bitmap.drawText(label, x + 4, y - 2, w - 8, h, "center");
+            theme.ink(bitmap);
+        },
+
+        meter(bitmap, x, y, w, h, rate, color) {
+            const c = bitmap.context;
+            outline(c, x, y, w, h, h / 2, 0.4);
+            c.fillStyle = C.deep;
+            c.fill();
+            inside(c, () => {
+                const full = w * Math.max(0, Math.min(1, rate));
+                c.fillStyle = color;
+                c.fillRect(x, y, full, h);
+                c.fillStyle = "rgba(255, 255, 255, 0.35)";
+                c.fillRect(x, y + 1, full, h * 0.35);
+            });
+            outline(c, x, y, w, h, h / 2, 0.4);
+            ink(c, 1.7);
+            done(bitmap);
+        },
+
+        label(bitmap, x, y, w, h, color) {
+            paper(bitmap.context, x, y, w, h,
+                { color: color || "#f8f1df", line: 1.8 });
+            done(bitmap);
+        },
+
+        // Text in the heading letters
+        heading(bitmap, text, x, y, w, size, color, align) {
+            bitmap.fontFace = HEADING + ", " + $gameSystem.mainFontFace();
+            bitmap.fontSize = size;
+            bitmap.outlineWidth = 0;
+            bitmap.textColor = color || C.ink;
+            bitmap.drawText(text, x, y, w, size + 10, align);
+            theme.ink(bitmap);
+        },
+
+        thing(bitmap, name, x, y, size) {
+            thing(bitmap.context, name, x, y, size);
+            done(bitmap);
+        },
+
+        // The calendar at the top of the panel: day, weekday, time of day,
+        // stamina. status is the line at the bottom.
+        calendar(bitmap, width, status) {
+            const c = bitmap.context;
+            paper(c, 82, 9, width - 92, 104, { seed: 12 });
+            // The page with the day
+            paper(c, 10, 7, 80, 104, { color: "#fbf6e9", seed: 3 });
+            outline(c, 10, 7, 80, 27, 3);
+            c.fillStyle = C.wax;
+            c.fill();
+            ink(c, 2);
+            for (const x of [28, 72]) { // rings
+                c.beginPath();
+                c.ellipse(x, 7, 3.5, 7, 0, 0, 7);
+                ink(c, 2.6, "#4d4a50");
+            }
+            // Where the day stands
+            const slot = TM.Time.slot();
+            const x0 = 106;
+            const gap = (width - 40 - x0) / 5;
+            const at = i => [x0 + i * gap, 62 - Math.sin(i / 5 * Math.PI) * 9];
+            c.beginPath();
+            c.moveTo(...at(0));
+            for (let i = 1; i < 6; i++) c.lineTo(...at(i));
+            ink(c, 1.6, C.deep);
+            for (let i = 0; i < 6; i++) {
+                const [x, y] = at(i);
+                c.beginPath();
+                c.arc(x, y, i === slot ? 9 : 4, 0, 7);
+                c.fillStyle = i > slot ? C.paper : i < slot ? C.soft
+                    : i > 3 ? "#6f7fb0" : "#f0b545";
+                c.fill();
+                ink(c, 1.6);
+                if (i !== slot) continue;
+                if (i > 3) { // the moon
+                    c.beginPath();
+                    c.arc(x + 3.5, y - 2, 6, 0, 7);
+                    c.fillStyle = "#f3ecd0";
+                    c.fill();
+                } else {
+                    c.beginPath();
+                    c.arc(x - 2.5, y - 2.5, 2.6, 0, 7);
+                    c.fillStyle = "#fff2c4";
+                    c.fill();
+                }
+            }
+            done(bitmap);
+            theme.heading(bitmap, "Day", 10, 2, 80, 19, C.cream, "center");
+            theme.heading(bitmap, String(TM.Time.day()), 10, 43, 80, 50,
+                C.ink, "center");
+            theme.heading(bitmap, TM.Time.dayName(), 100, 10, 130, 23);
+            theme.ink(bitmap);
+            bitmap.fontFace = $gameSystem.mainFontFace();
+            bitmap.fontSize = 19;
+            bitmap.textColor = C.wax;
+            bitmap.drawText(TM.Time.slotName(), 200, 12, width - 220, 28,
+                "right");
+            theme.ink(bitmap);
+            bitmap.fontSize = 17;
+            const text = status || "";
+            if (text) {
+                bitmap.drawText(text, 100, 82, width - 120, 26);
+            } else if (TM.Skills) {
+                bitmap.drawText("Stamina", 100, 82, 60, 26);
             }
         },
 
-        // Backdrop for a picture inside a card
-        frame(bitmap, x, y, w, h) {
-            tile(bitmap, paperTexture("frame", "#cfb583", 23), x, y, w, h);
-            edge(bitmap, x, y, w, h, 3, "#6b4a2a");
-        },
-
-        button(bitmap, x, y, w, h, label, enabled, hover) {
-            const face = !enabled ? "#a89270" : hover ? "#a8713d" : "#8a5a30";
-            bitmap.fillRect(x + 1, y + 3, w, h - 1, "rgba(20,10,4,0.4)");
-            bitmap.fillRect(x, y, w, h - 2, face);
-            bitmap.fillRect(x + 2, y + 2, w - 4, 2,
-                "rgba(255,225,170,0.45)");
-            bitmap.fillRect(x + 2, y + h - 7, w - 4, 3, "rgba(40,20,8,0.3)");
-            edge(bitmap, x, y, w, h - 2, 1, hover ? "#ffe2a0" : "#4a2e16");
+        // Your stamina, beside the weekday's line on the calendar
+        stamina(bitmap, width, hasStatus) {
+            if (!TM.Skills) return;
+            const now = TM.Skills.stamina();
+            const max = TM.Skills.maxStamina("player") || 100;
+            const x = hasStatus ? 100 : 164;
+            theme.meter(bitmap, x, hasStatus ? 76 : 89,
+                width - 58 - x, hasStatus ? 8 : 12, now / max,
+                TM.Skills.tired() ? C.wax : "#7fa65a");
             bitmap.fontFace = $gameSystem.mainFontFace();
             bitmap.fontSize = 17;
-            bitmap.outlineWidth = enabled ? 3 : 0;
-            bitmap.outlineColor = "rgba(45,22,8,0.85)";
-            bitmap.textColor = enabled ? "#fff1d2" : "#5e4d38";
-            bitmap.drawText(label, x + 2, y - 1, w - 4, h, "center");
             theme.ink(bitmap);
+            bitmap.drawText(String(now), width - 54, hasStatus ? 66 : 82,
+                34, 26, "right");
         }
     };
 
     if (flag("theme")) TM.Theme = theme;
 
     //-------------------------------------------------------------------------
-    // Window skin for messages and menus
+    // Pictures and letters, loaded before the title screen. A missing file
+    // never stops the game: MZ's own letters or a plain color are used.
     //-------------------------------------------------------------------------
-    if (flag("theme") && SKIN) {
-        Window_Base.prototype.loadWindowskin = function() {
-            this.windowskin = ImageManager.loadSystem(SKIN);
+    const THEME = flag("theme");
+    let fontsLeft = 0;
+
+    if (THEME) {
+        const _createBoot = Scene_Boot.prototype.create;
+        Scene_Boot.prototype.create = function() {
+            _createBoot.call(this);
+            ["Wall", "Counter", "Table", "Things"].forEach(picture);
+            for (const [family, file] of [[BOOK, "TM_Book"],
+                [HEADING, "TM_Heading"]]) {
+                fontsLeft += 1;
+                const font = new FontFace(family,
+                    "url(fonts/" + file + ".woff2)");
+                document.fonts.add(font);
+                const end = () => { fontsLeft -= 1; };
+                font.load().then(end, end);
+            }
+        };
+
+        const _isBootReady = Scene_Boot.prototype.isReady;
+        Scene_Boot.prototype.isReady = function() {
+            return _isBootReady.call(this) && fontsLeft === 0 &&
+                Object.values(PICTURES).every(
+                    b => b.isReady() || b.isError());
+        };
+
+        const _mainFontFace = Game_System.prototype.mainFontFace;
+        Game_System.prototype.mainFontFace = function() {
+            return BOOK + ", " + _mainFontFace.call(this);
+        };
+
+        // These letters are smaller than MZ's at the same size
+        const _fontText = Bitmap.prototype._makeFontNameText;
+        Bitmap.prototype._makeFontNameText = function() {
+            if (!String(this.fontFace).startsWith(BOOK)) {
+                return _fontText.call(this);
+            }
+            const size = this.fontSize;
+            this.fontSize = Math.round(size * 1.12);
+            const text = _fontText.call(this);
+            this.fontSize = size;
+            return text;
+        };
+
+        // A canvas ignores the width 0 and would draw a line of 1 instead
+        const _textOutline = Bitmap.prototype._drawTextOutline;
+        Bitmap.prototype._drawTextOutline = function() {
+            if (this.outlineWidth > 0) _textOutline.apply(this, arguments);
+        };
+
+        if (CURRENCY) {
+            Object.defineProperty(TextManager, "currencyUnit",
+                { get: () => CURRENCY, configurable: true });
+        }
+    }
+
+    //-------------------------------------------------------------------------
+    // Which look a window gets
+    //-------------------------------------------------------------------------
+    // Screens: the kind of page, the cover, the name at the top (screens
+    // without a title window), and the things that lie on the table
+    const LOOKS = {
+        Scene_Menu: { kind: "book", cover: "green", name: "The shop book",
+            things: [["quill", 726, 628, 96], ["keys", 840, 640, 80]] },
+        Scene_TmLedger: { kind: "book", cover: "green", name: "Ledger",
+            things: [["coins", 36, 630, 88], ["scales", 440, 622, 96],
+                ["bag", 836, 628, 94]] },
+        Scene_TmBench: { kind: "kraft", things: [["tools", 40, 626, 92],
+            ["thread", 446, 630, 84], ["scissors", 826, 626, 92]] },
+        Scene_TmOrders: { kind: "letter", things: [["letter", 50, 630, 88],
+            ["quill", 830, 624, 96]] },
+        Scene_TmBoard: { kind: "notice", things: [["rope", 48, 624, 94],
+            ["lantern", 452, 622, 96], ["swords", 828, 626, 90]] },
+        Scene_TmTrip: { kind: "notice", sketch: "lantern", things: [["lantern", 52, 622, 96],
+            ["rope", 830, 624, 94]] },
+        Scene_TmJournal: { kind: "book", cover: "wine", name: "Journal",
+            sketch: "letter",
+            things: [["diary", 48, 630, 86], ["candle", 822, 616, 104]] },
+        Scene_TmLily: { kind: "book", cover: "blue", name: "Lily",
+            sketch: "flowers",
+            things: [["tea", 46, 624, 96], ["flowers", 826, 618, 102]] },
+        Scene_TmTraits: { kind: "letter", things: [] },
+        Scene_TmRestock: { kind: "slip", things: [["crates", 40, 616, 104],
+            ["parcel", 818, 620, 98]] },
+        Scene_Save: { kind: "letter", things: [] },
+        Scene_Load: { kind: "letter", things: [] },
+        Scene_Options: { kind: "slip", name: "Options",
+            things: [["hourglass", 60, 600, 100], ["bell", 800, 606, 100]] },
+        Scene_GameEnd: { kind: "slip", name: "Game End",
+            things: [["door", 424, 130, 112], ["candle", 60, 596, 104]] }
+    };
+    const PLAIN = { kind: "slip", things: [] };
+    const lookOf = scene => LOOKS[scene.constructor.name] || PLAIN;
+
+    // "cloth" for talk, "name", "sign" for titles, "tabs", or a page
+    const roleOf = w => {
+        const scene = SceneManager._scene;
+        if (w instanceof Window_NameBox) return "name";
+        if (!(scene instanceof Scene_MenuBase)) return "cloth";
+        if (w instanceof Window_Help) return "sign";
+        if (w instanceof Window_HorzCommand) return "tabs";
+        if (w instanceof Window_Gold) return "tag";
+        return "page";
+    };
+    const isPaper = w => ["name", "tabs", "tag", "page"]
+        .includes(w._tmRole);
+
+    // Sides on which another page lies against this one
+    const neighbors = w => {
+        const side = { left: false, right: false, top: false, bottom: false };
+        if (!w.parent) return side;
+        for (const o of w.parent.children) {
+            if (o === w || o._tmRole !== "page" || !o.visible) continue;
+            const over = (a, al, b, bl) => a < b + bl - 4 && b < a + al - 4;
+            if (over(w.y, w.height, o.y, o.height)) {
+                if (Math.abs(o.x + o.width - w.x) < 3) side.left = true;
+                if (Math.abs(w.x + w.width - o.x) < 3) side.right = true;
+            }
+            if (over(w.x, w.width, o.x, o.width)) {
+                if (Math.abs(o.y + o.height - w.y) < 3) side.top = true;
+                if (Math.abs(w.y + w.height - o.y) < 3) side.bottom = true;
+            }
+        }
+        return side;
+    };
+
+    const PAD = 18; // room around a window for covers, pins and ruffles
+
+    const drawBook = (c, w, h, side, cover) => {
+        const [face, dark] = COVERS[cover] || COVERS.green;
+        const l = side.left ? 0 : 9;
+        const r = side.right ? 0 : 9;
+        const t = side.top ? 0 : 9;
+        const b = side.bottom ? 0 : 10;
+        // The cover, then the edges of the pages under this one
+        const box = (dx, dy, more) => outline(c, -l - (side.left ? 30 : 0) + dx,
+            -t - (side.top ? 30 : 0) + dy,
+            w + l + r + (side.left ? 30 : 0) + (side.right ? 30 : 0) + more,
+            h + t + b + (side.top ? 30 : 0) + (side.bottom ? 30 : 0), 8);
+        c.save();
+        c.beginPath(); // stay on this side of the fold
+        c.rect(side.left ? 0 : -PAD, side.top ? 0 : -PAD,
+            w + (side.left ? 0 : PAD) + (side.right ? 0 : PAD),
+            h + (side.top ? 0 : PAD) + (side.bottom ? 0 : PAD));
+        c.clip();
+        box(3, 6, 0);
+        c.fillStyle = "rgba(20, 12, 12, 0.42)";
+        c.fill();
+        box(0, 0, 0);
+        c.fillStyle = face;
+        c.fill();
+        ink(c, 2.4);
+        c.fillStyle = dark;
+        if (!side.bottom) c.fillRect(-l + 3, h + 5, w + l + r - 6, 3);
+        const edges = side.bottom ? 0 : 5;
+        const out = side.left ? 5 : side.right ? -5 : 0;
+        for (let i = 2; i > 0; i--) {
+            c.beginPath();
+            c.rect(Math.min(0, out * i / 2), 0, w + Math.abs(out * i / 2),
+                h + edges * i / 2 + (side.bottom ? 30 : 0));
+            c.fillStyle = i === 2 ? C.deep : C.shade;
+            c.fill();
+            ink(c, 1.1);
+        }
+        c.fillStyle = C.paper;
+        c.fillRect(0, 0, w, h);
+        fibres(c, 0, 0, w, h);
+        c.beginPath();
+        if (!side.top) { c.moveTo(0, 0); c.lineTo(w, 0); }
+        if (!side.left) { c.moveTo(0, 0); c.lineTo(0, h); }
+        if (!side.right) { c.moveTo(w, 0); c.lineTo(w, h); }
+        if (!side.bottom) { c.moveTo(0, h); c.lineTo(w, h); }
+        ink(c, 1.7);
+        // The page bends into the fold
+        const bend = (from, to) => {
+            for (let i = 0; i < 34; i++) {
+                c.fillStyle = "rgba(112, 78, 44, " +
+                    (0.42 * Math.pow(1 - i / 34, 2)).toFixed(3) + ")";
+                c.fillRect(to > 0 ? from + i : from - i - 1, 0, 1, h);
+            }
+        };
+        if (side.left) bend(0, 1);
+        if (side.right) bend(w, -1);
+        if (side.top) stroke(c, 24, 1, w - 48, "rgba(90, 62, 44, 0.75)", 1.4);
+        c.restore();
+        if (!side.left && !side.bottom && side.right) { // the ribbon
+            c.beginPath();
+            c.moveTo(w - 58, h - 6);
+            c.lineTo(w - 42, h - 6);
+            c.lineTo(w - 40, h + 17);
+            c.lineTo(w - 49, h + 11);
+            c.lineTo(w - 58, h + 17);
+            c.closePath();
+            c.fillStyle = cover === "wine" ? "#c79a4c" : C.wax;
+            c.fill();
+            ink(c, 1.8);
+        }
+    };
+
+    const drawPage = (c, w, h, side, look) => {
+        if (look.kind === "book") {
+            drawBook(c, w, h, side, look.cover);
+            return;
+        }
+        // Loose sheets: a little apart where they meet
+        const l = side.left ? 5 : 2;
+        const t = side.top ? 5 : 2;
+        const x = l;
+        const y = t;
+        const ww = w - l - (side.right ? 5 : 2);
+        const hh = h - t - (side.bottom ? 5 : 4);
+        if (look.kind === "kraft") {
+            paper(c, x, y, ww, hh, { color: "#dcbf8f", seed: 41, paint() {
+                c.save(); // chalk lines of a pattern
+                c.setLineDash([9, 7]);
+                c.strokeStyle = "rgba(255, 250, 235, 0.55)";
+                c.lineWidth = 1.4;
+                c.strokeRect(x + 7, y + 7, ww - 14, hh - 14);
+                c.restore();
+            } });
+        } else if (look.kind === "notice") {
+            paper(c, x, y, ww, hh, { color: side.top ? "#ead9b4"
+                : side.right ? "#f3e8cc" : "#f6eedb", round: 2, seed: w });
+            pin(c, x + ww / 2, y + 5, side.top ? C.brass
+                : side.right ? C.wax : "#3f6f8f");
+        } else if (look.kind === "letter") {
+            paper(c, x, y, ww, hh, { color: "#f8f1df", seed: 19 });
+        } else {
+            paper(c, x, y, ww, hh, { color: "#f4ead0", seed: 23, paint() {
+                c.fillStyle = "rgba(150, 48, 58, 0.30)"; // a bill's margin
+                c.fillRect(x + 9, y, 1.5, hh);
+            } });
+        }
+    };
+
+    const drawSkin = w => {
+        const role = w._tmRole = roleOf(w);
+        const width = Math.round(w.width);
+        const height = Math.round(w.height);
+        let sprite = w._tmSkin;
+        if (!sprite) {
+            sprite = w._tmSkin = new Sprite();
+            w._container.addChildAt(sprite, 0);
+        }
+        w._backSprite.visible = false;
+        sprite.visible = width > 0 && height > 0 && w.frameVisible;
+        if (!sprite.visible) return;
+        const side = role === "page" ? neighbors(w) : {};
+        const look = lookOf(SceneManager._scene);
+        const key = [role, width, height, look.kind, look.cover,
+            JSON.stringify(side)].join();
+        if (key === w._tmSkinKey) return;
+        w._tmSkinKey = key;
+        if (sprite.bitmap) sprite.bitmap.destroy();
+        const b = sprite.bitmap = new Bitmap(width + PAD * 2,
+            height + PAD * 2);
+        sprite.move(-PAD, -PAD);
+        const c = b.context;
+        c.save();
+        c.translate(PAD, PAD);
+        if (role === "page") {
+            drawPage(c, width, height, side, look);
+        } else if (role === "sign") {
+            plank(c, 3, 4, width - 6, height - 12);
+            brass(c, width - 16, height / 2 - 2, 4);
+        } else if (role === "name") {
+            paper(c, 2, 8, width - 4, height - 12,
+                { color: C.white, round: 6 });
+        } else if (role === "tag") {
+            paper(c, 2, 4, width - 6, height - 12, { color: "#f8f1df" });
+        } else if (role === "cloth") {
+            const talk = w instanceof Window_Message;
+            cloth(c, 2, 2, width - 4, height - 4,
+                { ruffle: talk, buttons: talk });
+        }
+        c.restore();
+        b._baseTexture.update();
+    };
+
+    if (THEME) {
+        const _refreshAll = Window.prototype._refreshAllParts;
+        Window.prototype._refreshAllParts = function() {
+            _refreshAll.call(this);
+            if (this._container) drawSkin(this);
+        };
+
+        const _updateFrame = Window.prototype._updateFrame;
+        Window.prototype._updateFrame = function() {
+            _updateFrame.call(this);
+            this._frameSprite.visible = false;
+            if (this._tmSkin) this._tmSkin.visible = this.frameVisible;
+        };
+
+        const _destroy = Window.prototype.destroy;
+        Window.prototype.destroy = function(options) {
+            if (this._tmSkin && this._tmSkin.bitmap) {
+                this._tmSkin.bitmap.destroy();
+            }
+            _destroy.call(this, options);
+        };
+
+        // The picked row: a pen stroke on paper, a light patch on cloth
+        Window.prototype._refreshCursor = function() {
+            const { width, height } = this._cursorRect;
+            const sprite = this._cursorSprite;
+            for (const child of sprite.children) {
+                if (child !== this._tmCursor) child.visible = false;
+            }
+            if (!this._tmCursor) {
+                sprite.addChild(this._tmCursor = new Sprite());
+            }
+            const w = Math.round(width);
+            const h = Math.round(height);
+            const role = this._tmRole || roleOf(this);
+            const key = [w, h, role].join();
+            if (key === this._tmCursorKey) return;
+            this._tmCursorKey = key;
+            if (this._tmCursor.bitmap) this._tmCursor.bitmap.destroy();
+            this._tmCursor.bitmap = null;
+            if (w <= 0 || h <= 0) return;
+            const b = this._tmCursor.bitmap = new Bitmap(w, h);
+            const c = b.context;
+            if (role === "tabs") {
+                stroke(c, w * 0.2, h - 8, w * 0.6, C.wax, 2.6);
+            } else {
+                outline(c, 2, 3, w - 4, h - 6, 6, 2);
+                c.fillStyle = role === "cloth" ? "rgba(236, 202, 126, 0.20)"
+                    : "rgba(233, 178, 74, 0.42)";
+                c.fill();
+                if (h > 60) ink(c, 1.8, C.wax);
+                else stroke(c, 8, h - 5, w - 16, role === "cloth" ? C.gold
+                    : C.wax, 1.8);
+            }
+            b._baseTexture.update();
+        };
+
+        // Small arrows when a list goes on
+        const _refreshArrows = Window.prototype._refreshArrows;
+        const arrows = {};
+        const arrow = down => {
+            if (arrows[down]) return arrows[down];
+            const b = arrows[down] = new Bitmap(28, 16);
+            const c = b.context;
+            c.beginPath();
+            c.moveTo(3, down ? 3 : 13);
+            c.lineTo(25, down ? 3 : 13);
+            c.lineTo(14, down ? 14 : 2);
+            c.closePath();
+            c.fillStyle = C.wax;
+            c.fill();
+            ink(c, 1.8);
+            b._baseTexture.update();
+            return b;
+        };
+        Window.prototype._refreshArrows = function() {
+            _refreshArrows.call(this);
+            for (const [sprite, down] of [[this._downArrowSprite, true],
+                [this._upArrowSprite, false]]) {
+                sprite.bitmap = arrow(down);
+                sprite.setFrame(0, 0, 28, 16);
+            }
+        };
+
+        Window.prototype._makeCursorAlpha = function() {
+            const base = this.contentsOpacity / 255;
+            return this.active ? base * (0.86 + 0.14 *
+                Math.cos(this._animationCount / 14)) : base * 0.6;
+        };
+
+        //---------------------------------------------------- letters
+        const light = color => {
+            const n = parseInt(String(color).slice(1, 7), 16);
+            return ((n >> 16 & 255) * 3 + (n >> 8 & 255) * 6 + (n & 255)) /
+                2550;
+        };
+        // Colors from the window skin are made for a dark back
+        const onPaper = color => {
+            if (!/^#[0-9a-f]{6}$/i.test(color)) return color;
+            if (color === ColorManager.normalColor()) return C.ink;
+            if (color === ColorManager.systemColor()) return C.green;
+            const bright = light(color);
+            if (bright < 0.42) return color;
+            const n = parseInt(color.slice(1), 16);
+            const k = 0.38 / bright;
+            return "rgb(" + [16, 8, 0].map(
+                s => Math.round((n >> s & 255) * k)).join() + ")";
+        };
+
+        const _changeTextColor = Window_Base.prototype.changeTextColor;
+        Window_Base.prototype.changeTextColor = function(color) {
+            const cream = color === ColorManager.normalColor();
+            _changeTextColor.call(this, isPaper(this) ? onPaper(color)
+                : cream ? C.cream : color);
+        };
+
+        const _resetFont = Window_Base.prototype.resetFontSettings;
+        Window_Base.prototype.resetFontSettings = function() {
+            this._tmRole = this._tmRole || roleOf(this);
+            _resetFont.call(this);
+            this.contents.outlineWidth =
+                this instanceof Window_BattleStatus ? 3 : 0;
+        };
+
+        // Rows: a thin ruled line, tabs: a tab of paper
+        const _backRect = Window_Selectable.prototype.drawBackgroundRect;
+        Window_Selectable.prototype.drawBackgroundRect = function(rect) {
+            const c = this.contentsBack.context;
+            const { x, y, width: w, height: h } = rect;
+            if (this._tmRole === "tabs") {
+                outline(c, x + 2, y + 3, w - 4, h + 30, 9);
+                c.fillStyle = "#e6d5ac";
+                c.fill();
+                ink(c, 2);
+            } else if (this instanceof Window_BattleStatus) {
+                outline(c, x + 1, y + 1, w - 2, h - 2, 6);
+                c.fillStyle = "rgba(33, 28, 38, 0.82)";
+                c.fill();
+                ink(c, 2.2, "#120e14");
+            } else if (this._tmRole !== "page") {
+                return;
+            } else if (h > 60) {
+                outline(c, x + 2, y + 2, w - 4, h - 4, 5);
+                c.fillStyle = "rgba(255, 253, 244, 0.5)";
+                c.fill();
+                ink(c, 1.4, "rgba(90, 62, 44, 0.55)");
+            } else {
+                stroke(c, x + 6, y + h, w - 12, "rgba(120, 88, 56, 0.45)",
+                    0.8);
+            }
+            this.contentsBack._baseTexture.update();
         };
     }
 
@@ -908,6 +1767,7 @@ var TM = TM || {};
 
         showPage() {
             const row = this._list.index() >= 0 ? this._list.picked() : null;
+            this._page._tmSketch = CHAPTERS["tm:" + this._tab];
             this._page.setLines(TABS[this._tab].lines(
                 row && !row.heading ? row : null));
         }
@@ -989,6 +1849,7 @@ var TM = TM || {};
                 const symbol = String(commands.currentSymbol());
                 const id = symbol.startsWith("tm:") ? symbol.slice(3)
                     : "today";
+                this._tmSketch = CHAPTERS["tm:" + id];
                 this.setLines(TABS[id].lines(null));
             }
 
@@ -1003,32 +1864,295 @@ var TM = TM || {};
         this.addWindow(this._statusWindow);
     };
 
-    // The strip where the side panel is on the map
+    //=========================================================================
+    // Menu screens: the table with its things, the title, and beside it the
+    // wall with the calendar and Lily behind the counter
+    //=========================================================================
+    if (THEME) {
+        const _createBackground = Scene_MenuBase.prototype.createBackground;
+        Scene_MenuBase.prototype.createBackground = function() {
+            _createBackground.call(this);
+            const look = lookOf(this);
+            const width = TM.SplitScreen ? TM.SplitScreen.mapWidth()
+                : Graphics.width;
+            const sprite = new Sprite(new Bitmap(width, Graphics.height));
+            const b = sprite.bitmap;
+            TM.Theme.wood(b, 0, 0, width, Graphics.height);
+            tint(b.context, 0, 0, width, Graphics.height);
+            for (const [name, x, y, size] of look.things) {
+                const c = b.context;
+                c.save();
+                c.filter = "brightness(0) opacity(0.32)"; // flat shadow
+                thing(c, name, x + 5, y + 7, size);
+                c.restore();
+                thing(c, name, x, y, size);
+            }
+            if (look.name) {
+                plank(b.context, 14, 5, 236, 40);
+                brass(b.context, 27, 24, 4);
+                brass(b.context, 237, 24, 4);
+                TM.Theme.heading(b, look.name, 34, 4, 196, 28, C.cream,
+                    "center");
+            }
+            b._baseTexture.update();
+            this.addChild(sprite);
+        };
+
+        // Pages know their neighbors once all windows are there
+        const _updateMenu = Scene_MenuBase.prototype.update;
+        Scene_MenuBase.prototype.update = function() {
+            _updateMenu.call(this);
+            if (!this._windowLayer) return;
+            const list = this._windowLayer.children.filter(w => w._tmRole);
+            const stamp = list.map(w => [w.x, w.y, w.width, w.height,
+                w.visible].join()).join(";");
+            if (stamp === this._tmStamp) return;
+            this._tmStamp = stamp;
+            list.forEach(drawSkin);
+        };
+    }
+
+    // A pale pen drawing in the corner of a page, if the text leaves room
+    // under it. bottom: where the text ends.
+    const sketch = (window, bottom) => {
+        const name = window._tmSketch || lookOf(SceneManager._scene).sketch;
+        const size = Math.min(190, window.innerHeight - bottom - 16);
+        const c = window.contentsBack.context;
+        window.contentsBack.clear();
+        if (!name || size < 110) return;
+        c.save();
+        c.globalAlpha = 0.24;
+        c.filter = "grayscale(1) sepia(0.6) contrast(1.15)";
+        c.globalCompositeOperation = "multiply";
+        thing(c, name, window.innerWidth - size - 14,
+            window.innerHeight - size - 8, size);
+        c.restore();
+        window.contentsBack._baseTexture.update();
+    };
+
+    // The first line of a page is its heading
+    const drawHeading = (window, text, y, height, bigger) => {
+        const b = window.contents;
+        const face = b.fontFace;
+        const size = b.fontSize;
+        b.fontFace = HEADING + ", " + face;
+        b.fontSize = size + bigger;
+        b.textColor = C.green;
+        b.drawText(text, 0, y - 2, window.innerWidth, height);
+        const long = Math.min(window.innerWidth, b.measureTextWidth(text));
+        stroke(b.context, 0, y + height - 3, long + 14, C.wax, 1.3);
+        b.fontFace = face;
+        b.fontSize = size;
+        window.resetTextColor();
+    };
+
+    if (THEME && TM.Craft && TM.Craft.Parts) {
+        const { Page, Rows } = TM.Craft.Parts;
+        const _drawRow = Page.prototype.drawTmRow;
+        Page.prototype.drawTmRow = function(row, y, height) {
+            this._tmBottom = y + height;
+            // A first line that wraps is a sentence, not a heading
+            if (y > 0 || this._tmRole !== "page" ||
+                row !== this._text.split("\n")[0]) {
+                _drawRow.call(this, row, y, height);
+            } else {
+                drawHeading(this, row, 0, height, 1);
+            }
+        };
+
+        const _setLines = Page.prototype.setLines;
+        Page.prototype.setLines = function(lines) {
+            _setLines.call(this, lines);
+            if (this._tmRole === "page") sketch(this, this._tmBottom || 0);
+        };
+
+        // Headings inside a list
+        const _drawListRow = Rows.prototype.drawItem;
+        Rows.prototype.drawItem = function(index) {
+            const row = this._rows[index];
+            if (!row.heading) {
+                _drawListRow.call(this, index);
+                return;
+            }
+            const rect = this.itemLineRect(index);
+            const b = this.contents;
+            const face = b.fontFace;
+            b.fontFace = HEADING + ", " + face;
+            b.textColor = C.green;
+            this.drawText(row.left, rect.x, rect.y, rect.width);
+            b.fontFace = face;
+            this.resetTextColor();
+        };
+    }
+
+    // Pages that draw line by line with drawText (journal, Lily's page)
+    if (THEME) {
+        const headed = (Base, name, firstOf) => {
+            if (!Base) return;
+            const _set = Base.prototype[name];
+            Base.prototype[name] = function(...args) {
+                const drawn = this._tmDrawn = { head: firstOf(args[0]), y: -1 };
+                _set.apply(this, args);
+                this._tmDrawn = null;
+                if (drawn.y >= 0) sketch(this, drawn.y + this.lineHeight());
+            };
+            const _text = Base.prototype.drawText;
+            Base.prototype.drawText = function(text, x, y, ...rest) {
+                const drawn = this._tmDrawn;
+                if (drawn && text) drawn.y = Math.max(drawn.y, y);
+                if (!drawn || y > 0 || !text || text !== drawn.head) {
+                    _text.call(this, text, x, y, ...rest);
+                } else {
+                    drawHeading(this, text, y, this.lineHeight(), 2);
+                }
+            };
+        };
+        headed(TM.Story && TM.Story.Parts && TM.Story.Parts.Page, "showPage",
+            page => page && page.lines[0]);
+        headed(TM.Traits && TM.Traits.Windows && TM.Traits.Windows.Text,
+            "setLines", lines => lines[0]);
+    }
+
+    // Lily behind the counter, beside the menus
+    class Sprite_TmSide extends Sprite {
+        constructor() {
+            super(new Bitmap(TM.SplitScreen.panelWidth(), Graphics.height));
+            this.x = TM.SplitScreen.mapWidth();
+            this._stamp = null;
+            this.update();
+        }
+
+        update() {
+            super.update();
+            const shown = !!TM.CG && !!TM.Lily && !!TM.Time;
+            const state = "idle";
+            const stamp = shown ? TM.CG.stamp("lily", state) + TM.Time.slot() +
+                "," + (TM.Skills ? TM.Skills.stamina() : "") : "-";
+            if (stamp === this._stamp) return;
+            this._stamp = stamp;
+            const b = this.bitmap;
+            const width = b.width;
+            b.clear();
+            TM.Theme.wood(b, 0, 0, width, b.height);
+            if (shown) {
+                theme.standing(b, 104, width, state);
+                theme.counter(b, b.height - 112, width);
+                TM.Theme.calendar(b, width, "");
+                TM.Theme.stamina(b, width, false);
+            }
+        }
+    }
+
     const _createMenuBase = Scene_MenuBase.prototype.create;
     Scene_MenuBase.prototype.create = function() {
         _createMenuBase.call(this);
-        if (!TM.SplitScreen || !TM.Theme) return;
-        const width = TM.SplitScreen.panelWidth();
-        const sprite = new Sprite(new Bitmap(width, Graphics.height));
-        TM.Theme.wood(sprite.bitmap, 0, 0, width, Graphics.height);
-        sprite.x = TM.SplitScreen.mapWidth();
-        this.addChild(sprite);
-        // The day, as on the map
-        if (!$gameSystem || !$gameSystem.tm || !$gameSystem.tm.time) return;
-        const b = sprite.bitmap;
-        TM.Theme.card(b, 8, 4, width - 16, 112);
-        TM.Theme.ink(b);
-        b.fontFace = $gameSystem.mainFontFace();
-        b.fontSize = 24;
-        b.drawText("Day " + TM.Time.day() + " - " + TM.Time.dayName(),
-            16, 8, width - 32, 34);
-        b.drawText(TM.Time.slotName(), 16, 42, width - 32, 34);
-        b.fontSize = 18;
-        if (TM.Skills) {
-            b.drawText("Stamina " + TM.Skills.stamina(), 16, 42, width - 32,
-                34, "right");
-        }
+        if (!TM.SplitScreen || !TM.Theme || !$gameSystem ||
+            !$gameSystem.tm || !$gameSystem.tm.time) return;
+        this._tmSide = new Sprite_TmSide();
+        this.addChild(this._tmSide);
     };
+
+    //=========================================================================
+    // Buttons on the screen: back, arrows, menu
+    //=========================================================================
+    if (THEME) {
+        // Kind, first cell, cells, and the sign on it (points of a line)
+        const SIGNS = [
+            [0, 2, [[62, 28, 36, 28], [36, 28, 45, 19], [36, 28, 45, 37],
+                [62, 28, 62, 15]]],
+            [2, 1, [[28, 14, 18, 24], [18, 24, 28, 34]]],
+            [3, 1, [[20, 14, 30, 24], [30, 24, 20, 34]]],
+            [4, 1, [[14, 20, 24, 30], [24, 30, 34, 20]]],
+            [5, 1, [[14, 28, 24, 18], [24, 18, 34, 28]]],
+            [6, 1, [[14, 14, 24, 24], [24, 24, 34, 14], [14, 24, 24, 34],
+                [24, 34, 34, 24]]],
+            [7, 1, [[14, 24, 24, 14], [24, 14, 34, 24], [14, 34, 24, 24],
+                [24, 24, 34, 34]]],
+            [8, 2, [[34, 24, 44, 34], [44, 34, 62, 14]]],
+            [10, 1, [[14, 16, 34, 16], [14, 24, 34, 24], [14, 32, 34, 32]]]
+        ];
+        let sheet = null;
+        const buttonSheet = () => {
+            if (sheet) return sheet;
+            sheet = new Bitmap(48 * 11, 96);
+            const c = sheet.context;
+            for (const row of [0, 1]) {
+                for (const [cell, wide, lines] of SIGNS) {
+                    const x = cell * 48;
+                    const y = row * 48;
+                    outline(c, x + 3, y + 5, wide * 48 - 7, 39, 8);
+                    c.fillStyle = row ? "#4c7a64" : C.green;
+                    c.fill();
+                    inside(c, () => {
+                        c.fillStyle = "rgba(16, 24, 20, 0.26)";
+                        c.fillRect(x, y + 37, wide * 48, 10);
+                    });
+                    outline(c, x + 3, y + 5, wide * 48 - 7, 39, 8);
+                    ink(c, 2.2);
+                    c.lineCap = "round";
+                    c.beginPath();
+                    for (const [ax, ay, bx, by] of lines) {
+                        c.moveTo(x + ax, y + ay);
+                        c.lineTo(x + bx, y + by);
+                    }
+                    ink(c, 3.6, C.cream);
+                }
+            }
+            sheet._baseTexture.update();
+            return sheet;
+        };
+        Sprite_Button.prototype.loadButtonImage = function() {
+            this.bitmap = buttonSheet();
+        };
+        Sprite_Button.prototype.updateOpacity = function() {
+            this.opacity = 255;
+        };
+    }
+
+    //=========================================================================
+    // The main menu as a spread of the shop book: the day on the left page,
+    // the chapters on the right one
+    //=========================================================================
+    const CHAPTERS = { "tm:today": "calendar", "tm:stock": "crates",
+        "tm:earnings": "coins", "tm:orders": "letter", "tm:crew": "swords",
+        tmSkills: "trophy", tmJournal: "diary", tmLily: "mirror",
+        options: "hourglass", save: "quill", gameEnd: "door" };
+
+    if (THEME) {
+        const _status = Scene_Menu.prototype.statusWindowRect;
+        Scene_Menu.prototype.statusWindowRect = function() {
+            return menuReady() ? new Rectangle(22, 62, 498, 546)
+                : _status.call(this);
+        };
+        const _command = Scene_Menu.prototype.commandWindowRect;
+        Scene_Menu.prototype.commandWindowRect = function() {
+            return menuReady() ? new Rectangle(520, 62, 418, 546)
+                : _command.call(this);
+        };
+        const _goldRect = Scene_Menu.prototype.goldWindowRect;
+        Scene_Menu.prototype.goldWindowRect = function() {
+            return menuReady() ? new Rectangle(128, 638, 210, 68)
+                : _goldRect.call(this);
+        };
+
+        const _drawCommand = Window_MenuCommand.prototype.drawItem;
+        Window_MenuCommand.prototype.drawItem = function(index) {
+            const name = CHAPTERS[this.commandSymbol(index)];
+            if (!menuReady() || !name) {
+                _drawCommand.call(this, index);
+                return;
+            }
+            const rect = this.itemRect(index);
+            this.resetTextColor();
+            this.changePaintOpacity(this.isCommandEnabled(index));
+            thing(this.contents.context, name, rect.x + 16,
+                rect.y + (rect.height - 38) / 2, 38);
+            this.drawText(this.commandName(index), rect.x + 72,
+                rect.y + (rect.height - this.lineHeight()) / 2,
+                rect.width - 84);
+            this.changePaintOpacity(true);
+        };
+    }
 
     //=========================================================================
     // Save files show the day instead of the party

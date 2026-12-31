@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.14.4 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14.5 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -3184,7 +3184,7 @@ TM.Stock = TM.Stock || {};
     };
 
     // "Take orders", on the right of the panel heading
-    const BUTTON = { y: 3, width: 124, height: 26 };
+    const BUTTON = { y: 6, width: 124, height: 26 };
 
     Sprite_TmOrders.prototype.updateButton = function() {
         const show = TM.Shift.canTakeOrders() && !$gameMessage.isBusy() &&
