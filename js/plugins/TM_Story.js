@@ -3,13 +3,15 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.2 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.3 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
  * @orderAfter TM_Craft
  * @orderAfter TM_Mercs
  * @orderAfter TM_Battle
+ *
+ * @requiredAssets img/pictures/TM_ShopSign
  *
  * @help TM_Story.js
  *
@@ -1043,14 +1045,16 @@ TM.Story = TM.Story || {};
         if (TM.Shine) this._tilemap.addChild(new TM.Shine(shineOn, 0, -16));
     };
 
-    // PLACEHOLDER ART: a drawn plank with the name you chose
+    // The sign over the shop: img/pictures/TM_ShopSign.png with the name you
+    // chose on it. The board is the lower part, below the chains.
     class Sprite_TmSign extends Sprite {
         initialize() {
             super.initialize();
-            this.bitmap = new Bitmap(340, 40);
-            this.x = num("signX", 480) - 170;
-            this.y = num("signY", 6);
+            this.bitmap = new Bitmap(360, 100);
+            this.x = num("signX", 480) - 180;
+            this.y = num("signY", 6) - 6;
             this._text = "";
+            this._board = null;
         }
 
         update() {
@@ -1059,16 +1063,20 @@ TM.Story = TM.Story || {};
                 TM.Shift.stationHere() === "shop"
                 ? fillNames("{sign}") : "";
             if (text === this._text) return;
+            if (text && !this._board) {
+                this._board = ImageManager.loadPicture("TM_ShopSign");
+            }
+            if (text && !this._board.isReady()) return;
             this._text = text;
             const bitmap = this.bitmap;
             bitmap.clear();
             if (!text) return;
-            if (TM.Theme) TM.Theme.wood(bitmap, 0, 0, 340, 36);
-            else bitmap.fillRect(0, 0, 340, 36, "#5c3b22");
+            const board = this._board;
+            bitmap.blt(board, 0, 0, board.width, board.height, 0, 0);
             bitmap.fontFace = $gameSystem.mainFontFace();
-            bitmap.fontSize = 20;
+            bitmap.fontSize = 22;
             bitmap.textColor = "#fff1d2";
-            bitmap.drawText(text, 10, 0, 320, 36, "center");
+            bitmap.drawText(text, 36, board.height - 48, 288, 36, "center");
         }
     }
 

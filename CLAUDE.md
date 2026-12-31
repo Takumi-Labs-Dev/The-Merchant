@@ -24,7 +24,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Craft v0.1.5: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_Mercs v0.1.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.1: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1.2: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Story v0.1.3: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
 - TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
@@ -36,7 +36,8 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - All saved data lives under $gameSystem.tm. When a save from an older version loads, fill in what is missing.
 - Plugins are prefixed TM_. All planned beta plugins are built.
 - Tunable numbers and lists go in plugin parameters or JSON data files.
-- Mechanics come first in every release. Final art and CGs come last, just before packaging. Until then use placeholder images, and do not wait for art or ask me for it.
+- Mechanics come first in every release. Private scene images stay placeholders until I add my own (img/tm_scenes/). For anything else new, use placeholder images, and do not wait for art or ask me for it.
+- Art in place: Lily (img/tm_cg/lily/), mercenary faces (img/faces/TM_Mercs.png), 10 monsters (img/enemies/TM_*), two battle backgrounds (img/battlebacks1/TM_*), shop sign (img/pictures/TM_ShopSign.png), workbench and notice board (img/characters/!$TM_*). Lily's outfit files are the whole figure, so TM_CG.json lists no body, hair or accessory parts; faces and overlays are drawn over the standing head and moved by "head".
 - Every stat goes through one function, TM.Traits.stat(base, outfitFlat, traitMult, strain, min, max). Lily's own stats, with traits, outfit, skills and Strain, come from TM.Traits.lily(name).
 - Skill effects come from TM.Skills (mod, flat and its hooks). New code keeps calling them.
 - Shop customers come for a display and pick any item on it (chosen by me). Goods added by plugins go through TM.Stock.addGoods, and materials through TM.Craft.give and take.
