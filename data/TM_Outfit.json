@@ -1,0 +1,17 @@
+{
+  "note": "Lily's outfits. stats are added before her trait multipliers. effects are in percent points; staminaCost is per customer. lean: chance (percent) that one of her customers is of that type instead.",
+  "pointsChangeTips": false,
+  "outfits": [
+    { "id": "work", "name": "Work dress",
+      "text": "Sturdy, plain and easy to move in. Good for long shifts.",
+      "stats": { "Comfort": 10, "Practicality": 10, "Modesty": 5 },
+      "effects": { "haggle": 0, "overcharge": 0, "tipChance": 0, "tipSizePct": 0, "staminaCost": 0, "budgetPct": 0, "mood": 3, "incident": -5, "heatPct": 0 },
+      "lean": { "type": "townsfolk", "chance": 60 } },
+    { "id": "showy", "name": "Showy dress",
+      "text": "Made to be noticed. Bigger tips, and a longer evening on her feet.",
+      "stats": { "Charm": 10, "Allure": 10, "Comfort": -5, "Modesty": -5 },
+      "effects": { "haggle": 5, "overcharge": 5, "tipChance": 10, "tipSizePct": 10, "staminaCost": 1, "budgetPct": 10, "mood": 0, "incident": 10, "heatPct": 25 },
+      "lean": { "type": "adventurer", "chance": 60 },
+      "traitMood": 6 }
+  ]
+}

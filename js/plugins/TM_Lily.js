@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.5 Lily's station: saved state, tick, choices, pose.
+ * @plugindesc [TM] v0.6 Lily's station: saved state, tick, choices, pose.
  * @author Takumi Labs
  * @base TM_Shift
  * @orderAfter TM_Shift
@@ -27,8 +27,9 @@
  *
  * Load order: below TM_Shift. TM_Skills and TM_CG are optional.
  *
- * STAND-INS: traits are neutral (TM_Traits), and the outfit is the one set
- * in TM_CG with its numbers from data/TM_Lily.json (TM_Outfit).
+ * TRAITS AND OUTFITS come from TM_Traits and TM_Outfit. Without them traits
+ * are neutral, and the outfit is the one set in TM_CG with its numbers from
+ * data/TM_Lily.json.
  *
  * Saved data: $gameSystem.tm.lily
  *
@@ -38,6 +39,9 @@
  *   TM.Lily.queue()    her queue, or null
  *   TM.Lily.room()     where she roams when there is no shift
  *   TM.Lily.pose()     the saved pose of her shift, or null
+ *   TM.Lily.play(lines, pose)   shows lines on her side, one per tick
+ *   TM.Lily.setState(state, pose)   what she is doing, for her picture
+ *   TM.Lily.earn(gold, tip)     gold she makes besides her sales
  *
  * @command testSupplies
  * @text TEST: fill stock and gold
@@ -180,8 +184,14 @@ TM.Traits = TM.Traits || {};
     const skillFlat = stat =>
         TM.Skills && TM.Skills.flat ? TM.Skills.flat("lily", stat) : 0;
 
-    const maxStamina = () => TM.Traits.stat(num("staminaBase", 100),
-        skillFlat("Stamina"), 1, 0, 0, 999);
+    // Her traits and Strain. Neutral without TM_Traits.
+    const traitMult = name => TM.Traits.mult ? TM.Traits.mult(name) : 1;
+    const trait = key => TM.Traits.effect ? TM.Traits.effect(key) : 0;
+    const penalty = name => TM.Traits.penalty ? TM.Traits.penalty(name) : 0;
+
+    const maxStamina = () => Math.round(TM.Traits.stat(
+        num("staminaBase", 100), skillFlat("Stamina"),
+        traitMult("Stamina"), penalty("Stamina"), 0, 999));
     const clampStamina = value =>
         Math.max(0, Math.min(maxStamina(), value));
 
@@ -204,7 +214,9 @@ TM.Traits = TM.Traits || {};
     const poseFor = state =>
         randomOf(rules().poses[state] || rules().poses.idle);
 
-    // STAND-IN for TM_Outfit: what her outfit changes
+    // What her outfit changes (from TM_Lily.json without TM_Outfit)
+    const wears = key => TM.Outfit && TM.Outfit.effect
+        ? TM.Outfit.effect(key) : outfit()[key] || 0;
     const outfit = () => {
         const id = TM.CG && TM.CG.outfit ? TM.CG.outfit("lily") : "work";
         return rules().outfits[id] || rules().outfits.work;
@@ -221,7 +233,9 @@ TM.Traits = TM.Traits || {};
                 day: TM.Time.day(), serial: null, station: null, queue: null,
                 state: "idle", pose: "standing",
                 stamina: maxStamina(), wind: false,
-                mood: TM.Traits.stat(num("moodBase", 70), skill("moodStart")),
+                mood: TM.Traits.stat(num("moodBase", 70),
+                    skill("moodStart") + wears("mood"), traitMult("Mood"),
+                    penalty("Mood")),
                 takings: 0, events: [],
                 beat: null, last: "", summary: null
             });
@@ -427,11 +441,10 @@ TM.Traits = TM.Traits || {};
         const { mood, stamina, skill: perPoint } = rules();
         const feeling = d.mood >= mood.high.from ? mood.high
             : d.mood < mood.low.below ? mood.low : {};
-        const wear = outfit();
         const weary = d.stamina < stamina.wearyBelow
             ? stamina.wearyChoicePct / 100 : 1;
         const chance = (key, base) => Math.max(0, base + (feeling[key] || 0) +
-            (wear[key] || 0) + perPoint[key + "ChoicePerPoint"] *
+            wears(key) + trait(key) + perPoint[key + "ChoicePerPoint"] *
             skill(key + "Chance")) * weary;
         return {
             haggle: chance("haggle", num("haggleChance", 25)),
@@ -455,8 +468,8 @@ TM.Traits = TM.Traits || {};
         const saved = skill("staminaSaved") +
             (station === "tavern" ? skill("carrySave") : 0);
         d.stamina = clampStamina(d.stamina -
-            Math.max(1, num("staminaPerCustomer", 4) - saved) -
-            (outfit().staminaCost || 0));
+            Math.max(1, num("staminaPerCustomer", 4) - saved +
+                trait("staminaCost")) - wears("staminaCost"));
         if (isTired(d) && !d.wind && skill("secondWind")) { // once a day
             d.wind = true;
             d.stamina = clampStamina(d.stamina + skill("secondWind"));
@@ -466,7 +479,8 @@ TM.Traits = TM.Traits || {};
             // Iron Will: no mood lost while she is still fresh
             const calm = skill("ironWill") && d.stamina > skill("ironWill");
             mood = calm ? 0
-                : -Math.max(0, num("moodLoss", 5) - skill("moodSave"));
+                : -Math.max(0, num("moodLoss", 5) - skill("moodSave") -
+                    trait("moodSave"));
         }
         d.mood = TM.Traits.stat(d.mood + mood);
         if (sale) d.takings += outcome.gold + outcome.tip;
@@ -598,7 +612,8 @@ TM.Traits = TM.Traits || {};
         TM.Skills.quoteMods = function(who, context) {
             const mods = quoteMods.call(this, who, context);
             if (who === "lily") {
-                mods.tipChance += moodTips() + (outfit().tipChance || 0);
+                mods.tipChance += moodTips() + wears("tipChance") +
+                    trait("tipChance");
             }
             return mods;
         };
@@ -606,7 +621,8 @@ TM.Traits = TM.Traits || {};
         TM.Skills.settle = function(queue, customer, outcome, who, pool) {
             const fresh = !outcome.settled;
             settle.call(this, queue, customer, outcome, who, pool);
-            const percent = outfit().tipSizePct || 0;
+            const percent = Math.max(-100,
+                wears("tipSizePct") + trait("tipSizePct"));
             if (who === "lily" && fresh && outcome.tip > 0 && percent) {
                 outcome.tip += TM.Skills.carry("lilyOutfitTip",
                     outcome.tip * percent / 100);
@@ -627,7 +643,8 @@ TM.Traits = TM.Traits || {};
     const STATES = {
         idle: "Idle", serving: "Serving", upselling: "Upselling",
         interaction: "With a patron", closed: "Closed this slot",
-        joined: "Working with you"
+        joined: "Working with you", scene: "In private",
+        waiting: "Waiting for your word"
     };
 
     TM.Lily.wantsText = (station, customer) => {
@@ -668,6 +685,36 @@ TM.Traits = TM.Traits || {};
             mood: Math.round(d.mood),
             missed: d.events.slice()
         };
+    };
+
+    // For TM_Decisions and TM_Scenes
+    TM.Lily.play = (lines, pose, quiet = false) => {
+        const d = data();
+        d.beat = { lines: lines.slice(), step: 0,
+            pose: pose || poseFor("interaction") };
+        if (!quiet && !$gameTemp._tmSwapView) {
+            d.events.push(lines[0]);
+            if (d.events.length > 20) d.events.shift();
+        }
+    };
+
+    TM.Lily.setState = (state, pose) => {
+        const d = data();
+        d.state = state;
+        d.pose = pose || poseFor(state);
+    };
+
+    TM.Lily.earn = (gold, tip = 0) => {
+        const d = data();
+        const queue = d.queue || (TM.Shift.queue() || {}).helper &&
+            TM.Shift.queue();
+        $gameParty.gainGold(gold + tip);
+        d.takings += gold + tip;
+        TM.Stock.recordSale(queue ? queue.station : "tavern", gold, tip);
+        if (queue) {
+            queue.gold += gold;
+            queue.tips += tip;
+        }
     };
 
     TM.Lily.pose = () => {

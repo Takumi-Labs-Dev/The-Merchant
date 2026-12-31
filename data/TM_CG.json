@@ -30,7 +30,9 @@
         "interaction": { "pose": "seated",   "expression": "laugh", "overlays": ["blush"] },
         "closed":      { "pose": "seated",   "expression": "closed", "opacity": 160 },
         "wander":      { "pose": "standing", "expression": "curious" },
-        "joined":      { "pose": "serving",  "expression": "happy" }
+        "joined":      { "pose": "serving",  "expression": "happy" },
+        "waiting":     { "pose": "standing", "expression": "curious" },
+        "scene":       { "pose": "leaning",  "expression": "wink", "overlays": ["blush"] }
       },
       "frames": {
         "face_neutral": { "fps": 8, "sequence": [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2] },
