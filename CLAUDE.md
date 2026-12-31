@@ -20,7 +20,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Stock v0.5.1: stock, prices, restock, cash box, item icons (data/TM_Items.json, img/tm_icons/)
 - TM_Shift v0.14.3: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.6: her station, choices and pose (data/TM_Lily.json)
-- TM_Skills v0.3: skill trees, XP, your stamina (data/TM_Skills.json)
+- TM_Skills v0.4: skill trees, XP, your stamina (data/TM_Skills.json, icons in img/tm_icons/TM_SkillIcons.png, one row per branch by "iconRow")
 - TM_Craft v0.1.7: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_Mercs v0.2: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.2: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)

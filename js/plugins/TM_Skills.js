@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3 Skill trees, XP, points and your Stamina.
+ * @plugindesc [TM] v0.4 Skill trees, XP, points and your Stamina.
  * @author Takumi Labs
  * @base TM_Lily
  * @orderAfter TM_Lily
@@ -18,10 +18,17 @@
  * at any time; learning a skill works at Dawn only.
  *
  * MAP CONTROLS
- *   Mouse: drag to move, wheel to zoom, click a skill, click it again or
- *   press Learn. Right click closes.
+ *   Every skill is an icon. Its name and details show in a small card when
+ *   you point at it or pick it.
+ *   Mouse: drag to move, wheel to zoom, click a skill to pick it, click it
+ *   again or press Learn. A click on an empty spot lets go of it. Right click
+ *   closes.
  *   Keyboard: arrows pick a skill, OK learns it, Q / W (Page Up / Down)
  *   zoom, Tab switches between you and Lily, Esc closes.
+ *
+ * ICONS: img/tm_icons/TM_SkillIcons.png, cells of 96x96, 12 to a row. A
+ * branch uses the row in its "iconRow" (0 is the top one), and its skills go
+ * from left to right. If the file is missing the circles stay empty.
  *
  * XP: 1 for each paid customer, counted separately. In a joined tavern you
  * both get it. 5 XP (xpPerPoint in the JSON) makes 1 point.
@@ -572,10 +579,34 @@ TM.Skills = TM.Skills || {};
     const PANEL_W = 320;
     const HEIGHT = 720;
     const FIRST = 120; // distance of the first skill from the center
-    const STEP = 82;
-    const RADIUS = 23;
+    const STEP = 74;
+    const RADIUS = 32;
+    const WHOLE_TREE = 0.355; // zoom that shows every branch
+    const CARD_W = 330;
+    const ICON_CELL = 96;
     const ZOOM_MIN = 0.3;
     const ZOOM_MAX = 1.5;
+
+    // Kept here because MZ empties its own image cache between scenes
+    let iconSheet = null;
+    const icons = () => iconSheet = iconSheet ||
+        Bitmap.load("img/tm_icons/TM_SkillIcons.png");
+
+    const _Scene_Boot_start = Scene_Boot.prototype.start;
+    Scene_Boot.prototype.start = function() {
+        icons(); // ready long before the tree opens
+        _Scene_Boot_start.call(this);
+    };
+
+    // The icon of a node, centered on x, y
+    const drawNodeIcon = (bitmap, node, x, y, size) => {
+        const row = node.branch.iconRow;
+        if (row === undefined || !icons().isReady()) return;
+        bitmap.context.imageSmoothingQuality = "high";
+        bitmap.context.drawImage(icons().canvas,
+            node.index * ICON_CELL, row * ICON_CELL, ICON_CELL, ICON_CELL,
+            x - size / 2, y - size / 2, size, size);
+    };
 
     const write = (bitmap, text, x, y, width, size, color, align) => {
         if (TM.Theme) TM.Theme.ink(bitmap);
@@ -587,7 +618,7 @@ TM.Skills = TM.Skills || {};
         bitmap.textColor = "#ffffff";
     };
 
-    const wrap = (bitmap, text, x, y, width, size, maxLines, color) => {
+    const breakLines = (bitmap, text, width, size) => {
         bitmap.fontFace = $gameSystem.mainFontFace();
         bitmap.fontSize = size;
         const lines = [];
@@ -602,6 +633,11 @@ TM.Skills = TM.Skills || {};
             }
         }
         if (line) lines.push(line);
+        return lines;
+    };
+
+    const wrap = (bitmap, text, x, y, width, size, maxLines, color) => {
+        const lines = breakLines(bitmap, text, width, size);
         lines.slice(0, maxLines).forEach((t, i) =>
             write(bitmap, t, x, y + i * (size + 5), width, size, color));
         return y + Math.min(lines.length, maxLines) * (size + 5);
@@ -648,6 +684,8 @@ TM.Skills = TM.Skills || {};
             this._panel = new Sprite(new Bitmap(PANEL_W, HEIGHT));
             this._panel.x = MAP_W;
             this.addChild(this._map);
+            this._card = new Sprite(); // name and details of one skill
+            this.addChild(this._card);
             this.addChild(this._panel);
             this.createWindowLayer();
             this.createPickWindow();
@@ -681,12 +719,14 @@ TM.Skills = TM.Skills || {};
             this._pickTitle.show();
             this._pick.show();
             this._pick.activate();
+            this._card.visible = false;
         }
 
         closePick() {
             this._pick.hide();
             this._pick.deactivate();
             this._pickTitle.hide();
+            this.drawCard();
         }
 
         onPicked() {
@@ -700,8 +740,9 @@ TM.Skills = TM.Skills || {};
             this._who = who;
             this._nodes = layout(who);
             this._selected = null;
+            this._hover = null;
             this._camera = { x: 0, y: 0 };
-            this._zoom = 0.33;
+            this._zoom = WHOLE_TREE;
             this.redraw();
         }
 
@@ -731,6 +772,97 @@ TM.Skills = TM.Skills || {};
         redraw() {
             this.drawMap();
             this.drawPanel();
+            this.drawCard();
+        }
+
+        // What the card says about a skill: [text, size, color, space above]
+        cardLines(node) {
+            const who = this._who;
+            const skill = node.skill;
+            const status = this.status(node);
+            const cost = config().costs[node.index];
+            const lines = [[skill.effect, 18, "#ffffff", 8]];
+            const stats = Object.entries(skill.stats || {})
+                .map(([name, value]) => name + " +" + value).join(", ");
+            if (stats) lines.push([stats, 16, "#c9a86a", 6]);
+            if (status === "alpha") {
+                lines.push(["Opens in a later version.", 17, "#ffd24a", 8]);
+                return lines;
+            }
+            if (status === "owned") lines.push(["Learned.", 17, "#ffffff", 8]);
+            else lines.push(["Cost: " + cost + (cost === 1 ? " point"
+                : " points"), 17, "#ffffff", 8]);
+            if (isWaiting(node.branch)) {
+                lines.push(["Effect not yet active. Its stats still count.",
+                    16, "#ffd24a", 4]);
+            }
+            const why = status === "locked"
+                ? "Learn the skills before it first."
+                : status === "next"
+                    ? TM.Skills.whyNotBuy(who, node.branch.name)
+                    : status === "ready" ? "Ready to learn." : "";
+            if (why) lines.push([why, 16, "#ffd24a", 4]);
+            return lines;
+        }
+
+        // The skill under the pointer, else the picked one
+        drawCard() {
+            const node = this._hover || this._selected;
+            const x = node && this.screenX(node.x);
+            const y = node && this.screenY(node.y);
+            const onMap = node && x >= 0 && x <= MAP_W &&
+                y >= 0 && y <= HEIGHT;
+            this._card.visible = !!onMap;
+            if (!onMap) return;
+            if (!this._card.bitmap) {
+                this._card.bitmap = new Bitmap(CARD_W, 420);
+            }
+            const bitmap = this._card.bitmap;
+            const left = 18;
+            const width = CARD_W - left * 2 - 4;
+            const beside = 82; // the name starts right of the icon
+            const title = breakLines(bitmap, node.skill.name,
+                width - beside, 22).slice(0, 2);
+            let height = 16 + Math.max(76, title.length * 27 + 24);
+            const rows = [];
+            for (const [text, size, color, gap] of this.cardLines(node)) {
+                height += gap;
+                for (const line of breakLines(bitmap, text, width, size)) {
+                    rows.push([line, size, color, height]);
+                    height += size + 5;
+                }
+            }
+            height = Math.min(bitmap.height, height + 20);
+            bitmap.clear();
+            if (TM.Theme) TM.Theme.card(bitmap, 0, 0, CARD_W - 4, height - 4);
+            else bitmap.fillRect(0, 0, CARD_W - 4, height - 4, "#1e1a17");
+            const context = bitmap.context;
+            context.save();
+            context.beginPath();
+            context.arc(left + 34, 52, 34, 0, Math.PI * 2);
+            context.fillStyle = this.status(node) === "owned"
+                ? node.branch.color : "#f4e6c4";
+            context.fill();
+            context.lineWidth = 4;
+            context.strokeStyle = this.status(node) === "owned"
+                ? "#7a5530" : node.branch.color;
+            context.stroke();
+            context.restore();
+            drawNodeIcon(bitmap, node, left + 34, 52, 66);
+            title.forEach((line, i) => write(bitmap, line, left + beside,
+                16 + i * 27, width - beside, 22));
+            write(bitmap, node.branch.name + " " + (node.index + 1) + " of " +
+                node.branch.skills.length, left + beside,
+                18 + title.length * 27, width - beside, 16, "#c9a86a");
+            for (const [line, size, color, top] of rows) {
+                write(bitmap, line, left, top, width, size, color);
+            }
+            // Beside the skill, on the side with room, always inside the map
+            const away = Math.max(13, RADIUS * this._zoom) + 12;
+            this._card.x = Math.round(x + away + CARD_W <= MAP_W
+                ? x + away : Math.max(4, x - away - CARD_W + 4));
+            this._card.y = Math.round(Math.max(6,
+                Math.min(HEIGHT - height - 6, y - height / 2)));
         }
 
         drawMap() {
@@ -778,7 +910,7 @@ TM.Skills = TM.Skills || {};
                     continue;
                 }
                 const status = this.status(node);
-                context.globalAlpha = status === "locked" ? 0.55 : 1;
+                context.globalAlpha = status === "locked" ? 0.75 : 1;
                 if (status === "ready") {
                     circle(x, y, r + 6, "rgba(255, 210, 74, 0.45)");
                 }
@@ -787,14 +919,20 @@ TM.Skills = TM.Skills || {};
                 const edge = status === "alpha" ? "#574d42"
                     : status === "owned" ? "#fff3d6" : node.branch.color;
                 circle(x, y, r, fill, edge, Math.max(2, 4 * zoom));
-                if (status === "alpha") { // a small lock
+                context.globalAlpha = status === "alpha" ? 0.4
+                    : context.globalAlpha;
+                drawNodeIcon(bitmap, node, x, y, r * 2);
+                if (status === "alpha") { // a small lock in the corner
+                    context.globalAlpha = 1;
+                    const s = r * 0.6;
+                    const lx = x + r * 0.55;
+                    const ly = y + r * 0.55;
                     context.fillStyle = "#3b342c";
-                    context.fillRect(x - r * 0.4, y - r * 0.1,
-                        r * 0.8, r * 0.6);
-                    context.lineWidth = Math.max(1, r * 0.18);
+                    context.fillRect(lx - s * 0.5, ly - s * 0.1, s, s * 0.7);
+                    context.lineWidth = Math.max(1, s * 0.2);
                     context.strokeStyle = "#3b342c";
                     context.beginPath();
-                    context.arc(x, y - r * 0.1, r * 0.25, Math.PI, 0);
+                    context.arc(lx, ly - s * 0.1, s * 0.3, Math.PI, 0);
                     context.stroke();
                 }
                 if (isWaiting(node.branch)) {
@@ -815,22 +953,9 @@ TM.Skills = TM.Skills || {};
 
         drawLabels() {
             const bitmap = this._map.bitmap;
-            const zoom = this._zoom;
             write(bitmap, this._who === "player" ? "You" : "Lily",
                 this.screenX(0) - 40, this.screenY(0) - 14, 80, 20,
                 "#ffffff", "center");
-            if (zoom >= 0.55) {
-                for (const node of this._nodes) {
-                    const status = this.status(node);
-                    if (status !== "alpha" && status !== "owned") {
-                        write(bitmap, String(config().costs[node.index]),
-                            this.screenX(node.x) - 20,
-                            this.screenY(node.y) - 12, 40, 16,
-                            "#ffffff", "center");
-                    }
-                }
-            }
-            if (zoom >= 0.9) this.drawNodeNames();
             const end = FIRST + 12 * STEP;
             const seen = new Set();
             for (const node of this._nodes) {
@@ -848,54 +973,6 @@ TM.Skills = TM.Skills || {};
         }
 
         // Text on its own little parchment strip
-        // Names never cover a node or another name. The selected node goes
-        // first. A name with no free spot is left out until you zoom or
-        // select it (the side panel always shows it).
-        drawNodeNames() {
-            const bitmap = this._map.bitmap;
-            const size = 15;
-            const height = size + 8;
-            const radius = RADIUS * this._zoom;
-            const used = this._nodes.map(node => ({
-                x: this.screenX(node.x) - radius,
-                y: this.screenY(node.y) - radius,
-                w: radius * 2, h: radius * 2
-            }));
-            const middle = 55 * this._zoom;
-            used.push({
-                x: this.screenX(0) - middle, y: this.screenY(0) - middle,
-                w: middle * 2, h: middle * 2
-            });
-            const free = box => used.every(other =>
-                box.x + box.w <= other.x || other.x + other.w <= box.x ||
-                box.y + box.h <= other.y || other.y + other.h <= box.y);
-            const order = this._nodes.slice().sort((a, b) =>
-                (b === this._selected) - (a === this._selected));
-            for (const node of order) {
-                const x = this.screenX(node.x);
-                const y = this.screenY(node.y);
-                if (x < 0 || x > MAP_W || y < 0 || y > HEIGHT) continue;
-                bitmap.fontSize = size;
-                const w = bitmap.measureTextWidth(node.skill.name) + 14;
-                const above = { x: x - w / 2, y: y - radius - height - 1 };
-                const under = { x: x - w / 2, y: y + radius + 1 };
-                const right = { x: x + radius + 3, y: y - height / 2 };
-                const left = { x: x - radius - w - 3, y: y - height / 2 };
-                // Steep branches label to the sides, flat ones above/below
-                const steep = Math.abs(Math.sin(node.angle)) > 0.7;
-                const spots = steep
-                    ? (node.index % 2 ? [right, left] : [left, right])
-                        .concat(under, above)
-                    : (node.index % 2 ? [under, above] : [above, under])
-                        .concat(right, left);
-                const spot = spots.map(p => ({ x: p.x, y: p.y, w, h: height }))
-                    .find(free);
-                if (!spot) continue;
-                used.push(spot);
-                this.tag(node.skill.name, spot.x + w / 2, spot.y, size);
-            }
-        }
-
         tag(text, x, y, size) {
             const bitmap = this._map.bitmap;
             bitmap.fontSize = size;
@@ -945,43 +1022,13 @@ TM.Skills = TM.Skills || {};
                 : "Learn at Dawn.", 20, 130, width, 17, "#ffd24a");
 
             const node = this._selected;
-            let y = 166;
-            if (node) {
-                const skill = node.skill;
-                const status = this.status(node);
-                y = wrap(bitmap, skill.name, 20, y, width, 24, 2);
-                write(bitmap, node.branch.name + " " + (node.index + 1) +
-                    " of 12", 20, y, width, 16, "#c9a86a");
-                y = wrap(bitmap, skill.effect, 20, y + 28, width, 18, 4);
-                const stats = Object.entries(skill.stats || {})
-                    .map(([name, value]) => name + " +" + value).join(", ");
-                y = wrap(bitmap, stats, 20, y + 6, width, 16, 2, "#c9a86a");
-                y += 8;
-                if (isAlpha(node.branch)) {
-                    y = wrap(bitmap, "Opens in a later version.", 20, y,
-                        width, 17, 2, "#ffd24a");
-                } else {
-                    write(bitmap, status === "owned" ? "Learned."
-                        : "Cost: " + config().costs[node.index], 20, y,
-                        width, 18);
-                    y += 26;
-                    if (isWaiting(node.branch)) {
-                        y = wrap(bitmap, "Effect not yet active. Its stats " +
-                            "still count.", 20, y, width, 16, 2, "#ffd24a");
-                    }
-                    if (status === "locked") {
-                        y = wrap(bitmap, "Learn the skills before it first.",
-                            20, y, width, 16, 2, "#ffd24a");
-                    } else if (status === "next") {
-                        y = wrap(bitmap,
-                            TM.Skills.whyNotBuy(who, node.branch.name),
-                            20, y, width, 16, 2, "#ffd24a");
-                    }
-                }
-            } else {
-                y = wrap(bitmap, "Pick a skill on the map.", 20, y, width,
-                    18, 3);
-            }
+            const y = wrap(bitmap, node ? node.skill.name
+                : "Point at an icon to read about the skill.", 20, 172,
+                width, node ? 22 : 18, 3);
+            wrap(bitmap, !node ? "Click it to pick it."
+                : this.status(node) === "ready"
+                    ? "Click it again or press Learn." : "", 20, y + 8,
+                width, 16, 2, "#c9a86a");
 
             const totals = STATS.map(
                 name => [name, Math.round(TM.Skills.stat(who, name))])
@@ -1066,6 +1113,7 @@ TM.Skills = TM.Skills || {};
             }
             if (!best) return;
             this._selected = best.node;
+            this._hover = null;
             const sx = this.screenX(best.node.x);
             const sy = this.screenY(best.node.y);
             if (sx < 80 || sx > MAP_W - 80 || sy < 80 || sy > HEIGHT - 80) {
@@ -1087,8 +1135,8 @@ TM.Skills = TM.Skills || {};
                 return;
             }
             const node = this.nodeAt(x, y);
-            if (!node) return;
-            if (node === this._selected) return this.use();
+            if (!node && !this._selected) return;
+            if (node && node === this._selected) return this.use();
             this._selected = node;
             SoundManager.playCursor();
             this.redraw();
@@ -1130,9 +1178,21 @@ TM.Skills = TM.Skills || {};
             }
         }
 
+        // Shows the card of the skill under a moving pointer
+        updateHover(x, y) {
+            if (x === this._pointerX && y === this._pointerY) return;
+            this._pointerX = x;
+            this._pointerY = y;
+            const node = x < MAP_W ? this.nodeAt(x, y) : null;
+            if (node === this._hover) return;
+            this._hover = node;
+            this.drawCard();
+        }
+
         updatePointer() {
             const x = TouchInput.x;
             const y = TouchInput.y;
+            if (!this._press) this.updateHover(x, y);
             if (TouchInput.wheelY && x < MAP_W) {
                 this.zoomBy(TouchInput.wheelY > 0 ? 1 / 1.15 : 1.15, x, y);
             }
@@ -1153,7 +1213,9 @@ TM.Skills = TM.Skills || {};
                         (x - press.lastX) / this._zoom);
                     this._camera.y = clamp(this._camera.y -
                         (y - press.lastY) / this._zoom);
+                    this._hover = null;
                     this.drawMap();
+                    this.drawCard();
                 }
                 press.lastX = x;
                 press.lastY = y;

@@ -4,7 +4,7 @@
   "stamina": {"base": 100, "perCustomer": 4, "perFatigue": 10, "tiredBelow": 20, "bedRest": 10},
   "statEffects": {"Charm": {"tipChance": 0.5}, "Allure": {"tipSize": 1}},
   "branches": [
-    {"name": "Trade", "color": "#e0ac2a", "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
+    {"name": "Trade", "color": "#e0ac2a", "iconRow": 0, "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
       {"name": "Haggler", "effect": "Haggle success +5%.", "stats": {"Bargaining": 5}, "needs": null, "mods": {"haggleChance": 5}},
       {"name": "Good Eye", "effect": "See the customer's exact budget range.", "stats": {"Practicality": 1}, "needs": null, "mods": {"showBudget": 1}, "lily": {"effect": "Never asks more than the customer can pay.", "mods": {"neverOver": 1}}},
       {"name": "Silver Coin", "effect": "Tip chance +5%.", "stats": {"Tip chance %": 5}, "needs": null, "mods": {"tipChance": 5}},
@@ -18,7 +18,7 @@
       {"name": "Appraiser", "effect": "Show which price choice is safest.", "stats": {"Bargaining": 5}, "needs": null, "mods": {"showOdds": 1}, "you": {"effect": "Shows each price choice's sale chance and average pay.", "mods": {"showOdds": 1}}, "lily": {"effect": "Never asks more than the customer can pay.", "mods": {"neverOver": 1}}},
       {"name": "Golden Ledger", "effect": "Cash box earnings grow by 5%.", "stats": {"Gold %": 5}, "needs": null, "mods": {"goldPct": 5}}
     ]},
-    {"name": "Service", "color": "#6fb3c9", "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
+    {"name": "Service", "color": "#6fb3c9", "iconRow": 1, "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
       {"name": "Warm Welcome", "effect": "Customer patience +1.", "stats": {"Patience": 1}, "needs": null, "mods": {"patience": 1}},
       {"name": "Quick Hands", "effect": "A delivery or sale has a 10% chance to cost waiting customers no patience.", "stats": {"Practicality": 2}, "needs": null, "mods": {"freePatience": 10}},
       {"name": "Remember Faces", "effect": "Reputation gain +1 on a tipped sale.", "stats": {"Hospitality": 5}, "needs": null, "mods": {"tipRep": 1}},
@@ -32,7 +32,7 @@
       {"name": "House Favorite", "effect": "Reputation loss is halved.", "stats": {"Hospitality": 8}, "needs": null, "mods": {"repLossPct": 50}},
       {"name": "Grand Welcome", "effect": "Shifts may bring a high-budget visitor.", "stats": {"Hospitality": 10}, "needs": "forecast change", "mods": {"visitor": 25}, "you": {"effect": "25% chance a shift brings a visitor with double budget.", "mods": {"visitor": 25}}, "lily": {"effect": "25% chance her shift brings a visitor with double budget.", "mods": {"visitor": 25}}}
     ]},
-    {"name": "Endurance", "color": "#7ac96f", "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
+    {"name": "Endurance", "color": "#7ac96f", "iconRow": 2, "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
       {"name": "Steady Legs", "effect": "Max Stamina +10.", "stats": {"Stamina": 10}, "needs": null, "mods": {}},
       {"name": "Pacing", "effect": "Stamina lost per customer −1.", "stats": {"Stamina saved": 1}, "needs": null, "mods": {"staminaSaved": 1}},
       {"name": "Good Cheer", "effect": "Mood lost on a failed sale −2.", "stats": {"Mood": 2}, "needs": null, "mods": {"moodSave": 2}, "you": {"effect": "A tipped sale gives back 2 Stamina.", "mods": {"tipStamina": 2}}},
@@ -46,7 +46,7 @@
       {"name": "Iron Will", "effect": "No Mood loss while Stamina is above 60.", "stats": {"Mood": 5}, "needs": null, "mods": {"ironWill": 60}, "you": {"effect": "You tire 10 Stamina later.", "mods": {"tiredLine": 10}}},
       {"name": "Unshakeable", "effect": "Max Stamina +25.", "stats": {"Stamina": 25}, "needs": null, "mods": {}}
     ]},
-    {"name": "Kitchen", "color": "#c98a5a", "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
+    {"name": "Kitchen", "color": "#c98a5a", "iconRow": 3, "trees": ["you", "lily"], "release": "beta", "adult": false, "skills": [
       {"name": "Kitchen Basics", "effect": "5% chance a dish uses no stock.", "stats": {"Cooking": 5}, "needs": "Lily kitchen action", "mods": {"freeDish": 5}},
       {"name": "Full Pour", "effect": "5% chance a drink uses no stock.", "stats": {"Cooking": 5}, "needs": "Lily kitchen action", "mods": {"freeDrink": 5}},
       {"name": "Seasoning", "effect": "Food sells for +8%.", "stats": {"Cooking": 8}, "needs": null, "mods": {"foodPct": 8}},
@@ -60,7 +60,7 @@
       {"name": "Batch Cooking", "effect": "10% chance to make two servings from one stock.", "stats": {"Cooking": 8}, "needs": "tray change", "mods": {"freeDish": 10, "freeDrink": 10}, "you": {"effect": "10% chance a dish or drink uses no stock (two servings).", "mods": {"freeDish": 10, "freeDrink": 10}}, "lily": {"effect": "10% chance her serving costs no patience.", "mods": {"freePatience": 10}}},
       {"name": "Feast Night", "effect": "One shift a week pays +25% on food.", "stats": {"Cooking": 12}, "needs": "calendar rule", "mods": {"feastPct": 25}, "you": {"effect": "Your first tavern shift each week pays +25% on food.", "mods": {"feastPct": 25}}, "lily": {"effect": "Her first tavern shift each week pays +25% on food.", "mods": {"feastPct": 25}}}
     ]},
-    {"name": "Charm", "color": "#e58aa8", "trees": ["lily"], "release": "beta", "adult": false, "skills": [
+    {"name": "Charm", "color": "#e58aa8", "iconRow": 4, "trees": ["lily"], "release": "beta", "adult": false, "skills": [
       {"name": "Sweet Smile", "effect": "Charm +3.", "stats": {"Charm": 3}, "needs": null, "mods": {}},
       {"name": "Bright Voice", "effect": "Townsfolk budgets +5%.", "stats": {"Charm": 2}, "needs": null, "mods": {"townBudgetPct": 5}},
       {"name": "Compliment", "effect": "5% chance a customer buys a second item.", "stats": {"Charm": 3}, "needs": null, "mods": {"secondItem": 5}},
@@ -74,7 +74,7 @@
       {"name": "Belle of the Shop", "effect": "Shop customers more often buy a second item.", "stats": {"Charm": 5}, "needs": null, "mods": {"shopSecondItem": 10}},
       {"name": "Radiance", "effect": "All tips +10%.", "stats": {"Tip size %": 10}, "needs": null, "mods": {"tipSize": 10}}
     ]},
-    {"name": "Seduction", "color": "#d9534f", "trees": ["lily"], "release": "beta", "adult": true, "skills": [
+    {"name": "Seduction", "color": "#d9534f", "iconRow": 5, "trees": ["lily"], "release": "beta", "adult": true, "skills": [
       {"name": "Lingering Glance", "effect": "The patron she serves gains +10% Heat.", "stats": {"Heat %": 10}, "needs": null, "mods": {"heatPct": 10}},
       {"name": "Lean In", "effect": "Heat also raises tip size.", "stats": {"Allure": 3}, "needs": null, "mods": {"heatTip": 1}},
       {"name": "Playful Touch", "effect": "A light flirt: +15% Heat, small tip bonus.", "stats": {"Heat %": 15}, "needs": null, "mods": {"heatPct": 15, "tipSize": 3}},
@@ -88,7 +88,7 @@
       {"name": "Irresistible", "effect": "High-Heat patrons spend more freely.", "stats": {"Seduction": 10}, "needs": null, "mods": {"heatBudget": 20}},
       {"name": "Queen of Hearts", "effect": "Full Heat guarantees the largest tip.", "stats": {"Seduction": 15}, "needs": null, "mods": {"fullHeatTip": 1}}
     ]},
-    {"name": "Patrons", "color": "#b08ad9", "trees": ["lily"], "release": "beta", "adult": true, "skills": [
+    {"name": "Patrons", "color": "#b08ad9", "iconRow": 6, "trees": ["lily"], "release": "beta", "adult": true, "skills": [
       {"name": "Familiar Face", "effect": "A served patron may return as a regular.", "stats": {"Charm": 2}, "needs": null, "mods": {"regulars": 1}},
       {"name": "Patron", "effect": "A returning regular gives a larger tip, randomly +10% to +50%.", "stats": {"Tip size %": 10}, "needs": null, "mods": {"regularTip": 1}},
       {"name": "Favorites", "effect": "Regulars remember her and start with +15% Heat.", "stats": {"Heat %": 15}, "needs": null, "mods": {"regularHeat": 15}},
@@ -102,7 +102,7 @@
       {"name": "Inner Circle", "effect": "Three regulars can be marked as favorites.", "stats": {"Seduction": 5}, "needs": null, "mods": {"favorites": 2}},
       {"name": "Legend of the House", "effect": "Favorite regulars tip double.", "stats": {"Tip size %": 20}, "needs": null, "mods": {"favoriteTip": 1}}
     ]},
-    {"name": "Composure", "color": "#8fb8a8", "trees": ["lily"], "release": "beta", "adult": true, "skills": [
+    {"name": "Composure", "color": "#8fb8a8", "iconRow": 7, "trees": ["lily"], "release": "beta", "adult": true, "skills": [
       {"name": "Polite No", "effect": "She can turn down a pushy patron with no reputation loss.", "stats": {"Modesty": 3}, "needs": null, "mods": {"politeNo": 1}},
       {"name": "Cool Head", "effect": "Mood lost to pushy patrons −50%.", "stats": {"Mood": 3}, "needs": null, "mods": {"coolHead": 50}},
       {"name": "Read the Room", "effect": "Shows each patron's Heat on the panel.", "stats": {"Practicality": 2}, "needs": null, "mods": {"showHeat": 1}},
@@ -116,7 +116,7 @@
       {"name": "Afterglow Calm", "effect": "Scenes cost less Mood and Stamina.", "stats": {"Comfort": 5}, "needs": null, "mods": {"calmScenes": 50}},
       {"name": "Her Own Rules", "effect": "She only hears requests she would accept.", "stats": {"Modesty": 10}, "needs": null, "mods": {"ownRules": 1}}
     ]},
-    {"name": "Management", "color": "#d6c36a", "trees": ["you"], "release": "beta", "adult": false, "skills": [
+    {"name": "Management", "color": "#d6c36a", "iconRow": 8, "trees": ["you"], "release": "beta", "adult": false, "skills": [
       {"name": "Early Bird", "effect": "Forecasts also list what customers want.", "stats": {"Practicality": 2}, "needs": "forecast change", "mods": {"showWants": 1}},
       {"name": "Tidy Stockroom", "effect": "Max stock per item +2.", "stats": {"Max stock": 2}, "needs": null, "mods": {"maxStock": 2}},
       {"name": "Supplier Smile", "effect": "Restocking costs 3% less.", "stats": {"Restock discount %": 3}, "needs": null, "mods": {"restockDiscount": 3}},
@@ -130,7 +130,7 @@
       {"name": "Second Wave", "effect": "Once a day, add customers to a shift.", "stats": {"Hospitality": 5}, "needs": "forecast change", "mods": {"secondWave": 2}},
       {"name": "Proprietor", "effect": "All sales earn +5% gold.", "stats": {"Gold %": 5}, "needs": null, "mods": {"goldPct": 5}}
     ]},
-    {"name": "Potions", "color": "#7ac0d9", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
+    {"name": "Potions", "color": "#7ac0d9", "iconRow": 9, "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
       {"name": "Herb Sense", "effect": "Spot better herbs.", "stats": {"Potions skill": 1}, "needs": "Brewing system"},
       {"name": "Clean Flask", "effect": "Less chance to spoil a brew.", "stats": {"Potions skill": 1}, "needs": "Brewing system"},
       {"name": "Steady Pour", "effect": "Better brew quality.", "stats": {"Potions skill": 1}, "needs": "Brewing system"},
@@ -144,7 +144,7 @@
       {"name": "Alchemist", "effect": "Unlock advanced recipes.", "stats": {"Potions skill": 1}, "needs": "Brewing system"},
       {"name": "Master Brewer", "effect": "Brew any known recipe at Fine odds.", "stats": {"Potions skill": 1}, "needs": "Brewing system"}
     ]},
-    {"name": "Crafting", "color": "#c9a86a", "trees": ["you"], "release": "beta", "adult": false, "skills": [
+    {"name": "Crafting", "color": "#c9a86a", "iconRow": 10, "trees": ["you"], "release": "beta", "adult": false, "skills": [
       {"name": "Tinkerer", "effect": "+1 score on recipes with a base price under 30G.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftSmallScore": 1}},
       {"name": "Careful Cuts", "effect": "15% chance to keep one material.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftKeep": 15}},
       {"name": "Sturdy Joints", "effect": "Crafted goods sell for 5% more.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftPrice": 5}},
@@ -158,7 +158,7 @@
       {"name": "Artisan", "effect": "Learn the Beast Core Blade recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"recipeBlade": 1}},
       {"name": "Master Crafter", "effect": "+1 score on every recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftScore": 1}}
     ]},
-    {"name": "Dungeons", "color": "#b5645a", "trees": ["you"], "release": "beta", "adult": false, "skills": [
+    {"name": "Dungeons", "color": "#b5645a", "iconRow": 11, "trees": ["you"], "release": "beta", "adult": false, "skills": [
       {"name": "Lantern Bearer", "effect": "See the exact monsters on each floor before you hire.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"dungeonSight": 1}},
       {"name": "Tough Boots", "effect": "Injuries heal 1 day sooner.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"injuryDays": 1}},
       {"name": "Forager", "effect": "+1 material on each cleared floor.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"forage": 1}},
@@ -172,7 +172,7 @@
       {"name": "Monster Lore", "effect": "Beast Cores are twice as common.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"coreChance": 100}},
       {"name": "Dungeon Master", "effect": "The walk home takes 1 slot less, never under 1.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"walkHome": 1}}
     ]},
-    {"name": "Clothworking", "color": "#d98ab5", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
+    {"name": "Clothworking", "color": "#d98ab5", "iconRow": 12, "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
       {"name": "Needle and Thread", "effect": "Sew basic cloth goods.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"},
       {"name": "Fine Stitch", "effect": "Cloth goods sell for more.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"},
       {"name": "Dyer", "effect": "Make new colours.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"},
@@ -186,7 +186,7 @@
       {"name": "Couturier", "effect": "Unlock premium outfits.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"},
       {"name": "Master Tailor", "effect": "Outfit stats gain a bonus.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"}
     ]},
-    {"name": "Smelting", "color": "#d9783a", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
+    {"name": "Smelting", "color": "#d9783a", "iconRow": 13, "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
       {"name": "Stoker", "effect": "Run a furnace.", "stats": {"Smelting skill": 1}, "needs": "Smelting system"},
       {"name": "Ore Sense", "effect": "Find better ore.", "stats": {"Smelting skill": 1}, "needs": "Smelting system"},
       {"name": "Clean Melt", "effect": "Less metal lost.", "stats": {"Smelting skill": 1}, "needs": "Smelting system"},
@@ -200,7 +200,7 @@
       {"name": "Forge Master", "effect": "Unlock rare metals.", "stats": {"Smelting skill": 1}, "needs": "Smelting system"},
       {"name": "Master Smelter", "effect": "Top quality much more often.", "stats": {"Smelting skill": 1}, "needs": "Smelting system"}
     ]},
-    {"name": "Private Hours", "color": "#c2457a", "trees": ["lily"], "release": "beta", "adult": true, "skills": [
+    {"name": "Private Hours", "color": "#c2457a", "iconRow": 14, "trees": ["lily"], "release": "beta", "adult": true, "skills": [
       {"name": "Reserved Table", "effect": "A favorite patron can ask for a quiet table.", "stats": {"Charm": 3}, "needs": null, "mods": {"sceneTable": 1}},
       {"name": "Private Dance", "effect": "Unlocks a private dance scene.", "stats": {"Seduction": 5}, "needs": null, "mods": {"sceneDance": 1}},
       {"name": "Upstairs Room", "effect": "Opens a private room for scenes.", "stats": {"Seduction": 5}, "needs": null, "mods": {"sceneRoom": 1}},
@@ -214,7 +214,7 @@
       {"name": "Long Night", "effect": "One scene a day can use the Midnight slot.", "stats": {"Seduction": 8}, "needs": null, "mods": {"longNight": 1}},
       {"name": "Courtesan's Grace", "effect": "Unlocks her finest private scene.", "stats": {"Seduction": 15}, "needs": null, "mods": {"sceneCourtesan": 1}}
     ]},
-    {"name": "Together", "color": "#f07a8a", "trees": ["lily"], "release": "beta", "adult": true, "skills": [
+    {"name": "Together", "color": "#f07a8a", "iconRow": 15, "trees": ["lily"], "release": "beta", "adult": true, "skills": [
       {"name": "Shared Tea", "effect": "A quiet private scene with you after closing.", "stats": {"Mood": 5}, "needs": null, "mods": {"sceneTea": 1}},
       {"name": "Shoulder Rub", "effect": "Restores her Stamina through a close scene.", "stats": {"Stamina": 5}, "needs": null, "mods": {"sceneShoulder": 1}},
       {"name": "Sweet Words", "effect": "Affection grows faster from talking.", "stats": {"Charm": 3}, "needs": null, "mods": {"sweetWords": 1}},
