@@ -1111,7 +1111,7 @@ TM.Story = TM.Story || {};
             const bitmap = this.bitmap;
             bitmap.clear();
             if (!text) return;
-            const pinned = TM.Theme && TM.Theme.note ? 14 : 0;
+            const pinned = TM.Theme && TM.Theme.note ? 20 : 0;
             if (pinned) { // TM_UI: a note held by a pin
                 TM.Theme.note(bitmap, 6, 0, bitmap.width - 12, STRIP);
             } else if (TM.Theme) {
