@@ -141,7 +141,7 @@
     "mood": 2,
     "strain": 0,
     "ask": "a quiet table in the corner",
-    "image": "",
+    "image": "cg_table",
     "lines": [
      "Lily shows {name} to the corner table, away from the noise.",
      "They talk about nothing much. The candle does most of the work.",
@@ -421,7 +421,7 @@
     "mood": 8,
     "strain": -6,
     "affection": 2,
-    "image": "",
+    "image": "cg_tea",
     "lines": [
      "The shop is dark except for the kettle. Lily pours for two without asking.",
      "Lily: This is the best part of the day. Don't tell the regulars.",
