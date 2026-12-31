@@ -20,7 +20,7 @@
 **Pʜᴀsᴇ 3 · Wᴏʀᴋɪɴɢ ᴡɪᴛʜ Lɪʟʏ**
 • Split screen (75/25), swap & peek ✅
 • Join her, or call her to you ✅
-• Layered art system ✅ *placeholder art*
+• Lily's art system ✅ *new art is in*
 • Lily runs her own station 🔶
 • Skill trees for you and Lily 🔶
 
@@ -41,6 +41,7 @@
 • Quests, journal & talks at the right time of day 🔶
 • 4 chapters, starting on day 1 🔶
 • Small talk, favors & choices she remembers 🔶
+• Story pictures during her talks 🔶
 
 **Pʜᴀsᴇ 7 · Wʜᴏ Lɪʟʏ Is**
 • Character creation & trait stats 🔶
@@ -55,8 +56,9 @@
 
 **Pʜᴀsᴇ 9 · Rᴇʟᴇᴀsᴇ**
 • Save/load, menus & tutorial 🔶
+• Lily's outfits & expressions, item icons, mercenary portraits 🔶
+• CGs: 15 of 20 done 🔶
 • Balance & bug fixes ⬜
-• Final art & CGs ⬜
 • Packaging & beta launch ⬜
 
 *🔞 Cᴏɴᴛᴀɪɴs 18+ ᴄᴏɴᴛᴇɴᴛ. Aʟʟ ᴄʜᴀʀᴀᴄᴛᴇʀs ᴀʀᴇ ᴀᴅᴜʟᴛs.*
