@@ -1,0 +1,1518 @@
+{
+ "names": {"lily": "Lily", "you": "You", "uncle": "Edmund", "brother": "Rowan", "corvin": "Corvin Ashby"},
+ "start": {"affection": 10, "trust": 10},
+ "slotNames": {"dawn": "Dawn", "morning": "Morning", "noon": "Noon", "afternoon": "Afternoon", "night": "Night", "midnight": "Midnight"},
+ "openNews": {"bench": "The workbench is open", "orders": "Special orders are open", "board": "The notice board is open", "cave": "Mossback Cave is on the board", "mine": "The Old Mine is on the board"},
+ "smallTalkAffection": 1,
+ "favorFrom": 2,
+ "favorEvery": 2,
+ "signQuest": "sign",
+ "dayRule": {"good": 1.6, "bad": 0.5, "afterDays": 3, "remember": 5},
+ "defaults": {"keys": "work", "why": "mine", "lamp": "ask", "rowan": "look", "contract": "home", "sign": "The Twin Lanterns", "flowers": "lavender"},
+ "chapters": [
+  {"id": 1, "name": "Opening Day", "day": 1},
+  {"id": 2, "name": "The Torn Page", "day": 4},
+  {"id": 3, "name": "What {lily} Kept", "day": 8},
+  {"id": 4, "name": "The Third Floor", "day": 11}
+ ],
+ "quests": [
+  {
+   "id": "keys",
+   "chapter": 1,
+   "name": "The Keys",
+   "why": "{lily} worked for {uncle} for years. She has the keys, and probably the answers.",
+   "steps": [
+    {"type": "scene", "talk": "intro", "line": "A new start"},
+    {
+     "type": "talk",
+     "talk": "keys",
+     "line": "Talk to {lily} in the shop",
+     "slots": ["dawn", "morning"],
+     "place": "shop"
+    }
+   ],
+   "reward": {"affection": 3},
+   "after": [
+    "{lily} gave you the keys. The small one does not fit anything.",
+    {"if": {"keys": "alone"}, "text": "She kept the place running alone, and got paid. Mostly."},
+    {"if": {"keys": "uncle"}, "text": "{uncle} was stubborn and fair, she says."},
+    {"if": {"keys": "work"}, "text": "You went straight to work."}
+   ]
+  },
+  {
+   "id": "firstSale",
+   "chapter": 1,
+   "name": "First Sale",
+   "why": "The shop has been closed long enough. Ring the bell and open the doors, in the shop or the tavern.",
+   "steps": [{"type": "shift", "line": "Finish a shift (ring the bell)", "hint": "Use the bell. One slot is enough."}],
+   "reward": {"gold": 20},
+   "after": ["The doors are open again, and somebody paid."]
+  },
+  {
+   "id": "lunch",
+   "chapter": 1,
+   "name": "Lunch at Noon",
+   "why": "{lily} is saving you a plate, and wants to know why you came.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "lunch",
+     "line": "Noon: meet {lily} in the tavern",
+     "slots": ["noon"],
+     "place": "tavern",
+     "hint": "Rest in the bed to reach the next time of day."
+    }
+   ],
+   "reward": {"affection": 3},
+   "after": [
+    "You ate together. She does not need a boss, she says.",
+    {"if": {"why": "mine"}, "text": "You told her you wanted something of your own."},
+    {"if": {"why": "uncle"}, "text": "You told her you owed it to {uncle}."},
+    {"if": {"why": "nowhere"}, "text": "You told her you had nowhere better to be. Neither did she, once."}
+   ]
+  },
+  {
+   "id": "bench",
+   "chapter": 1,
+   "name": "The Covered Bench",
+   "why": "There is something under a sheet in the shop.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "bench",
+     "line": "Night: meet {lily} in the shop",
+     "slots": ["night"],
+     "place": "shop",
+     "do": {"open": ["bench"], "give": {"timber": 4}}
+    },
+    {"type": "craft", "recipe": "toy", "line": "Craft a Carved Toy at the bench", "hint": "A toy needs 2 Timber. Safe never fails."},
+    {"type": "scene", "talk": "toy", "line": "Show {lily} the toy"}
+   ],
+   "reward": {"affection": 3},
+   "after": ["{uncle}'s workbench is yours. Your first toy has one big ear."]
+  },
+  {
+   "id": "made",
+   "chapter": 1,
+   "day": 2,
+   "name": "Something You Made",
+   "why": "A thing is not finished until a stranger pays for it.",
+   "steps": [
+    {"type": "sell", "line": "Sell something you crafted", "hint": "Crafted goods go on display by themselves. Open the shop until someone picks one."},
+    {"type": "scene", "talk": "sold", "line": "{lily} saw it, too"}
+   ],
+   "reward": {"affection": 3, "learn": ["vest"]},
+   "after": ["Someone bought your work, and stopped outside to look at it again."]
+  },
+  {
+   "id": "board",
+   "chapter": 1,
+   "day": 3,
+   "name": "Names on the Board",
+   "why": "{lily} has cleared the old notices off the board in the tavern.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "board",
+     "line": "Morning: {lily}, in the tavern",
+     "slots": ["morning"],
+     "place": "tavern",
+     "do": {
+      "open": ["board"],
+      "dungeon": "cave",
+      "keep": {"id": "twins", "name": "The twin lanterns", "text": "Whatever one sees, the other shows. One travels with the crew."}
+     }
+    },
+    {"type": "floor", "dungeon": "cave", "floor": 1, "line": "Clear floor 1 of Mossback Cave", "hint": "Hire a crew at the notice board in the tavern. Pack food and lend them gear."},
+    {"type": "scene", "talk": "quiet", "line": "{lily} has gone quiet"}
+   ],
+   "reward": {"affection": 3},
+   "after": ["You led a crew through the first floor by lantern light. {lily} went quiet."]
+  },
+  {
+   "id": "count",
+   "chapter": 1,
+   "name": "Count Them In",
+   "why": "The crew is on the way home. {lily} keeps finding reasons to stand near the door.",
+   "steps": [
+    {"type": "floor", "dungeon": "cave", "floor": 1, "home": true, "line": "Wait for the crew to come home"},
+    {
+     "type": "talk",
+     "talk": "count",
+     "line": "Night: talk to {lily}",
+     "slots": ["night"],
+     "hint": "She is wherever she wants to be. The panel says where."
+    }
+   ],
+   "reward": {"trust": 5},
+   "after": ["She counts them out and she counts them in. Next time you count together."]
+  },
+  {
+   "id": "ledger",
+   "chapter": 2,
+   "name": "{uncle}'s Ledger",
+   "why": "One page of {uncle}'s ledger is missing. {lily} might know what was on it.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "ledger",
+     "line": "Dawn: show {lily} the ledger",
+     "slots": ["dawn"],
+     "place": "shop"
+    }
+   ],
+   "reward": {"affection": 3, "open": ["orders"]},
+   "after": [
+    "She says she does not know what was on the page. She said it very quickly.",
+    "You answer the letters by the open book now."
+   ]
+  },
+  {
+   "id": "copper",
+   "chapter": 2,
+   "name": "The Copper Lantern",
+   "why": "Someone on the north road needs a light by the door.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "lanternAsk",
+     "line": "Talk to {lily} about a letter",
+     "do": {"learn": ["lantern"], "give": {"copper": 1}, "supply": ["copper"]}
+    },
+    {"type": "order", "recipe": "lantern", "line": "Fill the order for a lantern", "hint": "Craft a Copper Lantern (1 Copper, 1 Timber), then send it from the open book. The supplier has copper at Dawn and Night."},
+    {"type": "scene", "talk": "lanternDone", "line": "The lantern is on its way"}
+   ],
+   "reward": {"affection": 4},
+   "after": [
+    "A lantern hangs by a door on the north road.",
+    {
+     "if": {"lanternWhy": "asked"},
+     "text": "Her husband drives at night. She would like him to find the house."
+    }
+   ]
+  },
+  {
+   "id": "stamp",
+   "chapter": 2,
+   "name": "The Stamp",
+   "why": "The crews say the second floor of the cave was used for storage once.",
+   "start": {
+    "trip": [
+     {
+      "key": "story:stamp",
+      "dungeon": "cave",
+      "floor": 2,
+      "lines": [
+       "Against the far wall stood an old crate with a mark burned into the lid. They carried it home between them."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    {"type": "floor", "dungeon": "cave", "floor": 2, "home": true, "line": "Clear floor 2 of Mossback Cave", "hint": "You need the crew back home with what they found."},
+    {
+     "type": "scene",
+     "talk": "stamp",
+     "line": "An old crate",
+     "already": "stampAlready",
+     "do": {"endTrip": "story:stamp"}
+    }
+   ],
+   "reward": {
+    "trust": 3,
+    "dungeon": "mine",
+    "keep": {"id": "crate", "name": "A crate lid", "text": "{uncle}'s mark is burned into it: an E inside a lantern."}
+   },
+   "after": ["{uncle} kept supplies in the cave, for trips to the Old Mine. {lily} had glasses to wash."]
+  },
+  {
+   "id": "lamp",
+   "chapter": 2,
+   "name": "Midnight Lamp",
+   "why": "There is a light in the tavern long after closing.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "lamp",
+     "line": "Midnight: the tavern",
+     "slots": ["midnight"],
+     "place": "tavern",
+     "hint": "Rest in the bed from Night to Midnight. Do not sleep."
+    }
+   ],
+   "reward": {"trust": 3},
+   "after": [
+    "{lily} sits up with the lantern some nights, in case it shows something.",
+    {
+     "if": {"lamp": "ask"},
+     "text": "You asked about the stamp. {uncle} sent a crew into the mine two winters ago."
+    },
+    {"if": {"lamp": "wait"}, "text": "You did not ask. She moved the lantern so it stood between you."}
+   ]
+  },
+  {
+   "id": "table",
+   "chapter": 3,
+   "name": "A Quiet Table",
+   "why": "{lily} feeds everyone. Nobody feeds {lily}.",
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "soup",
+     "items": ["soup"],
+     "slots": ["afternoon"],
+     "place": "tavern",
+     "line": "Afternoon: Soup for {lily}, tavern",
+     "needLine": "Get Soup for {lily} (restock)",
+     "hint": "Have Soup in the kitchen stock and talk to her. Restock from the tavern chest at Dawn or Night."
+    }
+   ],
+   "reward": {"affection": 5},
+   "after": ["You brought her soup. She made it herself, but it counts."]
+  },
+  {
+   "id": "rowan",
+   "chapter": 3,
+   "name": "{brother}",
+   "why": "She has something of yours.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "rowan",
+     "line": "Night: meet {lily} in the shop",
+     "slots": ["night"],
+     "place": "shop"
+    }
+   ],
+   "reward": {
+    "trust": 4,
+    "keep": {"id": "page", "name": "The torn page", "text": "A loan for a crew into the Old Mine. Signed by {uncle} and by {brother}, {lily}'s brother."}
+   },
+   "after": [
+    "{lily} tore out the page. {brother}, her brother, led the crew that never came back, and signed the loan with {uncle}. The debt is yours now.",
+    {"if": {"rowan": "look"}, "text": "You promised to look for him."},
+    {"if": {"rowan": "honest"}, "text": "You told her it may be too late. She thanked you for not lying."}
+   ]
+  },
+  {
+   "id": "steel",
+   "chapter": 3,
+   "name": "Good Steel",
+   "why": "Whoever goes down there should carry something that was made here.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "steelAsk",
+     "line": "Talk to {lily} about gear",
+     "do": {"learn": ["sword", "vest"]}
+    },
+    {
+     "type": "all",
+     "line": "Craft a sword and a vest",
+     "hint": "Iron Sword: 2 Iron, 1 Hide. Hide Vest: 3 Hide. Iron comes from the Old Mine, which needs a crew of Iron rank.",
+     "goals": [
+      {"type": "craft", "recipe": "sword", "line": "Craft an Iron Sword"},
+      {"type": "craft", "recipe": "vest", "line": "Craft a Hide Vest"}
+     ]
+    },
+    {"type": "scene", "talk": "steelDone", "line": "{lily} checks the edge"}
+   ],
+   "reward": {"affection": 4},
+   "after": ["One sword, one vest, one double knot."]
+  },
+  {
+   "id": "mine",
+   "chapter": 3,
+   "name": "The Old Mine",
+   "why": "If {brother}'s crew made a camp, it was on the second floor.",
+   "start": {
+    "trip": [
+     {
+      "key": "story:camp",
+      "dungeon": "mine",
+      "floor": 2,
+      "lines": [
+       "On the second floor they found a camp. Four bedrolls, tied, and a fire with the ashes swept. They brought back something small, wrapped in cloth."
+      ]
+     }
+    ]
+   },
+   "steps": [
+    {"type": "floor", "dungeon": "mine", "floor": 2, "home": true, "line": "Clear floor 2 of the Old Mine", "hint": "Stone and Undead shrug off most blows. Hire people who know them."},
+    {
+     "type": "scene",
+     "talk": "camp",
+     "line": "Something wrapped in cloth",
+     "already": "campAlready",
+     "do": {"endTrip": "story:camp"}
+    }
+   ],
+   "reward": {
+    "trust": 3,
+    "keep": {"id": "knife", "name": "{brother}'s knife", "text": "The handle was mended once, badly, by his sister."}
+   },
+   "after": ["The camp was empty and tidy. You do not tie your bedroll if you are running."]
+  },
+  {
+   "id": "contract",
+   "chapter": 4,
+   "name": "Fair Contract",
+   "why": "There is one more floor. First there is a paper to write.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "contract",
+     "line": "Dawn: {lily}, in the shop",
+     "slots": ["dawn"],
+     "place": "shop"
+    }
+   ],
+   "reward": {"trust": 3},
+   "after": [
+    {"if": {"contract": "home"}, "text": "The first line of the contract says: Come home first."},
+    {"if": {"contract": "box"}, "text": "The first line of the contract says: Find the box first."}
+   ]
+  },
+  {
+   "id": "warden",
+   "chapter": 4,
+   "name": "Down to Three",
+   "why": "The Deep Warden stands on the third floor of the Old Mine. Behind it, maybe, is a box.",
+   "start": {
+    "trip": [
+     {
+      "key": "story:wardenFail",
+      "dungeon": "mine",
+      "floor": 3,
+      "when": "fail",
+      "repeat": true,
+      "lines": [
+       "They saw the box behind it. They turned around, because the paper said to. The Warden was limping when they left."
+      ],
+      "if": {"contract": "home"}
+     },
+     {
+      "key": "story:wardenFail",
+      "dungeon": "mine",
+      "floor": 3,
+      "when": "fail",
+      "repeat": true,
+      "lines": [
+       "They went for the box and stayed too long. Nobody talks much. The Warden was limping when they got out."
+      ],
+      "if": {"contract": "box"}
+     },
+     {
+      "key": "story:warden",
+      "dungeon": "mine",
+      "floor": 3,
+      "lines": [
+       "The Deep Warden fell. They took it slowly, and everybody walked out on their own feet. The box is heavier than it looks."
+      ],
+      "if": {"contract": "home"}
+     },
+     {
+      "key": "story:warden",
+      "dungeon": "mine",
+      "floor": 3,
+      "lines": ["The Deep Warden fell. Two of them were already pulling at the box before it stopped moving."],
+      "if": {"contract": "box"}
+     }
+    ]
+   },
+   "steps": [
+    {
+     "type": "floor",
+     "dungeon": "mine",
+     "floor": 3,
+     "home": true,
+     "line": "Beat the Deep Warden, mine floor 3",
+     "hint": "Each try that fails on floor 3 takes 5% off its Health next time, up to 30%.",
+     "weaken": {"dungeon": "mine", "perTry": 5, "max": 30}
+    },
+    {
+     "type": "scene",
+     "talk": "warden",
+     "line": "An iron box",
+     "already": "wardenAlready",
+     "do": {"endTrip": ["story:warden", "story:wardenFail"]}
+    }
+   ],
+   "reward": {
+    "trust": 3,
+    "keep": {"id": "box", "name": "The strongbox", "text": "Iron, dry, and locked with something small."}
+   },
+   "after": [
+    "The Deep Warden is down. The box stood behind it, as if it was meant to be found.",
+    {"if": {"contract": "home"}, "text": "The crew did it slowly. Slow works."},
+    {"if": {"contract": "box"}, "text": "The crew went for the box, as they were told."}
+   ]
+  },
+  {
+   "id": "strongbox",
+   "chapter": 4,
+   "name": "The Strongbox",
+   "why": "A small key that fits nothing, and a box with a small lock.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "strongbox",
+     "line": "Dawn: open the box, in the shop",
+     "slots": ["dawn"],
+     "place": "shop",
+     "wait": 1
+    }
+   ],
+   "reward": {
+    "affection": 5,
+    "trust": 5,
+    "keep": {"id": "note", "name": "{brother}'s note", "text": "\"We are all out. Eat something. I'll write when it's safe to have an address.\""}
+   },
+   "after": [
+    "{brother} and his crew got out by an old shaft. He left town loudly, so the collectors would follow him and not {lily}."
+   ]
+  },
+  {
+   "id": "sign",
+   "chapter": 4,
+   "name": "Two Names on the Sign",
+   "why": "The sign outside still has {uncle}'s name on it.",
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "signAsk",
+     "line": "Talk to {lily} about the sign",
+     "do": {"learn": ["signboard"]}
+    },
+    {"type": "craft", "recipe": "signboard", "line": "Craft a new Signboard", "hint": "3 Timber and 1 Copper, at the workbench."},
+    {
+     "type": "talk",
+     "talk": "sign",
+     "line": "Paint the sign with {lily}, shop",
+     "place": "shop",
+     "do": {"gold": 150}
+    }
+   ],
+   "reward": {"affection": 4, "trust": 3},
+   "after": ["The new sign says: {sign}."]
+  },
+  {
+   "id": "letter",
+   "chapter": 4,
+   "name": "A Polite Letter",
+   "why": "A quiet day, for once.",
+   "steps": [
+    {"type": "scene", "talk": "letter", "line": "A quiet day", "wait": 1, "waitLine": "Let the paint dry (next day)"}
+   ],
+   "reward": {
+    "keep": {"id": "corvin", "name": "A letter from {corvin}", "text": "He holds {uncle}'s loan, and he will call on Sunday."}
+   },
+   "after": ["{corvin} holds the loan. He will call on Sunday.", "To be continued in the next version."]
+  }
+ ],
+ "favors": [
+  {
+   "id": "window",
+   "name": "The Window Table",
+   "offer": [
+    {"who": "lily", "text": "There's an old man who used to come in on quiet evenings. He'd like the window table, and he'd never ask for it."},
+    {"who": "lily", "text": "If you open the tavern, could you leave it free? Just the once.", "dominant": "When you open the tavern, leave it free. Just the once. You won't miss the coin."}
+   ],
+   "steps": [
+    {"type": "shift", "station": "tavern", "since": true, "line": "Work the tavern, window table free"},
+    {"type": "talk", "talk": "windowDone", "line": "Tell {lily} how it went"}
+   ],
+   "reward": {"affection": 2},
+   "after": ["The window table was free, and he came."]
+  },
+  {
+   "id": "flowers",
+   "name": "Flowers for the Bar",
+   "offer": [
+    {"who": "lily", "text": "The bar looks like a bar. It needs something on it that isn't for sale."},
+    {"who": "lily", "text": "I can get flowers from the woman with the handcart. You choose. I always choose the same ones.", "face": "curious"},
+    {
+     "choices": [
+      {
+       "text": "Poppies.",
+       "set": {"flowers": "poppies"},
+       "beats": [{"who": "lily", "text": "Loud. All right."}]
+      },
+      {
+       "text": "Lavender.",
+       "set": {"flowers": "lavender"},
+       "beats": [{"who": "lily", "text": "Sensible. And it keeps the moths off."}]
+      },
+      {
+       "text": "Thistles.",
+       "set": {"flowers": "thistles"},
+       "beats": [{"who": "lily", "text": "Thistles. You're a strange person. Done.", "face": "laugh"}]
+      }
+     ]
+    },
+    {"who": "lily", "text": "Come and look at them tomorrow.", "face": "smile"}
+   ],
+   "steps": [
+    {"type": "talk", "talk": "flowersDone", "line": "See the flowers with {lily}", "place": "tavern", "wait": 1, "waitLine": "The flowers come tomorrow"}
+   ],
+   "reward": {"affection": 2},
+   "after": [
+    {"if": {"flowers": "poppies"}, "text": "Poppies on the bar, and petals everywhere."},
+    {"if": {"flowers": "lavender"}, "text": "Lavender on the bar."},
+    {"if": {"flowers": "thistles"}, "text": "Thistles on the bar. People asked."}
+   ]
+  },
+  {
+   "id": "toy",
+   "name": "Something to Hold",
+   "needs": "bench",
+   "offer": [
+    {"who": "lily", "text": "The carter's girl has been sitting on our step all week, waiting for the cart."},
+    {"who": "lily", "text": "Could you make her one of your toys? I'll say it was lying around."}
+   ],
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "toyGift",
+     "items": ["craft:toy:plain", "craft:toy:fine", "craft:toy:master"],
+     "line": "Give {lily} a Carved Toy",
+     "needLine": "Craft a Carved Toy (2 Timber)"
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["The carter's girl has something to hold until her father is back."]
+  },
+  {
+   "id": "breakfast",
+   "name": "Breakfast, for Once",
+   "offer": [
+    {"who": "lily", "text": "Do you know what I miss? Breakfast. Somebody else's. I make it, I carry it, I wash it up."},
+    {"who": "lily", "text": "I'm not asking. I'm saying it out loud near you.", "face": "wink", "shy": "I'm not asking. I just... said it out loud.", "reserved": "That's all. I only wanted to say it."}
+   ],
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "breakfastGift",
+     "items": ["eggs"],
+     "line": "Morning: Eggs for {lily}, tavern",
+     "needLine": "Get Eggs and Bacon (restock)",
+     "slots": ["morning"],
+     "place": "tavern",
+     "hint": "Have Eggs and Bacon in the kitchen stock and talk to her."
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["Somebody else's breakfast, for once."]
+  },
+  {
+   "id": "stew",
+   "name": "Her Mother's Stew",
+   "needs": "count",
+   "offer": [
+    {"who": "lily", "text": "My mother made a stew when the hunters came by. We used to fight over the pot."},
+    {"who": "lily", "text": "I still have it written down. It needs real game, and the herbs from the cave. I've never had both at once."},
+    {"who": "lily", "text": "You do, now. Would you try it?", "face": "curious", "do": {"learn": ["stew"]}}
+   ],
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "stewDone",
+     "items": ["craft:stew:plain"],
+     "line": "Bring {lily} Hunter's Stew",
+     "needLine": "Cook Hunter's Stew at the bench",
+     "hint": "2 Game Meat and 1 Cave Herb, at the workbench. Game Meat comes from Mossback Cave."
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["Too much pepper. Exactly right."]
+  },
+  {
+   "id": "satchel",
+   "name": "The Other String",
+   "needs": "made",
+   "offer": [
+    {"who": "lily", "text": "I carry the market list in my apron, and the string, and the other string. Yesterday I found an egg in there."},
+    {"who": "lily", "text": "If you ever make one satchel too many, I'd buy it off you."}
+   ],
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "satchelGift",
+     "items": ["craft:satchel:plain", "craft:satchel:fine", "craft:satchel:master"],
+     "line": "Give {lily} a Travel Satchel",
+     "needLine": "Craft a Travel Satchel",
+     "hint": "1 Hide and 1 Timber, at the workbench."
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["She checked how the satchel sits. Twice."]
+  },
+  {
+   "id": "salve",
+   "name": "Lye and Lamplight",
+   "needs": "ledger",
+   "offer": [
+    {"text": "{lily} hides her hands under the bar a moment too late. They are red and cracked."},
+    {"who": "lily", "text": "It's nothing. It's the washing-up. It's every winter.", "bold": "Don't look like that. It's only the washing-up. If you must, make some salve."}
+   ],
+   "steps": [
+    {
+     "type": "bring",
+     "talk": "salveGift",
+     "items": ["craft:salve:plain", "craft:salve:fine", "craft:salve:master"],
+     "line": "Give {lily} a Healing Salve",
+     "needLine": "Craft a Healing Salve (2 Cave Herb)"
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["The jar was open within a minute."]
+  },
+  {
+   "id": "birthday",
+   "name": "Close Early",
+   "needs": "lamp",
+   "offer": [
+    {"who": "lily", "text": "It's my birthday tomorrow. I'm only telling you because {uncle} always promised to close early for it, and never did."},
+    {"who": "lily", "text": "Tomorrow night, no customers. Just meet me in the tavern. If you like.", "face": "curious", "dominant": "Tomorrow night, no customers. The tavern. Don't be late to nothing."}
+   ],
+   "steps": [
+    {
+     "type": "talk",
+     "talk": "birthdayDone",
+     "line": "Night: {lily}, tavern, no shift",
+     "slots": ["night"],
+     "place": "tavern",
+     "wait": 1,
+     "waitLine": "Tomorrow Night: {lily}'s birthday"
+    }
+   ],
+   "reward": {"affection": 2},
+   "after": ["You closed early, and she got to see the place empty."]
+  }
+ ],
+ "greetings": {
+  "dawn": [{"text": "Morning. Or nearly."}, {"text": "You're up. Good. So am I, sadly."}],
+  "morning": [{"text": "What is it?"}, {"text": "Quick, before somebody wants something."}],
+  "noon": [{"text": "Have you eaten?"}, {"text": "Halfway through. What do you need?"}],
+  "afternoon": [
+   {"text": "Slow hour. I'm all yours.", "reserved": "Slow hour. Go ahead."},
+   {"text": "What's on your mind?"}
+  ],
+  "night": [{"text": "Long day. What is it?"}, {"text": "Still standing. You?"}],
+  "midnight": [{"text": "You should be asleep. So should I."}, {"text": "Quietly. The building's asleep."}]
+ },
+ "smallTalk": [
+  {
+   "id": "dawn1",
+   "slot": "dawn",
+   "beats": [
+    {"who": "lily", "text": "Listen. Nobody wants anything yet. It lasts about ten minutes."},
+    {"text": "You listen together. Somewhere a cart starts up."},
+    {"who": "lily", "text": "There it goes.", "face": "smile"}
+   ]
+  },
+  {
+   "id": "dawn2",
+   "slot": "dawn",
+   "beats": [
+    {"who": "lily", "text": "I had a dream that we ran out of spoons. I got up and counted them.", "face": "neutral"},
+    {
+     "choices": [
+      {
+       "text": "How many?",
+       "beats": [{"who": "lily", "text": "Forty-one. Yesterday it was forty-two. I'm not going to think about it."}]
+      },
+      {
+       "text": "You dream about spoons?",
+       "beats": [
+        {"who": "lily", "text": "I dream about work. The spoons are just the ones who talk.", "face": "smile"}
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "morning1",
+   "slot": "morning",
+   "beats": [
+    {"who": "lily", "text": "The first customer of the day always says the weather out loud, as if I'd been keeping it from them."},
+    {"who": "lily", "text": "Today it was \"bit grey\". It is a bit grey.", "face": "smile", "bold": "Today it was \"bit grey\". I said I'd have a word with it."}
+   ]
+  },
+  {
+   "id": "morning2",
+   "slot": "morning",
+   "beats": [
+    {"who": "lily", "text": "What do you want to be when the shop's rich?"},
+    {
+     "choices": [
+      {
+       "text": "Asleep until Noon.",
+       "beats": [
+        {"who": "lily", "text": "You wouldn't last a week. You'd come down to check the locks.", "face": "smile"}
+       ]
+      },
+      {
+       "text": "Exactly this, with a better roof.",
+       "beats": [{"who": "lily", "text": "...That's a good answer. I'll allow it.", "face": "smile"}]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "noon1",
+   "slot": "noon",
+   "beats": [
+    {"who": "lily", "text": "A man just ate two lunches and told me the second was to be polite."},
+    {"who": "lily", "text": "I've never felt so respected.", "face": "laugh", "reserved": "I thanked him."}
+   ]
+  },
+  {
+   "id": "noon2",
+   "slot": "noon",
+   "beats": [
+    {"who": "lily", "text": "When I started here I dropped a full tray at Noon, in front of everyone."},
+    {"who": "lily", "text": "{uncle} dropped one too, right after. On purpose. Plates cost money, you know. He hated it."},
+    {"who": "lily", "text": "I haven't dropped one since.", "face": "smile"}
+   ]
+  },
+  {
+   "id": "afternoon1",
+   "slot": "afternoon",
+   "beats": [
+    {"who": "lily", "text": "The light comes in sideways about now and everything on the shelves looks expensive."},
+    {"who": "lily", "text": "I'd put the prices up between three and four, if it were me.", "face": "wink", "submissive": "If you ever wanted to put the prices up, I mean. This would be the hour."}
+   ]
+  },
+  {
+   "id": "afternoon2",
+   "slot": "afternoon",
+   "beats": [
+    {"who": "lily", "text": "Do you ever talk to the stock? Be honest."},
+    {
+     "choices": [
+      {
+       "text": "Only the swords.",
+       "beats": [{"who": "lily", "text": "They're terrible listeners. Try the cheese.", "face": "laugh"}]
+      },
+      {
+       "text": "Never.",
+       "beats": [
+        {"who": "lily", "text": "Hm. The potions said you'd say that.", "face": "wink", "reserved": "Hm. Neither do I, then."}
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "night1",
+   "slot": "night",
+   "beats": [
+    {"who": "lily", "text": "You can tell what kind of day it was by how people hang up their coats."},
+    {"who": "lily", "text": "Hooks, good. Chairs, tired. Floor, somebody's in love or somebody's in debt."}
+   ]
+  },
+  {
+   "id": "night2",
+   "slot": "night",
+   "beats": [
+    {"who": "lily", "text": "There's a song the guards sing when they think it's late enough. It has eleven verses."},
+    {"who": "lily", "text": "Nine of them are about soup. I've been thinking of writing a twelfth.", "face": "smile", "shy": "Nine of them are about soup. I... may know all the words."}
+   ]
+  },
+  {
+   "id": "midnight1",
+   "slot": "midnight",
+   "beats": [
+    {"who": "lily", "text": "My feet have stopped talking to me."},
+    {
+     "choices": [
+      {
+       "text": "Sit down, then.",
+       "beats": [
+        {"who": "lily", "text": "If I sit down, you'll have to run this place alone.", "face": "smile", "tired": "Don't say it twice. I'll do it, and then you'll have to carry me."}
+       ]
+      },
+      {
+       "text": "Mine, too.",
+       "beats": [{"who": "lily", "text": "Then we'll stand here and be brave about it.", "face": "smile"}]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "midnight2",
+   "slot": "midnight",
+   "beats": [
+    {"who": "lily", "text": "I like it now. Everybody's gone home and the room's still warm from them."},
+    {"who": "lily", "text": "It's like the building's thinking it over."},
+    {"who": "lily", "text": "Good night, building.", "face": "smile"}
+   ]
+  }
+ ],
+ "reactions": {
+  "masterwork": {
+   "every": 0,
+   "talks": [
+    [
+     {"who": "lily", "text": "That one you made. The Masterwork. I went to dust it and I just stood there."},
+     {"who": "lily", "text": "{uncle} made four of those in his whole life. He kept count. So will I.", "face": "happy"}
+    ]
+   ]
+  },
+  "soldOut": {
+   "every": 4,
+   "talks": [
+    [
+     {"who": "lily", "text": "There's an empty shelf in the shop. A properly empty one. I put a cloth over it so it wouldn't look sad."},
+     {"who": "lily", "text": "Good problem to have. It's still a problem.", "face": "smile"}
+    ],
+    [
+     {"who": "lily", "text": "Someone asked for a thing we'd sold out of, and I offered them the shelf.", "face": "wink"},
+     {"who": "lily", "text": "They laughed. Then they left. Restock, please.", "dominant": "They laughed. Then they left. Restock. Today."}
+    ]
+   ]
+  },
+  "injured": {
+   "every": 3,
+   "talks": [
+    [
+     {"who": "lily", "text": "One of the crew came back hurt. I've put them by the fire and told them not to be brave."},
+     {"who": "lily", "text": "They'll mend. I checked, and then I checked again."},
+     {"who": "lily", "text": "Pack them better next time. Pack them too much.", "face": "neutral"}
+    ],
+    [
+     {"who": "lily", "text": "I know they sign for it. I know nobody made them."},
+     {"who": "lily", "text": "I still counted, and I still didn't like how one of them was walking."}
+    ]
+   ]
+  },
+  "goodDay": {
+   "every": 3,
+   "talks": [
+    [
+     {"who": "lily", "text": "Did you see the cash box yesterday? It wouldn't close. I had to sit on it.", "face": "laugh"},
+     {"who": "lily", "text": "I'd like a day like that about once a week. Not more. I have knees."}
+    ],
+    [
+     {"who": "lily", "text": "What a day that was. I heard people at the well say you have to come here early.", "face": "happy"},
+     {"who": "lily", "text": "I pretended to be nobody. It was wonderful."}
+    ]
+   ]
+  },
+  "badDay": {
+   "every": 3,
+   "talks": [
+    [
+     {"who": "lily", "text": "Yesterday was thin. It happens. {uncle} called those days \"rent\"."},
+     {"who": "lily", "text": "The shelves are still here. So are we.", "face": "smile"}
+    ],
+    [
+     {"who": "lily", "text": "I've counted yesterday's takings three times to see if there was more. There wasn't."},
+     {"who": "lily", "text": "Never mind. People get hungry again. It's the best thing about them.", "face": "smile"}
+    ]
+   ]
+  }
+ },
+ "talks": {
+  "intro": [
+   {"text": "Your uncle {uncle} left you a shop, a tavern and a ledger with one page torn out."},
+   {"text": "The letter with the keys says only this: \"{lily} knows how it all works. Listen to her.\""},
+   {"text": "Someone is already up and moving about the shop. Walk up to her and press OK to talk."}
+  ],
+  "keys": [
+   {"who": "lily", "text": "You're early. {uncle} was never early."},
+   {"who": "lily", "text": "These are the keys. Front door, cellar, cash box. The small one doesn't fit anything. I've tried."},
+   {
+    "choices": [
+     {
+      "text": "You kept the place running alone?",
+      "set": {"keys": "alone"},
+      "beats": [
+       {"who": "lily", "text": "Somebody had to feed the regulars. Don't make a face, I got paid. Mostly.", "face": "smile"}
+      ]
+     },
+     {
+      "text": "What was he like?",
+      "set": {"keys": "uncle"},
+      "beats": [
+       {"who": "lily", "text": "Stubborn. Fair. He'd overpay a man for a bad sword if the man had walked far enough."}
+      ]
+     },
+     {
+      "text": "Let's just open up.",
+      "set": {"keys": "work"},
+      "beats": [
+       {"who": "lily", "text": "Customers first, then. He'd have liked that.", "shy": "...Right. Yes. Customers first.", "bold": "Straight to business. We'll get along."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Work the shop this morning and I'll take the tavern. The bell opens the doors."},
+   {"who": "lily", "text": "Come find me in the tavern at noon. I'll save you a plate, and you can tell me why you really came.", "face": "curious"}
+  ],
+  "lunch": [
+   {"text": "Two plates on the corner table. One of them has clearly been waiting."},
+   {"who": "lily", "text": "Sit. Eat. The bread's from this morning and the soup is from an argument I won with the stove."},
+   {"who": "lily", "text": "You had a life somewhere else. People like that sell a place like this. Why didn't you?", "face": "curious", "shy": "You could have sold it. I kept... waiting to hear that you had. Why didn't you?", "bold": "Out with it. You could have sold this place without leaving home. Why didn't you?"},
+   {
+    "choices": [
+     {
+      "text": "I wanted something that was mine.",
+      "set": {"why": "mine"},
+      "beats": [
+       {"who": "lily", "text": "Then you'll want to learn where the roof leaks. That's yours too.", "face": "smile"}
+      ]
+     },
+     {
+      "text": "I owed it to {uncle}.",
+      "set": {"why": "uncle"},
+      "beats": [
+       {"who": "lily", "text": "He'd have said nobody owes a dead man anything. Then he'd have been pleased for a week."}
+      ]
+     },
+     {
+      "text": "I had nowhere better to be.",
+      "set": {"why": "nowhere"},
+      "beats": [{"who": "lily", "text": "Honest. That's how I got here, too. It turned out all right."}]
+     }
+    ]
+   },
+   {"who": "lily", "text": "I'll tell you what I told him. I don't need a boss. I need someone who counts the cash box twice.", "submissive": "I'll do as you say in here. Just say it plainly, and count the cash box twice.", "dominant": "One rule. The tavern floor is mine. You can have opinions about it from the shop side."},
+   {"who": "lily", "text": "Finish that. And come by the shop tonight, once it's quiet. There's something under a sheet you should see."}
+  ],
+  "bench": [
+   {"text": "{lily} is waiting by the old workbench. She takes hold of the sheet and pulls. The dust makes her sneeze."},
+   {"who": "lily", "text": "{uncle}'s workbench. He made half of what he sold here. The good half."},
+   {"text": "Words are painted on the wall above it, neat as a shop sign: \"A merchant's place is behind the counter. Pay them well, pack them well, and bring them home.\""},
+   {
+    "choices": [
+     {
+      "text": "Bring who home?",
+      "set": {"rule": "asked"},
+      "beats": [{"who": "lily", "text": "...Anyone he sent out. Hand me that rag.", "face": "neutral"}]
+     },
+     {
+      "text": "He had tidy handwriting.",
+      "set": {"rule": "tidy"},
+      "beats": [
+       {"who": "lily", "text": "He practiced. He said a crooked letter makes a crooked bargain.", "face": "smile"}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "I held the lamp for him most nights. I know what every one of these is called and I can't use any of them."},
+   {"who": "lily", "text": "Try something small. A toy. Here, I've been hiding some timber from the stove.", "shy": "You could... try something small? A toy, maybe. I saved some timber. In case.", "bold": "Go on, make me a toy. I put timber by for this, so don't you dare say you're tired."}
+  ],
+  "toy": [
+   {"text": "{lily} turns the little toy over in the lamplight and walks it along the edge of the bench."},
+   {"who": "lily", "text": "One ear's bigger than the other."},
+   {"who": "lily", "text": "Don't fix it. That's the one somebody will want.", "face": "smile"},
+   {"who": "lily", "text": "Put it on the goods display tomorrow. A thing isn't finished until a stranger pays for it. That's {uncle} again, not me.", "teasing": "Put it on the goods display tomorrow. If nobody buys it I'll be very kind about it. For a day.", "reserved": "Put it on the goods display tomorrow. Then we'll know."}
+  ],
+  "sold": [
+   {"who": "lily", "text": "Somebody bought it. The thing you made. They paid, they said thank you, and they left with it."},
+   {"who": "lily", "text": "I watched them stop at the window outside and look at it again.", "face": "smile"},
+   {
+    "choices": [
+     {
+      "text": "It was only a small thing.",
+      "beats": [
+       {"who": "lily", "text": "It was the first thing sold off that bench in two years. Let me have my moment.", "shy": "It wasn't small. Not to... I mean. It's a good start."}
+      ]
+     },
+     {
+      "text": "I could get used to that.",
+      "beats": [{"who": "lily", "text": "Good. The bench could, too.", "face": "smile"}]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Here. {uncle}'s pattern for a hide vest. He made them for people who went where it was dark. Guards buy them."},
+   {"who": "lily", "text": "Come and see me in the tavern tomorrow morning. There's a board on the wall I've been walking past for too long."}
+  ],
+  "board": [
+   {"text": "{lily} has taken the old notices down and pinned up new ones. Two small lanterns stand on the table between you."},
+   {"who": "lily", "text": "The board's for hiring. Mercenaries. They go down, they bring up what you can't buy. {uncle} did it for years."},
+   {"who": "lily", "text": "These are the twins. One goes in the crew's camp, the other stands on your counter. Whatever one sees, the other shows."},
+   {"who": "lily", "text": "So you give the orders from here. You don't go. That was his rule and it's mine.", "submissive": "So you give the orders from here. Please don't go yourself. It's the one thing I'll ask.", "dominant": "So you give the orders from here. You don't go down there. That isn't a suggestion."},
+   {
+    "choices": [
+     {
+      "text": "Did you ever watch, with him?",
+      "set": {"twins": "watch"},
+      "beats": [{"who": "lily", "text": "Every time. I was better at seeing the bad floor than he was."}]
+     },
+     {
+      "text": "You don't like this part.",
+      "set": {"twins": "dislike"},
+      "beats": [{"who": "lily", "text": "I like the money it brings. Ask me about the rest another day."}]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Start with Mossback Cave. First floor, then call them back if it goes wrong. Pack them something to eat."}
+  ],
+  "quiet": [
+   {"text": "The lantern on the counter burns low as the crew packs up on the other side. {lily} has not said a word since it lit."},
+   {"who": "lily", "text": "...That's the first floor, then. Good. That's good."},
+   {"text": "She wipes a clean table, and then she wipes it again."}
+  ],
+  "count": [
+   {"text": "The crew is back and loud about it. {lily} stands by the door with a tray she has forgotten to put down."},
+   {"who": "lily", "text": "All of them. They all came back in."},
+   {
+    "choices": [
+     {
+      "text": "You were counting.",
+      "beats": [
+       {"who": "lily", "text": "I always count. {uncle} counted out loud, so they'd laugh at him. I do it quietly.", "bold": "Of course I was counting. Somebody has to, and you were looking at the loot.", "shy": "You saw that? I do it... quietly. So nobody feels counted."}
+      ]
+     },
+     {
+      "text": "Are you all right?",
+      "beats": [
+       {"who": "lily", "text": "Ask me when the door's shut."},
+       {"who": "lily", "text": "...It's shut. Yes. I'm all right.", "face": "smile"}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "When they go out, somebody should know the number. When they come in, somebody should check it. That's all it is."},
+   {"who": "lily", "text": "Next time, count with me.", "face": "smile", "dominant": "Next time you count with me. Out loud, if you like."}
+  ],
+  "ledger": [
+   {"text": "You lay {uncle}'s ledger open on the counter. Between two full pages there is a thin torn edge."},
+   {"who": "lily", "text": "That's his good ledger. Where was it?"},
+   {
+    "choices": [
+     {
+      "text": "There's a page missing. Do you know what was on it?",
+      "beats": [{"who": "lily", "text": "No."}]
+     },
+     {"text": "Someone tore this out carefully.", "beats": [{"who": "lily", "text": "Things get torn."}]}
+    ]
+   },
+   {"text": "She answers quickly. She looks at the torn edge and not at you."},
+   {"who": "lily", "text": "It could have been anything. He kept recipes in there. Lists. He once wrote down a joke so he wouldn't lose it.", "shy": "It could have... it could be anything. A list. He wrote lists in there.", "bold": "You're looking at me like I ate it. It could have been anything. He wrote jokes in there."},
+   {"who": "lily", "text": "What isn't missing is that pile by the open book. Letters. People asking for things to be made. I never had the heart to write back and say no."},
+   {"who": "lily", "text": "Now I don't have to. Go on, answer some.", "face": "smile"}
+  ],
+  "lanternAsk": [
+   {"who": "lily", "text": "There's a letter here I'd like you to take. A copper lantern, plain work, nothing grand."},
+   {"who": "lily", "text": "{uncle} made lanterns every winter. Here's how, and here's the first of the copper. I asked the supplier to carry more."},
+   {
+    "choices": [
+     {
+      "text": "Why this letter?",
+      "set": {"lanternWhy": "asked"},
+      "beats": [
+       {"who": "lily", "text": "Because it's from a woman whose husband drives the north road at night. She'd like him to find the house."}
+      ]
+     },
+     {
+      "text": "Consider it done.",
+      "set": {"lanternWhy": "done"},
+      "beats": [
+       {"who": "lily", "text": "I was hoping you'd say that before I had to be persuasive.", "face": "wink", "reserved": "Thank you."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Make it, then send it off from the open book. She'll get it by the end of the week."}
+  ],
+  "lanternDone": [
+   {"text": "{lily} watched the parcel leave until the cart was out of sight."},
+   {"who": "lily", "text": "That'll be hanging by a door before the week's out."},
+   {"who": "lily", "text": "I like that better than gold. Don't tell the cash box.", "face": "smile"}
+  ],
+  "stamp": [
+   {"text": "Under the hides and the silk, the crew has brought back an old crate. The lid is burned with a mark: an E inside a small lantern."},
+   {"text": "It is the same mark that is stamped on every barrel in your own cellar."},
+   {"who": "lily", "text": "Where did they find that?"},
+   {"text": "You tell her: the cave, second floor, against the far wall. {lily} puts her hand flat on the lid and leaves it there."},
+   {"who": "lily", "text": "He stored supplies there. For longer trips. The mine is a day past the cave."},
+   {"who": "lily", "text": "...The road to it will be open again, if they got that far. You'll want to put it on the board.", "dominant": "The road to the mine will be open again. Put it on the board. Not today. But put it on."},
+   {"who": "lily", "text": "I have glasses to wash."}
+  ],
+  "stampAlready": [
+   {"text": "You are going through what the crews brought up from Mossback Cave when you turn over an old crate. The lid is burned with a mark: an E inside a small lantern."},
+   {"text": "It is the same mark that is stamped on every barrel in your own cellar. {lily} sees it from across the room."},
+   {"who": "lily", "text": "That was in the cave. All this time."},
+   {"who": "lily", "text": "He stored supplies there. For longer trips. The mine is a day past the cave."},
+   {"who": "lily", "text": "The road is open, then. I suppose it was always going to be."},
+   {"who": "lily", "text": "...I have glasses to wash."}
+  ],
+  "lamp": [
+   {"text": "Midnight. The chairs are up. {lily} sits alone at the bar with one of the twin lanterns in front of her, lit."},
+   {"text": "There is no crew out. The glass shows nothing but dark."},
+   {"who": "lily", "text": "I wasn't expecting anyone. It uses hardly any oil."},
+   {
+    "choices": [
+     {
+      "text": "Ask her about the stamp on the crate.",
+      "set": {"lamp": "ask"},
+      "do": {"trust": 1},
+      "beats": [
+       {"text": "She turns the lantern a little, so the light is not on her face."},
+       {"who": "lily", "text": "He sent a crew into the mine. Two winters ago. You've worked that much out."},
+       {"who": "lily", "text": "I'd like to tell you the rest when it isn't midnight. Can that be enough?", "bold": "That's all you're getting at midnight. I mean it kindly."}
+      ]
+     },
+     {
+      "text": "Say nothing. Pull up a stool and sit with her.",
+      "set": {"lamp": "wait"},
+      "do": {"trust": 4},
+      "beats": [
+       {"text": "You sit. The lantern hums. After a long time she moves it, so it stands exactly between the two of you."},
+       {"who": "lily", "text": "Most people would have asked."},
+       {"who": "lily", "text": "Thank you.", "face": "smile", "shy": "...Thank you. For not."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "When the last crew was out I sat here every night, in case it showed something. It's a stupid habit."},
+   {"who": "lily", "text": "Go to bed. I'll put it out in a minute."}
+  ],
+  "soup": [
+   {"text": "{lily} is at the corner table with no plate in front of her. You put the soup down. She looks at it, then at you."},
+   {"who": "lily", "text": "That's my job.", "submissive": "You didn't have to. I would have got it.", "dominant": "Sit down before somebody sees you being useful."},
+   {"who": "lily", "text": "I haven't sat on this side of a bowl since... I don't know. It's good. I make good soup.", "face": "smile"},
+   {
+    "who": "lily",
+    "text": "You didn't ask, that night. With the lamp. I noticed. I've been noticing it for days.",
+    "if": {"lamp": "wait"}
+   },
+   {
+    "who": "lily",
+    "text": "You asked me something, that night with the lamp. I said not at midnight. I haven't forgotten.",
+    "if": {"lamp": "ask"}
+   },
+   {
+    "choices": [
+     {
+      "text": "Take your time.",
+      "set": {"soup": "time"},
+      "beats": [{"who": "lily", "text": "I've taken two years. I think that's enough of it."}]
+     },
+     {
+      "text": "I'm here when you want to talk.",
+      "set": {"soup": "here"},
+      "beats": [{"who": "lily", "text": "I know. That's the trouble with you. You actually are.", "face": "smile"}]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Tonight, when we've closed up. In the shop, by the bench. I have something of yours."}
+  ],
+  "rowan": [
+   {"text": "{lily} is standing under the painted rule. She holds a folded page. One edge is torn, and you know which ledger it fits."},
+   {"who": "lily", "text": "I lied to you. I knew what was on it. I'm the one who tore it out.", "shy": "I lied. About the page. I... it was me. I tore it out.", "bold": "I lied to your face, and I'm not good at it, and you let me. It was me. I tore it out."},
+   {"text": "It is a contract. {uncle} borrowed money to send a crew into the Old Mine. There are two names at the bottom: his, and {brother}'s."},
+   {"who": "lily", "text": "{brother} is my brother. He led that crew. {uncle} wouldn't sign alone, and {brother} wouldn't let him."},
+   {"who": "lily", "text": "They went down two winters ago. The lantern went dark on the third floor. Nobody came back, and {uncle} never sent anyone again."},
+   {"who": "lily", "text": "The debt is yours now, and I should have told you on the first day. I thought you'd sell the place, and then nobody would ever look."},
+   {
+    "choices": [
+     {
+      "text": "I'll look for him. I promise.",
+      "set": {"rowan": "look"},
+      "do": {"affection": 2, "trust": 1},
+      "beats": [
+       {"who": "lily", "text": "Don't promise me {brother}. Promise me you'll look."},
+       {"who": "lily", "text": "...All right. All right. I believe you.", "face": "smile"}
+      ]
+     },
+     {
+      "text": "It has been two years, {lily}. It may be too late.",
+      "set": {"rowan": "honest"},
+      "do": {"trust": 3},
+      "beats": [
+       {"who": "lily", "text": "I know how long it's been. I can count."},
+       {"who": "lily", "text": "Everyone else said he'd be back by spring. You're the first one who didn't lie to me about it."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "If you send someone, send them ready. I'm not counting an empty doorway twice."}
+  ],
+  "steelAsk": [
+   {"who": "lily", "text": "I found his pattern for a sword. Iron, no nonsense. {brother} carried one.", "reserved": "His pattern for an iron sword. {brother} carried one."},
+   {"who": "lily", "text": "Make one of those, and a hide vest. For whoever goes. I want them to have something that was made here."},
+   {"who": "lily", "text": "You'll need iron, and the iron's in the mine. First floor, they say. So: up to the first floor and home, until you have enough."},
+   {"who": "lily", "text": "I know. I heard it too. You have to go in to be ready to go in.", "face": "smile"}
+  ],
+  "steelDone": [
+   {"text": "The sword and the vest lie side by side on the bench. {lily} tests the edge on a thread, then ties the vest's loose lace in a double knot."},
+   {"who": "lily", "text": "He always left it loose. I always did it up again on his way out of the door."},
+   {"who": "lily", "text": "This is good work. {uncle} would have found one thing wrong with it, just so you'd come back tomorrow."},
+   {"who": "lily", "text": "The second floor, then. That's where they'd have camped.", "shy": "The second floor. They'd have... that's where they'd have camped.", "bold": "Second floor. That's where they'd have camped. Send somebody good."}
+  ],
+  "camp": [
+   {"text": "The crew puts something wrapped in cloth on the counter and steps back, the way people do."},
+   {"text": "They found a camp on the second floor. Four bedrolls, tied. A cold fire with the ashes swept. No blood, no bones, nobody."},
+   {"who": "lily", "text": "Tied. The bedrolls were tied up?"},
+   {"text": "You nod. She unfolds the cloth. It is a small knife with a mended handle."},
+   {"who": "lily", "text": "That's {brother}'s. I mended that. Badly, look."},
+   {"who": "lily", "text": "You don't tie your bedroll if you're running. You don't sweep the ashes if you're...", "face": "neutral"},
+   {
+    "who": "lily",
+    "text": "You promised you'd look. You looked. Whatever's down there, you looked.",
+    "if": {"rowan": "look"}
+   },
+   {
+    "who": "lily",
+    "text": "You told me it might be too late. Don't take it back yet. But say it a bit quieter.",
+    "if": {"rowan": "honest"}
+   },
+   {"who": "lily", "text": "There's one more floor.", "dominant": "There's one more floor, and we're going to do it properly."}
+  ],
+  "campAlready": [
+   {"text": "You ask the crews about the second floor of the mine. One of them scratches their neck, goes out, and comes back with something wrapped in cloth."},
+   {"text": "They had walked past a camp down there. Four bedrolls, tied. A cold fire with the ashes swept. They had thought it was only somebody being tidy."},
+   {"who": "lily", "text": "Tied. The bedrolls were tied up?"},
+   {"text": "She unfolds the cloth. It is a small knife with a mended handle."},
+   {"who": "lily", "text": "That's {brother}'s. I mended that. Badly, look."},
+   {"who": "lily", "text": "You don't tie your bedroll if you're running."},
+   {"who": "lily", "text": "You promised you'd look. You looked.", "if": {"rowan": "look"}},
+   {
+    "who": "lily",
+    "text": "You told me it might be too late. Don't take it back yet. But say it a bit quieter.",
+    "if": {"rowan": "honest"}
+   },
+   {"who": "lily", "text": "What did they leave on the floor below?", "dominant": "Then we find out what's on the floor below. Properly, this time."}
+  ],
+  "contract": [
+   {"text": "Dawn. {lily} has a clean sheet of paper, a pen, and {uncle}'s old contract turned face down."},
+   {"who": "lily", "text": "The third floor. There's a guardian. The old crews called it the Deep Warden and didn't say much else."},
+   {"who": "lily", "text": "{uncle} kept an iron strongbox in every camp. If {brother} left anything, it's in the box."},
+   {"who": "lily", "text": "So before they go: what are you going to tell them? What does the paper say on the first line?", "face": "curious", "submissive": "It's for you to say. But tell me first. What will the paper say on the first line?", "dominant": "I have an opinion. I'd like yours first. What does the paper say on the first line?"},
+   {
+    "choices": [
+     {
+      "text": "\"Come home first.\"",
+      "set": {"contract": "home"},
+      "do": {"trust": 3},
+      "beats": [
+       {"text": "She writes it down. She writes it larger than she needs to."},
+       {"who": "lily", "text": "If they have to turn around ten steps from that box, they turn around. That's what it means. You know that."},
+       {"who": "lily", "text": "Good. That's the one I'd have signed.", "face": "smile"}
+      ]
+     },
+     {
+      "text": "\"Find the box first.\"",
+      "set": {"contract": "box"},
+      "do": {"affection": 2},
+      "beats": [
+       {"text": "She writes it down. The pen stops for a moment after the last word."},
+       {"who": "lily", "text": "It's what I want, too. That's what scares me about it."},
+       {"who": "lily", "text": "Then pay them double if it goes wrong, and I'll be the one at the door."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "It may take more than one try. Even a losing crew leaves a mark on a thing like that."}
+  ],
+  "warden": [
+   {"text": "They come in after dark, all talking at once, and then not talking at all. One of them puts an iron box on the counter."},
+   {"text": "The Deep Warden is down. The box stood behind it, dry and upright, as if someone had meant it to be found."},
+   {
+    "text": "\"Paper said to come home first,\" the crew's leader says, and shrugs. \"So we did it slow. Slow works.\"",
+    "if": {"contract": "home"}
+   },
+   {
+    "text": "\"Paper said the box,\" the crew's leader says, and sits down carefully. \"So. The box.\"",
+    "if": {"contract": "box"}
+   },
+   {"who": "lily", "text": "One, two... everyone. Everyone's in."},
+   {"who": "lily", "text": "It has a lock on it. A small one."},
+   {"text": "You both look at the ring of keys. The small one that doesn't fit anything."},
+   {"who": "lily", "text": "Not tonight. In the morning, at Dawn. I want to be able to see properly.", "bold": "Not tonight. If I open it tonight I'll do it badly. Dawn. The shop."}
+  ],
+  "wardenAlready": [
+   {"text": "The way to the third floor is already clear. A crew goes back down for the one thing nobody had thought to carry: an iron box, standing dry and upright against the wall."},
+   {
+    "text": "\"Paper said to come home first,\" the crew's leader says, and shrugs. \"So we took the long way. Nothing in it.\"",
+    "if": {"contract": "home"}
+   },
+   {
+    "text": "\"Paper said the box,\" the crew's leader says. \"So we didn't stop for lunch.\"",
+    "if": {"contract": "box"}
+   },
+   {"who": "lily", "text": "One, two... everyone. Everyone's in."},
+   {"who": "lily", "text": "It has a lock on it. A small one."},
+   {"text": "You both look at the ring of keys. The small one that doesn't fit anything."},
+   {"who": "lily", "text": "Not tonight. In the morning, at Dawn. I want to be able to see properly."}
+  ],
+  "strongbox": [
+   {"text": "The small key turns as if it had been oiled yesterday. Inside there is a dry cloth, and under it a note."},
+   {"who": "lily", "text": "It's his writing. You read it. I'll look at the wall."},
+   {"text": "\"{lily}. We are all out. There's an old shaft behind the third floor, and it comes up on the far side of the hill.\""},
+   {"text": "\"The loan has two names on it. If I come home, the collectors come with me, and they'll find you standing there. So I'm going to be seen leaving town, loudly, in another direction.\""},
+   {"text": "\"Tell {uncle} it was a good crew. Eat something. I'll write when it's safe to have an address. {brother}.\""},
+   {"who": "lily", "text": "...He's alive. He's alive, and he's an idiot.", "face": "laugh", "shy": "He's... he got out. He got out, and he never... oh, he's an idiot.", "bold": "He's alive. I'm going to hug him and then I'm going to hit him with a tray."},
+   {"who": "lily", "text": "And {uncle} never saw it. {brother} put it where only his crews would look, and he never sent another one."},
+   {
+    "who": "lily",
+    "text": "You promised you'd look. Nobody else did. You just went and looked.",
+    "if": {"rowan": "look"}
+   },
+   {
+    "who": "lily",
+    "text": "You said it might be too late. It wasn't. I've never been so glad that somebody was wrong.",
+    "if": {"rowan": "honest"}
+   },
+   {
+    "choices": [
+     {
+      "text": "Do you want to go after him?",
+      "set": {"after": "go"},
+      "beats": [{"who": "lily", "text": "I want to know where he is. That's different. I live here."}]
+     },
+     {
+      "text": "He should have told you.",
+      "set": {"after": "told"},
+      "beats": [
+       {"who": "lily", "text": "Yes. And I should have told you about the page. We're a careful family. It's a terrible habit."}
+      ]
+     },
+     {
+      "text": "Come here.",
+      "set": {"after": "hug"},
+      "beats": [
+       {"text": "She does. She is not heavy, and she does not let go for a while."},
+       {"who": "lily", "text": "If you tell anyone I cried on the ledger, I'll water your ale."}
+      ]
+     }
+    ]
+   },
+   {"who": "lily", "text": "Two winters I've been counting one short. I can stop now.", "face": "smile"}
+  ],
+  "signAsk": [
+   {"who": "lily", "text": "The sign outside still says {uncle}'s name. I've dusted it every week. I think he'd say that's enough.", "teasing": "The sign outside still says {uncle}'s name. People come in and ask for him. I've started saying he's in the cellar."},
+   {"who": "lily", "text": "Make a new one. Three timber, one copper for the edges. I'll hold the lamp."},
+   {"who": "lily", "text": "And think about what it should say. It'll be up there for a long time.", "face": "smile"}
+  ],
+  "sign": [
+   {"text": "The new sign lies on the bench, blank and smelling of oil. {lily} puts down a pot of paint and two brushes."},
+   {"who": "lily", "text": "Two brushes. I'm not doing the whole thing. So, what are we painting?", "face": "curious"},
+   {
+    "choices": [
+     {
+      "text": "The Twin Lanterns",
+      "set": {"sign": "The Twin Lanterns"},
+      "beats": [{"who": "lily", "text": "One here and one out there, and each can see the other. Yes. That's us."}]
+     },
+     {
+      "text": "{uncle}'s Rest",
+      "set": {"sign": "{uncle}'s Rest"},
+      "beats": [
+       {"who": "lily", "text": "He never rested a day in his life. He'd complain about it to everyone who came in. It's perfect.", "face": "laugh"}
+      ]
+     },
+     {
+      "text": "The Merchant and {lily}",
+      "set": {"sign": "The Merchant and {lily}"},
+      "do": {"affection": 2},
+      "beats": [
+       {"who": "lily", "text": "You can't put my name on it.", "face": "curious"},
+       {"text": "You hand her the brush."},
+       {"who": "lily", "text": "...I'm doing my own letters, then. Yours always lean.", "face": "happy"}
+      ]
+     },
+     {
+      "text": "Everyone Home",
+      "set": {"sign": "Everyone Home"},
+      "do": {"trust": 2},
+      "beats": [
+       {"who": "lily", "text": "That isn't a name, that's a..."},
+       {"text": "She stops, and reads it again, and picks up the brush."},
+       {"who": "lily", "text": "No. That's a name.", "face": "smile"}
+      ]
+     }
+    ]
+   },
+   {"text": "By evening it hangs over the door, one half painted a little straighter than the other."},
+   {"who": "lily", "text": "Two names on that old contract, and look what came of it. I like this one better.", "submissive": "It's yours. But I like that I'm in it somewhere.", "dominant": "That's ours. Both halves. I checked."}
+  ],
+  "letter": [
+   {"text": "There is a letter under the door this morning. Good paper, straight lines, no hurry in it anywhere."},
+   {"who": "corvin", "text": "\"To the new owner. Please accept my sympathy for your loss, and my compliments on the new sign.\""},
+   {"who": "corvin", "text": "\"I hold a loan signed by your late uncle {uncle}. I am told the second signature has been the talk of two towns this week. How pleasant.\""},
+   {"who": "corvin", "text": "\"There is no cause for alarm. I will call on Sunday, and we will talk like sensible people. Yours, {corvin}.\""},
+   {"who": "lily", "text": "\"No cause for alarm.\" People who mean that don't write it down."},
+   {"who": "lily", "text": "Well. He's coming on Sunday. Today's not Sunday, and there are customers.", "face": "smile", "shy": "We'll... be all right, won't we? There's two of us. That's more than he's counting on.", "bold": "Let him come. I'll give him the wobbly chair."},
+   {"text": "The story continues in the next version. The shop, the tavern, the bench and the board are all still yours."}
+  ],
+  "windowDone": [
+   {"who": "lily", "text": "He came. He sat there for an hour and watched the street."},
+   {"who": "lily", "text": "He used to sit there with his wife. He left a coin under the plate. I've put it in the cash box, but I wanted you to know which one it was.", "face": "smile"}
+  ],
+  "stewDone": [
+   {"text": "{lily} takes one spoonful, and then she does not say anything for a moment."},
+   {"who": "lily", "text": "Too much pepper. She always put in too much pepper. That's it. That's exactly it."},
+   {"who": "lily", "text": "Put it on the menu. Somebody else should get to have it.", "face": "smile"}
+  ],
+  "birthdayDone": [
+   {"text": "The doors are shut and the chairs are already up. {lily} has found two clean glasses, and a very small cake."},
+   {"who": "lily", "text": "You closed early. You actually did it. {uncle} always said he would.", "face": "happy"},
+   {"who": "lily", "text": "I don't want anything. I just wanted to see the place empty while I was still awake.", "bold": "No speech. If you make a speech I'll have to make one back, and we'll be here until Dawn."},
+   {
+    "choices": [
+     {
+      "text": "Happy birthday, {lily}.",
+      "beats": [
+       {"who": "lily", "text": "...Thank you. Take the bigger piece. I cut it badly on purpose.", "face": "smile"}
+      ]
+     },
+     {
+      "text": "How old are you now?",
+      "beats": [
+       {"who": "lily", "text": "Old enough to know what's in the cellar and young enough to carry it up.", "face": "laugh"}
+      ]
+     }
+    ]
+   }
+  ],
+  "toyGift": [
+   {"who": "lily", "text": "Oh, that's perfect. She'll chew the head off it, I expect."},
+   {"who": "lily", "text": "Her father's out on the road until the end of the week. It helps to have something to hold.", "face": "smile"}
+  ],
+  "satchelGift": [
+   {"who": "lily", "text": "For me? No. Well, yes. It's for the market list, and the string, and the other string."},
+   {"text": "She puts it on and checks how it sits, twice, when she thinks you're not looking."},
+   {"who": "lily", "text": "It'll do.", "face": "happy", "bold": "I look like somebody with somewhere to be. Good."}
+  ],
+  "salveGift": [
+   {"who": "lily", "text": "It's only the lye. Everyone who washes glasses for a living has hands like this."},
+   {"text": "You leave the jar on the bar. A minute later it is open."},
+   {"who": "lily", "text": "...Smells of the cave. In a good way.", "face": "smile"}
+  ],
+  "breakfastGift": [
+   {"text": "{lily} looks at the plate as if it might be a trick."},
+   {"who": "lily", "text": "I've made nine hundred of these. I think this is the first one that came toward me.", "face": "smile"},
+   {"who": "lily", "text": "Eat half. I'm not being kind, you've given me too much.", "submissive": "Would you eat half with me? It's strange, sitting here on my own.", "dominant": "You're eating half. Sit."}
+  ],
+  "flowersDone": [
+   {"text": "The flowers stand in a jug on the bar. One of them is already leaning."},
+   {
+    "who": "lily",
+    "text": "Poppies. They'll be all over the counter by Friday. I don't mind sweeping up something red.",
+    "if": {"flowers": "poppies"}
+   },
+   {
+    "who": "lily",
+    "text": "Lavender. The whole room smells as if somebody's grandmother approves of us.",
+    "if": {"flowers": "lavender"}
+   },
+   {
+    "who": "lily",
+    "text": "Thistles. Three people have asked if we're all right. I love them.",
+    "face": "laugh",
+    "if": {"flowers": "thistles"}
+   },
+   {"who": "lily", "text": "Thank you. It was a silly thing to ask. I'm glad I did.", "face": "smile"}
+  ]
+ }
+}
