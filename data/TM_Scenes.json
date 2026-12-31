@@ -253,7 +253,7 @@
     "mood": 4,
     "strain": 0,
     "ask": "a walk after closing",
-    "image": "",
+    "image": "cg_walk",
     "lines": [
      "{name} offers Lily an arm, and they walk down to the bridge.",
      "They count lanterns. They disagree about how many.",
@@ -578,7 +578,7 @@
     "affection": 4,
     "trust": 1,
     "time": "day",
-    "image": "",
+    "image": "cg_dayoff",
     "lines": [
      "Lily hangs up the CLOSED sign and dares anyone to argue.",
      "You eat breakfast at noon and lunch at sunset.",

@@ -18,19 +18,19 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
 - TM_Stock v0.5.1: stock, prices, restock, cash box, item icons (data/TM_Items.json, img/tm_icons/)
-- TM_Shift v0.14.3: shop and tavern shifts, queue, orders, bed, time-of-day maps
+- TM_Shift v0.14.4: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.6: her station, choices and pose (data/TM_Lily.json)
-- TM_Skills v0.3: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.7: workbench, materials, recipes, special orders (data/TM_Craft.json)
-- TM_Mercs v0.2: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
+- TM_Skills v0.4: skill trees, XP, your stamina (data/TM_Skills.json, icons in img/tm_icons/TM_SkillIcons.png, one row per branch by "iconRow")
+- TM_Craft v0.1.8: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Mercs v0.2.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.2: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1.5: quests, talks with Lily, story pictures, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Story v0.1.6: quests, talks with Lily, story pictures, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
-- TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
+- TM_Decisions v0.1.1: decision cards and the side panel badge (data/TM_Decisions.json)
 - TM_Scenes v0.1: heat, regulars, Strain, private scenes and their setting (data/TM_Scenes.json)
 - TM_Life v0.1: between shifts: tidying, window, dice, gifts, meals, Join me, closing time (data/TM_Life.json)
-- TM_UI v0.3.1: theme, sounds, sparkle, main menu, ledger, first-use tips (data/TM_Tips.json)
+- TM_UI v0.3.2: theme, sounds, sparkle, main menu, ledger, first-use tips (data/TM_Tips.json)
 
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
@@ -45,6 +45,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - Affection and trust change only through TM.Story.addAffection and addTrust. Choices are TM.Story.flag values. New quests, talks and favors go in data/TM_Story.json (format in the TM_Story help). Names there are filled in from its "names" list.
 - New rows in Lily's talk menu go through TM.Story.addTalkOption.
 - Story pictures: "image" on a line in data/TM_Story.json or in TM.Story.play lines, a 960x720 PNG in img/tm_cg/story/. Private scenes: "image" in data/TM_Scenes.json, in img/tm_scenes/. Only name files that exist, because MZ stops on a missing picture.
+- Skill icons: img/tm_icons/TM_SkillIcons.png, one 96x96 cell per skill, one row per branch ("iconRow" in data/TM_Skills.json). The title picture is img/titles1/TM_Title.png, chosen in the Database under Title Screen.
 - CG style: Lily as in img/tm_cg/lily, one close fixed angle, two or three things placed as on the shop or tavern map, painted like Lily, a light blur, no full rooms.
 - Pages about Lily go through TM.Traits.addPage, and side panel badges through TM.Decisions.addBadge.
 - Things to do between shifts live in TM_Life. Its spots (dust, window, dice) are drawn from tiles in data/TM_Life.json, so they need no events. Keep other events off those tiles. Anything that uses a time slot goes through TM.Time.advance() and waits while TM.Story.talkWaits(). TM.Shift.forecastNext promises tomorrow's customers, and TM.Tips.take(id) shows a tip once.

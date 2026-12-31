@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.14.3 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14.4 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -933,6 +933,56 @@ TM.Stock = TM.Stock || {};
             this, TM.Shift.variantMap(mapId), x, y, d, fade);
     };
 
+    // A tap anywhere in the room finds its way there. MZ looks only 12 steps
+    // ahead, which left you stuck behind counters.
+    const REACH = 80;
+    Game_Player.prototype.searchLimit = () => REACH;
+
+    // The maps are named Shop_Noon and so on. Players read only "Shop".
+    const _displayName = Game_Map.prototype.displayName;
+    Game_Map.prototype.displayName = function() {
+        return _displayName.call(this).replace(
+            /^(shop|tavern)_\w+$/i, "$1");
+    };
+
+    // A tap on the pillow counts as a tap on the foot of the bed, the only
+    // part of it you can stand next to
+    const bedAt = (x, y) => $gameMap.eventsXy(x, y).some(isBed);
+    const _tapTo = Game_Temp.prototype.setDestination;
+    Game_Temp.prototype.setDestination = function(x, y) {
+        _tapTo.call(this, x, bedAt(x, y) && bedAt(x, y + 1) ? y + 1 : y);
+    };
+
+    // You wake up on the bed itself. OK or a tap there opens its menu too.
+    const useBedHere = player => {
+        const bed = $gameMap.eventsXy(player.x, player.y).find(isBed);
+        if (!bed || TM.Time.shift()) return false;
+        $gameTemp.clearDestination();
+        bed.start();
+        return $gameMap.setupStartingEvent();
+    };
+    const _okOnBed = Game_Player.prototype.triggerButtonAction;
+    Game_Player.prototype.triggerButtonAction = function() {
+        return _okOnBed.call(this) ||
+            (Input.isTriggered("ok") && useBedHere(this));
+    };
+    const _tapOnBed = Game_Player.prototype.triggerTouchActionD1;
+    Game_Player.prototype.triggerTouchActionD1 = function(x1, y1) {
+        return _tapOnBed.call(this, x1, y1) || useBedHere(this);
+    };
+
+    // The tops of the walls can be walked on in MZ's tileset. Nobody should
+    // climb them, but whoever stands there in an old save can step off.
+    const isWallTop = (x, y) => !!TM.Shift.stationHere() &&
+        $gameMap.allTiles(x, y).some(id => Tilemap.isWallTopTile(id));
+
+    const _isMapPassable = Game_CharacterBase.prototype.isMapPassable;
+    Game_CharacterBase.prototype.isMapPassable = function(x, y, d) {
+        return _isMapPassable.call(this, x, y, d) && !isWallTop(
+            $gameMap.roundXWithDirection(x, d),
+            $gameMap.roundYWithDirection(y, d));
+    };
+
     const nextWave = queue => {
         if (TM.Time.nextShiftSlot()) queue.slot = TM.Time.slot();
         else delete queue.slot; // safety: release anyone left over
@@ -1099,7 +1149,7 @@ TM.Stock = TM.Stock || {};
         const y2 = $gameMap.roundYWithDirection(y, d);
         return $gameMap.isValid(x2, y2) &&
             $gameMap.isPassable(x, y, d) &&
-            $gameMap.isPassable(x2, y2, 10 - d);
+            $gameMap.isPassable(x2, y2, 10 - d) && !isWallTop(x2, y2);
     };
 
     const STEPS = [2, 4, 6, 8, 1, 3, 7, 9];
@@ -1615,7 +1665,8 @@ TM.Stock = TM.Stock || {};
         const tiles = [];
         for (let y = cy - reach; y <= cy + reach; y++) {
             for (let x = cx - reach; x <= cx + reach; x++) {
-                if ((x !== cx || y !== cy) && canRoam(x, y)) {
+                if ((x !== cx || y !== cy) && canRoam(x, y) &&
+                    routeTo(cx, cy, x, y)) { // never inside a wall
                     tiles.push({ x, y, face: 0 });
                 }
             }

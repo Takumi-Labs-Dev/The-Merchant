@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.2 Mercenaries: notice board, hiring, trips and reports.
+ * @plugindesc [TM] v0.2.1 Mercenaries: notice board, hiring, trips and reports.
  * @author Takumi Labs
  * @base TM_Craft
  * @orderAfter TM_Craft
@@ -1016,21 +1016,22 @@ TM.Mercs = TM.Mercs || {};
             const plan = this._plan;
             const packed = id => plan.supplies.filter(s => s === id).length;
             const full = plan.supplies.length >= config().suppliesMax;
-            const rows = plan.supplies.map((id, i) => ({
-                left: "Unpack " + TM.Stock.item(id).name,
-                icon: TM.Stock.item(id).icon || 0,
-                run: () => plan.supplies.splice(i, 1) }));
+            const rows = []; // no row moves when you pack one
             for (const item of supplyItems()) {
                 const n = TM.Stock.count(item.id) - packed(item.id);
-                if (n > 0) {
+                if (n > 0 || packed(item.id) > 0) {
                     rows.push({ left: item.name, icon: item.icon || 0,
                         right: "x" + n + (isRemedy(item.id) ? " +" : ""),
-                        enabled: !full, run: () => {
+                        enabled: !full && n > 0, run: () => {
                             plan.supplies.push(item.id);
                             sfx("cloth");
                         } });
                 }
             }
+            plan.supplies.forEach((id, i) => rows.push({
+                left: "Unpack " + TM.Stock.item(id).name,
+                icon: TM.Stock.item(id).icon || 0,
+                run: () => plan.supplies.splice(i, 1) }));
             rows.push({ left: "Back", run: "close" });
             const heal = config().supplyHeal;
             this.show(["Pack up to " + config().suppliesMax + " supplies.",

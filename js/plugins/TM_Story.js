@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.5 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.6 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -889,6 +889,20 @@ TM.Story = TM.Story || {};
 
     TM.Shift.lilyWaits = () => hasNews();
 
+    // While she walks she is drawn between two tiles: a tap on either is her
+    const lilyDrawnAt = (x, y) => {
+        const actor = lilyActor();
+        return !!actor && Math.abs(actor._realX - x) < 1 &&
+            Math.abs(actor._realY - y) < 1;
+    };
+
+    const _setDestination = Game_Temp.prototype.setDestination;
+    Game_Temp.prototype.setDestination = function(x, y) {
+        this._tmToLily = !!$gameMap && lilyDrawnAt(x, y);
+        const actor = this._tmToLily ? lilyActor() : { x, y };
+        _setDestination.call(this, actor.x, actor.y);
+    };
+
     const NEAR = 3;
     const holdLily = () => {
         const actor = lilyActor();
@@ -896,9 +910,23 @@ TM.Story = TM.Story || {};
         const dx = $gamePlayer.x - actor.x;
         const dy = $gamePlayer.y - actor.y;
         const talking = !!talk && talk.lily;
+        // You tapped her and are on your way: she stops where she is
+        const coming = !!$gameTemp._tmToLily && $gameTemp.isDestinationValid();
+        if (!coming) {
+            $gameTemp._tmToLily = false;
+        } else if (!lilyAt($gameTemp.destinationX(),
+            $gameTemp.destinationY())) {
+            $gameTemp.setDestination(actor.x, actor.y);
+        }
         // She lets you come to her when she has something to say
-        if (talking || (hasNews() && Math.abs(dx) + Math.abs(dy) <= NEAR)) {
+        if (talking || coming ||
+            (hasNews() && Math.abs(dx) + Math.abs(dy) <= NEAR)) {
             actor._roamWait = Math.max(actor._roamWait || 0, 60);
+        }
+        if (coming && !actor.isMoving()) {
+            actor._path = [];
+            actor._goal = null;
+            actor._claim = actor.x + "," + actor.y;
         }
         if (talking && !actor.isMoving()) {
             actor._path = [];
@@ -948,6 +976,38 @@ TM.Story = TM.Story || {};
         d.sold[id] = (d.sold[id] || 0) + 1;
         d.sellout = d.sellout || {};
         if (station === "shop") d.sellout[id] = true;
+    };
+
+    // While the story waits for a crafted sale, one shopper per shift comes
+    // for something you made. Otherwise luck could hold it up for days.
+    const randomOf = list => list[Math.floor(Math.random() * list.length)];
+    const sendBuyer = customers => {
+        const step = stepOf("main", trackOf("main"));
+        if (!step || step.type !== "sell") return;
+        const fits = i => step.item ? i.id === step.item
+            : i.recipe && (!step.recipe || i.recipe === step.recipe);
+        const wares = TM.Stock.shelf("shop").filter(
+            i => fits(i) && TM.Stock.has(i.id));
+        const open = customers.filter(c => !c.result);
+        if (wares.length === 0 || open.length === 0 ||
+            open.some(c => wares.some(i => i.id === c.request))) return;
+        const item = randomOf(wares);
+        const display = item.joins || item.id;
+        const fans = open.filter(c =>
+            TM.Shift.browses(c.type).includes(display));
+        const c = randomOf(fans.length > 0 ? fans : open);
+        const price = TM.Stock.price;
+        const budget = Math.round(
+            c.budget * price(display) / price(c.request));
+        c.display = { id: display, budget };
+        c.budget = Math.round(budget * price(item.id) / price(display));
+        c.request = item.id;
+    };
+
+    const _createQueue = TM.Queue.create;
+    TM.Queue.create = function(station, customers) {
+        if (station === "shop") sendBuyer(customers);
+        return _createQueue.apply(this, arguments);
     };
 
     const _finishShift = TM.Time.finishShift;

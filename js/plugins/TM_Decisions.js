@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Decision cards at Lily's station.
+ * @plugindesc [TM] v0.1.1 Decision cards at Lily's station.
  * @author Takumi Labs
  * @base TM_Traits
  * @orderAfter TM_Traits
@@ -17,7 +17,8 @@
  * Now and then something at Lily's station needs a choice. A badge appears on
  * the side panel and she stops serving until it is answered. There is no
  * timer, and your own customers are never interrupted: the card opens only
- * when you click the badge or press its key (C) and no message is showing.
+ * when you click the badge or press its key (C). A customer you are talking
+ * to waits meanwhile, and speaks again after the card.
  *
  * ANSWERS
  *   One of the 2 or 3 choices. A Submissive Lily follows it. A Dominant Lily
@@ -285,7 +286,8 @@ TM.Decisions = TM.Decisions || {};
         (all, key) => vars[key] === undefined ? all : vars[key]);
 
     // choice: a number, or null when she decides. Returns what to show.
-    const settle = choice => {
+    // seen: you answered or watched, so it is no "missed event"
+    const settle = (choice, seen = choice !== null) => {
         const d = state();
         const pending = d.pending;
         if (!pending) return [];
@@ -323,7 +325,7 @@ TM.Decisions = TM.Decisions || {};
         d.log = [{ day: TM.Time.day(), text: lines[lines.length - 1] }]
             .concat(d.log).slice(0, 5);
         if (TM.Lily.queue()) {
-            TM.Lily.play([lines[lines.length - 1]]);
+            TM.Lily.play([lines[lines.length - 1]], null, seen);
             TM.Lily.setState("interaction");
         }
         if (said.length > 0) lines.push(said.join(",  "));
@@ -400,7 +402,7 @@ TM.Decisions = TM.Decisions || {};
                         TM.Lily.boost(0, config().watch.mood);
                         $gameTemp._tmSwapAsked = true; // TM_SplitScreen
                     }
-                    const lines = settle(null);
+                    const lines = settle(null, n === count);
                     if (n > count && TM.SplitScreen) {
                         TM.SplitScreen.notice(lines[0]);
                     }
@@ -426,6 +428,17 @@ TM.Decisions = TM.Decisions || {};
     };
 
     const HEIGHT = 44;
+
+    // Answers the customer's open question with "Not yet". Nothing is lost.
+    const askToWait = list => {
+        const labels = $gameMessage.choices();
+        if (TM.Time.shift() && list && list.isOpen() && list.active &&
+            labels[labels.length - 1] === "Not yet" &&
+            !labels.includes("Let her decide")) {
+            list.deactivate(); // or the message window waits for it forever
+            list.callCancelHandler();
+        }
+    };
 
     class Sprite_TmBadge extends Sprite {
         constructor() {
@@ -494,15 +507,23 @@ TM.Decisions = TM.Decisions || {};
             return;
         }
         const badge = this._tmBadge && currentBadge();
-        if (!badge) return;
-        const asked = Input.isTriggered("tmBadge") ||
+        if (!badge) {
+            this._tmBadgeAsked = false;
+            return;
+        }
+        const pressed = Input.isTriggered("tmBadge") ||
             (TouchInput.isTriggered() && this._tmBadge.isTouched());
-        if (!asked) return;
+        if (!pressed && !this._tmBadgeAsked) return;
         if (isFree() && this.isActive()) {
+            this._tmBadgeAsked = false;
+            $gameTemp._tmAsked = null; // the customer speaks again afterwards
             SoundManager.playOk();
             badge.run();
-        } else {
-            SoundManager.playBuzzer();
+        } else if (pressed) {
+            // A customer is talking to you: "Not yet" for them, then the card
+            this._tmBadgeAsked = true;
+            SoundManager.playCursor();
+            askToWait(this._choiceListWindow);
         }
     };
 
