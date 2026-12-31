@@ -1207,7 +1207,7 @@
    {"who": "lily", "text": "Tonight, when we've closed up. In the shop, by the bench. I have something of yours."}
   ],
   "rowan": [
-   {"text": "{lily} is standing under the painted rule. She holds a folded page. One edge is torn, and you know which ledger it fits."},
+   {"image": "cg_torn_page", "text": "{lily} is standing under the painted rule. She holds a folded page. One edge is torn, and you know which ledger it fits."},
    {"who": "lily", "text": "I lied to you. I knew what was on it. I'm the one who tore it out.", "shy": "I lied. About the page. I... it was me. I tore it out.", "bold": "I lied to your face, and I'm not good at it, and you let me. It was me. I tore it out."},
    {"text": "It is a contract. {uncle} borrowed money to send a crew into the Old Mine. There are two names at the bottom: his, and {brother}'s."},
    {"who": "lily", "text": "{brother} is my brother. He led that crew. {uncle} wouldn't sign alone, and {brother} wouldn't let him."},
@@ -1395,7 +1395,7 @@
    {"who": "lily", "text": "And think about what it should say. It'll be up there for a long time.", "face": "smile"}
   ],
   "sign": [
-   {"text": "The new sign lies on the bench, blank and smelling of oil. {lily} puts down a pot of paint and two brushes."},
+   {"image": "cg_sign", "text": "The new sign lies on the bench, blank and smelling of oil. {lily} puts down a pot of paint and two brushes."},
    {"who": "lily", "text": "Two brushes. I'm not doing the whole thing. So, what are we painting?", "face": "curious"},
    {
     "choices": [
