@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.3 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.4 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -82,6 +82,8 @@
  *   TM.Story.play(lines, onEnd)            plays lines when nothing else is
  *                                          happening
  *   TM.Story.text(line)                    its text for her traits
+ *   TM.Story.talkWaits()                   a quest talk could happen now, in
+ *                                          either room
  *   TM.Story.panelLine()                   the line on the side panel
  *   TM.Story.skip()                        testing: ends the current step
  *
@@ -692,6 +694,8 @@ TM.Story = TM.Story || {};
         const step = stepOf(kind, track);
         return !!step && step.type !== "scene" && talkReady(step, track, here);
     });
+
+    TM.Story.talkWaits = () => !!readyKind(false);
 
     const nextFavor = () => {
         const d = state();

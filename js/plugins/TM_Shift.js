@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.14.2 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14.3 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -106,6 +106,11 @@
  *   TM.Shift.forecast(start, length, station, who)    TM.Shift.clearForecasts()
  *                         runs once for every customer who is finished.
  *                         Register from a plugin, not from a saved event.
+ *   TM.Shift.forecastNext(start, length, station)   the same for tomorrow. It
+ *                         is kept, and becomes the real forecast in the morning
+ *   TM.Shift.forecastNote   set by TM_Life: fn(station), one more line for
+ *                         the forecast at the bell, or ""
+ *   TM.Shift.browses(type)  the displays a customer type goes to
  *   TM.Shift.queue()      the active queue, or null
  *   TM.Queue.waiting(q)   unfinished customers of the current wave
  *   TM.Queue.waveDone(q) / isDone(q)
@@ -609,7 +614,11 @@ TM.Stock = TM.Stock || {};
     TM.Shift.forecast = (start, length, station = "shop", who = "player") => {
         const data = saved();
         if (data.forecasts.day !== TM.Time.day()) {
-            data.forecasts = { day: TM.Time.day(), list: {} };
+            // What you planned the evening before (forecastNext)
+            const next = data.planned;
+            data.forecasts = { day: TM.Time.day(),
+                list: next && next.day === TM.Time.day() ? next.list : {} };
+            delete data.planned;
         }
         // Shop keys are unchanged, so older saves keep their forecasts.
         // Lily's customers depend on what she wears.
@@ -622,6 +631,21 @@ TM.Stock = TM.Stock || {};
             rollCustomers(start, length, station, who);
         return data.forecasts.list[key];
     };
+
+    TM.Shift.forecastNext = (start, length, station = "shop") => {
+        const data = saved();
+        const day = TM.Time.day() + 1;
+        if (!data.planned || data.planned.day !== day) {
+            data.planned = { day, list: {} };
+        }
+        const key = (station === "shop" ? "" : "orders:") +
+            start + ":" + length;
+        const list = data.planned.list;
+        list[key] = list[key] || rollCustomers(start, length, station);
+        return list[key];
+    };
+
+    TM.Shift.browses = type => TYPES[type] ? TYPES[type].items.slice() : [];
 
     TM.Shift.queue = () => {
         const data = saved();
@@ -2248,7 +2272,9 @@ TM.Stock = TM.Stock || {};
                     (customers.length + (pick.extra ? wave : 0)) +
                     (tavern ? " patrons" : " customers"),
                     summary.slice(0, 2).join(", "),
-                    summary.slice(2).join(", ")],
+                    summary.slice(2).join(", "),
+                    TM.Shift.forecastNote ? TM.Shift.forecastNote(station)
+                        : ""].filter(Boolean),
                     labels.concat("Cancel"), values, choose("ok"));
             } else if (pick.ok === "extra") { // switch it, then ask again
                 pick.extra = !pick.extra;
