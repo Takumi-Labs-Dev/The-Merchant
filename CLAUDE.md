@@ -23,7 +23,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Skills v0.4: skill trees, XP, your stamina (data/TM_Skills.json, icons in img/tm_icons/TM_SkillIcons.png, one row per branch by "iconRow")
 - TM_Craft v0.1.8: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_Mercs v0.2.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
-- TM_Battle v0.2: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
+- TM_Battle v0.3: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
 - TM_Story v0.1.6: quests, talks with Lily, story pictures, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
@@ -56,7 +56,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - The maps are parallax maps: the player sees img/layers, not the editor tiles. Place events on what the layer images show (bench 13,6 and special orders 13,5 and 14,5 in the shop, notice board 16,8 in the tavern). A usable event on a wall or table needs priority Same as characters.
 - While I serve at the shop counter I stay put until I press Leave counter (Q). While I peek I am not on that map (hidden, in nobody's way, no walking): check TM.SplitScreen.isPeeking().
 - Every event I can use has <tm:shine> in its Note, once per object.
-- Dungeons use MZ's own monsters, animations and sounds. Their battle backgrounds are MZ's own until the new ones from step 12b (game plan section 12b) are made. They also use the elements of Database > Types ("element", "weak" and "resist" in data/TM_Mercs.json).
+- Dungeons use MZ's own monsters, animations and sounds. Their battle backgrounds are our own, one 960x720 PNG per floor in img/battlebacks1 (TM_Cave1 to 3, TM_Mine1 to 3), set by "picture", "air" (dust) and "lights" (flicker) on each floor in data/TM_Mercs.json. Without a "picture" the floor falls back to MZ's "back". They also use the elements of Database > Types ("element", "weak" and "resist" in data/TM_Mercs.json).
 - Inside a window or scene, do not reuse MZ method names, and remember that activate() selects the current row again.
 - All characters are adults.
 
