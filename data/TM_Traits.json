@@ -1,0 +1,66 @@
+{
+  "note": "Lily's trait table. mult multiplies a stat (1 = no change). effects are added: chances and sizes are in percent points. See docs/Lily_Trait_Tables.xlsx for what each one does.",
+  "base": { "Charm": 20, "Comfort": 20, "Practicality": 20, "Allure": 20, "Modesty": 20, "Hospitality": 10, "Cooking": 10, "Seduction": 5, "Autonomy": 20 },
+  "preview": ["Charm", "Comfort", "Practicality", "Allure", "Modesty", "Autonomy"],
+  "axes": [
+    { "id": "temperament", "name": "Temperament", "options": [
+      { "id": "shy", "name": "Shy",
+        "up": "Bigger tips, and special moments pay 25% more.",
+        "down": "Rarely starts things. Haggles and upsells less.",
+        "mult": { "Charm": 0.9, "Allure": 0.95, "Modesty": 1.2, "Autonomy": 0.7 },
+        "effects": { "haggle": -5, "overcharge": -5, "tipSizePct": 10, "flirt": -8, "payoffPct": 25, "outfitMood": -1 } },
+      { "id": "bold", "name": "Bold",
+        "up": "Starts things early. Haggles and upsells more.",
+        "down": "Smaller tips, and special moments pay 10% less.",
+        "mult": { "Charm": 1.1, "Allure": 1.1, "Modesty": 0.8, "Autonomy": 1.3 },
+        "effects": { "haggle": 5, "overcharge": 5, "tipSizePct": -5, "flirt": 10, "payoffPct": -10, "outfitMood": 1 } }
+    ] },
+    { "id": "disposition", "name": "Disposition", "options": [
+      { "id": "submissive", "name": "Submissive",
+        "up": "Always follows your orders. Patrons tip more often.",
+        "down": "Strain builds 50% faster when she is pushed.",
+        "mult": { "Comfort": 1.1, "Practicality": 1.1, "Autonomy": 0.6 },
+        "effects": { "overcharge": -4, "tipChance": 5, "override": 0, "strainPct": 50 } },
+      { "id": "dominant", "name": "Dominant",
+        "up": "Charges more, and Strain builds 20% slower.",
+        "down": "May override or refuse you, which costs coin and respect.",
+        "mult": { "Charm": 1.05, "Practicality": 0.95, "Autonomy": 1.4 },
+        "effects": { "haggle": 2, "overcharge": 7, "tipChance": -3, "override": 35, "strainPct": -20 } }
+    ] },
+    { "id": "manner", "name": "Manner", "options": [
+      { "id": "teasing", "name": "Teasing",
+        "up": "A natural upseller. Patrons warm to her 20% faster.",
+        "down": "Patrons get pushier: more incidents, and lost sales sting more.",
+        "mult": { "Allure": 1.15, "Modesty": 0.85 },
+        "effects": { "haggle": 8, "tipChance": 3, "heatPct": 20, "incident": 12, "moodSave": -1 } },
+      { "id": "reserved", "name": "Reserved",
+        "up": "Fewer incidents, and lost sales hurt her mood less.",
+        "down": "Upsells less. Patrons warm to her 20% slower.",
+        "mult": { "Allure": 0.9, "Comfort": 1.1, "Modesty": 1.15 },
+        "effects": { "haggle": -8, "tipChance": -2, "heatPct": -20, "incident": -12, "moodSave": 2 } }
+    ] },
+    { "id": "energy", "name": "Stamina", "options": [
+      { "id": "easilyTired", "name": "Easily tired",
+        "up": "Care means more to her: affection from it grows 50% faster.",
+        "down": "20% less Stamina, and each customer costs 1 more.",
+        "mult": { "Stamina": 0.8 },
+        "effects": { "staminaCost": 1, "carePct": 50 } },
+      { "id": "tireless", "name": "Tireless",
+        "up": "20% more Stamina, and each customer costs 1 less.",
+        "down": "Needs little care: affection from it grows 25% slower.",
+        "mult": { "Stamina": 1.2 },
+        "effects": { "staminaCost": -1, "carePct": -25 } }
+    ] }
+  ],
+  "archetypes": {
+    "shy+submissive": { "tag": "Quiet, careful, and always does as she's asked.", "work": "Follows every instruction and never starts anything herself." },
+    "bold+submissive": { "tag": "Warm and forward, but waits for your nod.", "work": "Charms people openly, and waits for your cue." },
+    "shy+dominant": { "tag": "Slow to warm up, immovable once she has.", "work": "Reluctant to start, firm once comfortable. She may refuse you." },
+    "bold+dominant": { "tag": "She runs the room, and decides who gets her attention.", "work": "Charms patrons on her own for extra coins, and overrides orders." }
+  },
+  "effectNames": {
+    "haggle": "Haggles", "overcharge": "Overcharges", "tipChance": "Tip chance", "tipSizePct": "Tip size",
+    "staminaCost": "Stamina per customer", "carePct": "Affection from care", "strainPct": "Strain gained",
+    "heatPct": "Patron warmth", "incident": "Incident chance", "override": "May override you", "payoffPct": "Special moments pay"
+  }
+}

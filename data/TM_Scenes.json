@@ -1,0 +1,619 @@
+{
+ "note": "Heat, regulars, Strain and private scenes. Placeholder scene text. image: a file name in img/tm_scenes/ without .png, or empty for the placeholder. Costs: stamina is spent (negative restores it); mood, strain, affection and trust are added. gate.slots leaves out the times a scene cannot start.",
+ "heat": {
+  "start": 15,
+  "serve": 15,
+  "room": 6,
+  "fade": 4,
+  "warm": 40,
+  "high": 70,
+  "tipPctPerHeat": 0.3,
+  "fullTipPct": 30,
+  "payerKeeps": 0.3
+ },
+ "flirt": {
+  "base": 3,
+  "autonomy": 0.3,
+  "allure": 0.2,
+  "encourage": 20,
+  "heat": 20,
+  "payMin": 10,
+  "payMax": 40,
+  "repeatPct": 75,
+  "stamina": 4,
+  "lines": [
+   "Lily leans on the {type}'s table and laughs at something that wasn't very funny. +{gold}G",
+   "Lily tucks a loose curl behind her ear. The {type} loses track of a sentence. +{gold}G",
+   "Lily tells the {type} a secret about the soup. It costs extra. +{gold}G",
+   "Lily lets the {type} guess her age. Every wrong guess is a coin. +{gold}G"
+  ]
+ },
+ "incident": {
+  "base": 20,
+  "talkPct": 1,
+  "mood": -8,
+  "reputation": -1,
+  "strain": 4,
+  "redirectPct": 25,
+  "lines": [
+   "A {type} forgets his manners. Lily reminds him of them, loudly.",
+   "A {type} won't take no for an answer until the whole room says it with her.",
+   "Lily moves a {type}'s hand back to his own side of the table and goes to get the soup."
+  ],
+  "calm": [
+   "Lily tells a {type} no so gracefully that he thanks her for it."
+  ],
+  "guard": [
+   "{name} stands up before the trouble starts, and it doesn't start."
+  ],
+  "redirect": [
+   "A {type} gets carried away, and Lily turns it into a bigger tip."
+  ]
+ },
+ "regulars": {
+  "chance": 12,
+  "max": 8,
+  "days": 2,
+  "devotedAt": 5,
+  "favorites": 1,
+  "allowanceDays": 3,
+  "month": 28,
+  "names": [
+   "Hugo Marsh",
+   "Orrin Vale",
+   "Tobias Finch",
+   "Silas Reed",
+   "Marcus Dell",
+   "Garrick Stone",
+   "Leopold Quill",
+   "Anselm Brook",
+   "Jonas Hale",
+   "Percival Lark",
+   "Ruben Thatch",
+   "Edric Moss",
+   "Cedric Bell",
+   "Lucan Frost",
+   "Barnaby Crisp",
+   "Willem Ashford"
+  ],
+  "gifts": [
+   "ale",
+   "soup",
+   "cheese"
+  ]
+ },
+ "strain": {
+  "sleep": -5,
+  "dayOff": -10,
+  "drainsTrustFrom": 50,
+  "penalty": {
+   "Mood": 0.2,
+   "Charm": 0.1,
+   "Comfort": 0.1,
+   "Stamina": 0.2
+  }
+ },
+ "willing": {
+  "base": 55,
+  "trust": 0.5,
+  "mood": 0.5,
+  "strain": -0.6,
+  "max": 95,
+  "traits": {
+   "shy": -10,
+   "bold": 10,
+   "reserved": -10,
+   "teasing": 5
+  }
+ },
+ "scenes": {
+  "askChance": 60,
+  "patronPerDay": 1,
+  "youPerDay": 2,
+  "traitTrust": {
+   "shy": 10,
+   "bold": -5
+  },
+  "feeMin": 70,
+  "feeMax": 130,
+  "termsPct": 110,
+  "termsKeepPct": 50,
+  "talk": 10,
+  "bookingPct": 115,
+  "signalStrain": -3,
+  "trustedPer": 10,
+  "initiativeChance": 30,
+  "list": [
+   {
+    "id": "table",
+    "name": "A Quiet Table",
+    "with": "patron",
+    "mod": "sceneTable",
+    "when": "shift",
+    "gate": {
+     "regular": true,
+     "favorite": true,
+     "heat": 30,
+     "trust": 10
+    },
+    "pay": 25,
+    "stamina": 4,
+    "mood": 2,
+    "strain": 0,
+    "ask": "a quiet table in the corner",
+    "image": "",
+    "lines": [
+     "Lily shows {name} to the corner table, away from the noise.",
+     "They talk about nothing much. The candle does most of the work.",
+     "{name} kisses her hand at the end and overpays for the wine."
+    ]
+   },
+   {
+    "id": "booth",
+    "name": "The Private Booth",
+    "with": "patron",
+    "mod": "sceneBooth",
+    "when": "shift",
+    "gate": {
+     "heat": 70,
+     "trust": 20,
+     "slots": [
+      "afternoon",
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 45,
+    "stamina": 8,
+    "mood": -2,
+    "strain": 4,
+    "ask": "a private word in the booth",
+    "image": "",
+    "lines": [
+     "Lily draws the curtain of the booth behind her and {name}.",
+     "Low voices. A laugh she doesn't use at the counter.",
+     "The curtain opens. Her hair is a little different, and so is the size of the tip."
+    ]
+   },
+   {
+    "id": "dance",
+    "name": "A Private Dance",
+    "with": "patron",
+    "mod": "sceneDance",
+    "when": "shift",
+    "gate": {
+     "heat": 60,
+     "trust": 25,
+     "outfit": "showy",
+     "stats": {
+      "Allure": 25
+     },
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 60,
+    "stamina": 12,
+    "mood": 0,
+    "strain": 4,
+    "ask": "a private dance",
+    "image": "",
+    "lines": [
+     "Lily takes {name} by the sleeve to the back room, where the fiddle can still be heard.",
+     "She dances slowly, and always just out of reach.",
+     "The song ends. {name} forgets to clap."
+    ]
+   },
+   {
+    "id": "massage",
+    "name": "Tired Shoulders",
+    "with": "patron",
+    "mod": "sceneMassage",
+    "when": "shift",
+    "gate": {
+     "type": "adventurer",
+     "heat": 50,
+     "trust": 25,
+     "slots": [
+      "afternoon",
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 50,
+    "stamina": 12,
+    "mood": -1,
+    "strain": 3,
+    "ask": "someone to see to sore shoulders",
+    "image": "",
+    "lines": [
+     "{name} has carried a pack for three weeks and has the shoulders to prove it.",
+     "Lily warms the oil in her hands and gets to work. The complaints stop quickly.",
+     "{name} is asleep before she has finished. She leaves the lamp low."
+    ]
+   },
+   {
+    "id": "walk",
+    "name": "A Moonlit Walk",
+    "with": "patron",
+    "mod": "sceneWalk",
+    "when": "after",
+    "gate": {
+     "regular": true,
+     "heat": 20,
+     "trust": 15,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 35,
+    "stamina": 5,
+    "mood": 4,
+    "strain": 0,
+    "ask": "a walk after closing",
+    "image": "",
+    "lines": [
+     "{name} offers Lily an arm, and they walk down to the bridge.",
+     "They count lanterns. They disagree about how many.",
+     "{name} walks her back to the door and says goodnight like a promise."
+    ]
+   },
+   {
+    "id": "after",
+    "name": "After Hours",
+    "with": "patron",
+    "mod": "sceneAfter",
+    "when": "after",
+    "gate": {
+     "regular": true,
+     "devoted": true,
+     "heat": 50,
+     "trust": 35,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 100,
+    "stamina": 15,
+    "mood": -2,
+    "strain": 6,
+    "ask": "to meet after closing",
+    "image": "",
+    "lines": [
+     "The last chair goes up on the last table. {name} is still here, and Lily has not asked them to leave.",
+     "She turns the sign, then the key.",
+     "The lamp in the tavern goes out later than usual."
+    ]
+   },
+   {
+    "id": "room",
+    "name": "The Upstairs Room",
+    "with": "patron",
+    "mod": "sceneRoom",
+    "when": "after",
+    "gate": {
+     "heat": 80,
+     "trust": 40,
+     "strainMax": 60,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 120,
+    "stamina": 18,
+    "mood": -3,
+    "strain": 8,
+    "ask": "the room upstairs",
+    "image": "",
+    "lines": [
+     "Lily takes the small lamp, and {name} follows her up the stairs.",
+     "The door closes. The third stair creaks, as it always does.",
+     "Morning voices, quiet ones. A purse is left on the table, heavier than agreed."
+    ]
+   },
+   {
+    "id": "bath",
+    "name": "The Bath House",
+    "with": "patron",
+    "mod": "sceneBath",
+    "when": "after",
+    "gate": {
+     "heat": 70,
+     "trust": 45,
+     "strainMax": 60,
+     "stats": {
+      "Allure": 25
+     },
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 110,
+    "stamina": 15,
+    "mood": 1,
+    "strain": 6,
+    "ask": "company at the bath house",
+    "image": "",
+    "lines": [
+     "Steam, warm tiles, and one lantern for the two of them.",
+     "{name} says the water is too hot. Lily says it is perfect, and stays in longer to prove it.",
+     "They come out pink-cheeked and very pleased with the evening."
+    ]
+   },
+   {
+    "id": "masquerade",
+    "name": "The Masquerade",
+    "with": "patron",
+    "mod": "sceneMasquerade",
+    "when": "after",
+    "gate": {
+     "regular": true,
+     "heat": 50,
+     "trust": 40,
+     "outfit": "showy",
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 90,
+    "stamina": 14,
+    "mood": 3,
+    "strain": 4,
+    "ask": "an evening in masks",
+    "image": "",
+    "lines": [
+     "Two masks from the costume chest. Neither of them is Lily tonight, and neither of them is {name}.",
+     "Strangers can say anything, so they do.",
+     "The masks stay on the longest."
+    ]
+   },
+   {
+    "id": "courtesan",
+    "name": "Her Finest Evening",
+    "with": "patron",
+    "mod": "sceneCourtesan",
+    "when": "after",
+    "gate": {
+     "regular": true,
+     "favorite": true,
+     "devoted": true,
+     "heat": 70,
+     "trust": 60,
+     "strainMax": 40,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "pay": 200,
+    "stamina": 20,
+    "mood": 4,
+    "strain": 8,
+    "ask": "her finest evening",
+    "image": "",
+    "lines": [
+     "Clean linen, good wine, and Lily in no hurry at all.",
+     "She decides what the evening is, and {name} is wise enough to let her.",
+     "The candle burns down to nothing. Nobody lights another."
+    ]
+   },
+   {
+    "id": "tea",
+    "name": "Shared Tea",
+    "with": "you",
+    "mod": "sceneTea",
+    "when": "free",
+    "gate": {
+     "affection": 10,
+     "slots": [
+      "afternoon",
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": -5,
+    "mood": 8,
+    "strain": -6,
+    "affection": 2,
+    "image": "",
+    "lines": [
+     "The shop is dark except for the kettle. Lily pours for two without asking.",
+     "Lily: This is the best part of the day. Don't tell the regulars.",
+     "Her shoulder settles against yours. Neither of you mentions it."
+    ]
+   },
+   {
+    "id": "shoulders",
+    "name": "Shoulder Rub",
+    "with": "you",
+    "mod": "sceneShoulder",
+    "when": "free",
+    "gate": {
+     "affection": 20,
+     "trust": 15,
+     "slots": [
+      "afternoon",
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": -30,
+    "mood": 5,
+    "strain": -5,
+    "affection": 2,
+    "image": "",
+    "lines": [
+     "Lily sits down on the lowest stair and points at her own shoulder.",
+     "Lily: There. No, there. If you stop I'm raising my wages.",
+     "She goes quiet, then heavy, and leans back into your hands."
+    ]
+   },
+   {
+    "id": "evebath",
+    "name": "Evening Bath",
+    "with": "you",
+    "mod": "sceneEveningBath",
+    "when": "free",
+    "gate": {
+     "affection": 35,
+     "trust": 30,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": -10,
+    "mood": 10,
+    "strain": -8,
+    "affection": 3,
+    "image": "",
+    "lines": [
+     "The big copper tub, carried in with a great deal of swearing.",
+     "Lily: Turn around. ...All right. You can turn back.",
+     "The water goes cold long before either of you admits it."
+    ]
+   },
+   {
+    "id": "practice",
+    "name": "Practice Run",
+    "with": "you",
+    "mod": "scenePractice",
+    "when": "free",
+    "gate": {
+     "affection": 25,
+     "trust": 20,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": 5,
+    "mood": 5,
+    "strain": -2,
+    "affection": 2,
+    "after": "practice",
+    "image": "",
+    "lines": [
+     "Lily: I need someone to practise on. You'll do.",
+     "She tries the smile, then the voice, then the look over the shoulder.",
+     "Lily: You've gone red. I'll take that as full marks."
+    ]
+   },
+   {
+    "id": "dressing",
+    "name": "Dressing Up",
+    "with": "you",
+    "mod": "sceneDressing",
+    "when": "free",
+    "gate": {
+     "affection": 30,
+     "trust": 25,
+     "outfit": "showy",
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": 3,
+    "mood": 8,
+    "strain": -3,
+    "affection": 3,
+    "image": "",
+    "lines": [
+     "Lily: Sit there. Don't say anything until I ask.",
+     "She steps out from behind the screen and turns once, slowly.",
+     "Lily: ...You can say something now."
+    ]
+   },
+   {
+    "id": "nightin",
+    "name": "A Night In",
+    "with": "you",
+    "mod": "sceneNightIn",
+    "when": "free",
+    "gate": {
+     "affection": 50,
+     "trust": 45,
+     "strainMax": 60,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": 8,
+    "mood": 15,
+    "strain": -12,
+    "affection": 4,
+    "trust": 1,
+    "time": 1,
+    "image": "",
+    "lines": [
+     "Rain on the roof, and one candle in her room.",
+     "Lily: Stay. I'm asking, so don't make me ask twice.",
+     "You stay. The candle is out before the rain is."
+    ]
+   },
+   {
+    "id": "dayoff",
+    "name": "A Day Off",
+    "with": "you",
+    "mod": "sceneDayOff",
+    "when": "free",
+    "gate": {
+     "affection": 40,
+     "trust": 35,
+     "slots": [
+      "dawn"
+     ]
+    },
+    "stamina": 0,
+    "mood": 10,
+    "strain": -20,
+    "affection": 4,
+    "trust": 1,
+    "time": "day",
+    "image": "",
+    "lines": [
+     "Lily hangs up the CLOSED sign and dares anyone to argue.",
+     "You eat breakfast at noon and lunch at sunset.",
+     "Lily: We should do this again in about a year. ...Or next week."
+    ]
+   },
+   {
+    "id": "hearth",
+    "name": "Heart and Hearth",
+    "with": "you",
+    "mod": "sceneHearth",
+    "when": "free",
+    "gate": {
+     "affection": 80,
+     "trust": 70,
+     "strainMax": 30,
+     "slots": [
+      "night",
+      "midnight"
+     ]
+    },
+    "stamina": 10,
+    "mood": 25,
+    "strain": -25,
+    "affection": 5,
+    "trust": 3,
+    "time": 1,
+    "image": "",
+    "lines": [
+     "The fire is low, and the whole house is asleep except for the two of you.",
+     "Lily: I kept this place standing for years. I didn't know who I was keeping it for.",
+     "Lily: I do now. Come here.",
+     "The fire burns down by itself. Nobody gets up to feed it."
+    ]
+   }
+  ]
+ }
+}
