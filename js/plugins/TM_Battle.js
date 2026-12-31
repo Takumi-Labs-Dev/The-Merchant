@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.2 Turn-based battles for hired crews (front view).
+ * @plugindesc [TM] v0.3 Turn-based battles for hired crews (front view).
  * @author Takumi Labs
  * @base TM_Mercs
  * @orderAfter TM_Mercs
@@ -42,6 +42,20 @@
  *   An element name that is not in your list counts as no element.
  *   Auto-battle shows up on floors a crew has cleared before. Press cancel
  *   (Esc, X or right click) to take over again.
+ *
+ * BATTLE BACKGROUNDS (data/TM_Mercs.json)
+ * Each floor of a dungeon can have its own:
+ *   "picture": "TM_Cave1"   a 960x720 PNG in img/battlebacks1. It fills the
+ *                           map side of the screen exactly.
+ *   "air": {"count": 16, "color": "#e6f0dc", "rise": -0.12}
+ *                           dust in front of the monsters. rise is how far a
+ *                           speck climbs per frame; below 0 it falls.
+ *   "lights": [[x, y, size, "#ffb050"]]
+ *                           lamps and embers that flicker, by their place on
+ *                           the picture.
+ * All three can be left out. Without a picture the floor's or the dungeon's
+ * "back" is used, a pair of MZ's own backgrounds. Only name a picture that is
+ * there, because MZ stops on a missing one.
  *
  * Normal MZ battles, started by an event, are not changed.
  */
@@ -596,12 +610,38 @@ TM.Battle = TM.Battle || {};
     //=========================================================================
     // The picture: the map side only, and the lantern beside it
     //=========================================================================
+    // A soft round spot of light, for lamps, embers and dust
+    const makeGlow = (size, color) => {
+        const bitmap = new Bitmap(size * 2, size * 2);
+        const context = bitmap.context;
+        const light = context.createRadialGradient(size, size, 0,
+            size, size, size);
+        light.addColorStop(0, color);
+        light.addColorStop(1, color + "00");
+        context.fillStyle = light;
+        context.fillRect(0, 0, size * 2, size * 2);
+        bitmap.baseTexture.update();
+        return bitmap;
+    };
+
     class Spriteset_TmBattle extends Spriteset_Battle {
         createBattleback() {
             super.createBattleback();
+            this._tmLights = [];
+            this._tmDust = [];
             const d = find("dungeons", fight.info.dungeon);
-            const [ground, wall] = d.floors[fight.info.floor - 1].back ||
-                d.back;
+            const floor = d.floors[fight.info.floor - 1];
+            this._tmFloor = floor;
+            if (floor.picture) {
+                this._back1Sprite.visible = false;
+                this._back2Sprite.visible = false;
+                this._tmPicture = new Sprite(
+                    ImageManager.loadBattleback1(floor.picture));
+                this._baseSprite.addChild(this._tmPicture);
+                this.createTmLights(floor.lights || []);
+                return;
+            }
+            const [ground, wall] = floor.back || d.back;
             this._back1Sprite.bitmap = ImageManager.loadBattleback1(ground);
             this._back2Sprite.bitmap = ImageManager.loadBattleback2(wall);
         }
@@ -609,6 +649,59 @@ TM.Battle = TM.Battle || {};
         createBattleField() {
             super.createBattleField();
             this._battleField.x = 0;
+        }
+
+        createLowerLayer() {
+            super.createLowerLayer();
+            if (this._tmFloor.air) this.createTmDust(this._tmFloor.air);
+        }
+
+        createTmLights(lights) {
+            lights.forEach(([x, y, size, color], i) => {
+                const sprite = new Sprite(makeGlow(size, color));
+                sprite.anchor.set(0.5, 0.5);
+                sprite.move(x, y);
+                sprite.blendMode = 1;
+                sprite._tmBeat = i * 40;
+                this._baseSprite.addChild(sprite);
+                this._tmLights.push(sprite);
+            });
+        }
+
+        // Dust hangs in front of the monsters, near specks larger and fainter
+        createTmDust(air) {
+            const bitmap = makeGlow(8, air.color);
+            for (let i = 0; i < air.count; i++) {
+                const sprite = new Sprite(bitmap);
+                const near = Math.random();
+                sprite.anchor.set(0.5, 0.5);
+                sprite.move(Math.random() * PANEL_X(),
+                    Math.random() * Graphics.height);
+                sprite.scale.set(0.25 + near * 0.6, 0.25 + near * 0.6);
+                sprite._tmBeat = Math.random() * 600;
+                sprite._tmBright = 150 - near * 70;
+                sprite._tmRise = air.rise * (0.5 + near);
+                this._baseSprite.addChild(sprite);
+                this._tmDust.push(sprite);
+            }
+        }
+
+        update() {
+            super.update();
+            for (const light of this._tmLights) {
+                const t = ++light._tmBeat;
+                light.opacity = 95 + 22 * Math.sin(t / 19) +
+                    14 * Math.sin(t / 7.3);
+            }
+            for (const speck of this._tmDust) {
+                const t = ++speck._tmBeat;
+                const height = Graphics.height;
+                speck.x += Math.sin(t / 90) * 0.18;
+                speck.y = (speck.y - speck._tmRise + height) % height;
+                speck.x = Math.max(0, Math.min(PANEL_X(), speck.x));
+                speck.opacity = speck._tmBright *
+                    (0.55 + 0.45 * Math.sin(t / 45));
+            }
         }
 
         updateBattleback() {
