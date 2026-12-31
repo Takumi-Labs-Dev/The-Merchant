@@ -18,13 +18,13 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
 - TM_Stock v0.5.1: stock, prices, restock, cash box, item icons (data/TM_Items.json, img/tm_icons/)
-- TM_Shift v0.14: shop and tavern shifts, queue, orders, bed, time-of-day maps
+- TM_Shift v0.14.1: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.6: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.3: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.5: workbench, materials, recipes, special orders (data/TM_Craft.json)
-- TM_Mercs v0.1.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
-- TM_Battle v0.1: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1.2: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Craft v0.1.6: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Mercs v0.2: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
+- TM_Battle v0.2: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
+- TM_Story v0.1.3: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
 - TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
@@ -47,6 +47,9 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - The main menu, the ledger (Today, Stock, Earnings, Special orders, Mercenaries) and first-use tips belong to TM_UI. Tips are data in data/TM_Tips.json, each tied to a plugin command or a scene.
 - Saving is allowed everywhere except while a crew is inside a dungeon. Anything new under $gameSystem.tm must survive a save in the middle of a shift.
 - Whatever starts by itself on the map (talks, reports, scenes, cards) first checks $gameTemp._tmScene and _tmDecide, so two never overlap.
+- Lily on the map is drawn by TM_Shift, not by her event. The "Lily" event only marks where she starts and which sprite she uses. She is solid when no shift runs, steps aside when you push, and TM.Shift.lilyWaits keeps her still while she has something to say.
+- The maps are parallax maps: the player sees img/layers, not the editor tiles. Place events on what the layer images show (bench 13,6 and special orders 13,5 and 14,5 in the shop, notice board 16,8 in the tavern). A usable event on a wall or table needs priority Same as characters.
+- Dungeons use MZ's own monsters, battle backgrounds, animations and sounds, and the elements of Database > Types ("element", "weak" and "resist" in data/TM_Mercs.json).
 - Inside a window or scene, do not reuse MZ method names, and remember that activate() selects the current row again.
 - All characters are adults.
 

@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.1 Mercenaries: notice board, hiring, trips and reports.
+ * @plugindesc [TM] v0.2 Mercenaries: notice board, hiring, trips and reports.
  * @author Takumi Labs
  * @base TM_Craft
  * @orderAfter TM_Craft
@@ -908,7 +908,7 @@ TM.Mercs = TM.Mercs || {};
             }
             const lines = [d.name, d.about,
                 "Monsters: " + listNames(d.families.map(f => family(f).name)) +
-                    ".",
+                    ". " + weakLine(d),
                 "Everyone needs " + ranks()[rankIndex(d.rank)].name +
                     " rank. The walk home takes " + many(walkTime(d), "slot") +
                     ".",
@@ -953,7 +953,8 @@ TM.Mercs = TM.Mercs || {};
                     next.name + " in " + many(next.floors - floors, "floor")
                     : ""),
                 "Skills: " + TM.Mercs.skillsOf(p.id).map(k => k.name +
-                    (k.family ? " (" + family(k.family).name + ")" : ""))
+                    (k.family ? " (" + [family(k.family).name].concat(
+                        k.element || []).join(", ") + ")" : ""))
                     .join(", ") + "."];
             this.show(lines, this._sub === "gear" ? this.gearRows(p)
                 : this.personRows(p, d));
@@ -1130,7 +1131,19 @@ TM.Mercs = TM.Mercs || {};
         const count = {};
         for (const id of ids) count[id] = (count[id] || 0) + 1;
         return Object.entries(count).map(([id, n]) => (n > 1 ? n + " " : "") +
-            find("monsters", id).name + (n > 1 ? "s" : "")).join(" and ");
+            (n > 1 && find("monsters", id).plural ||
+                find("monsters", id).name + (n > 1 ? "s" : "")))
+            .join(" and ");
+    };
+
+    // The elements (Database > Types) that hurt what lives there
+    const weakLine = d => {
+        const ids = d.floors.flatMap(f => f.groups.flat().concat(
+            f.guardian || []));
+        const names = [...new Set(ids.flatMap(
+            id => find("monsters", id).weak || []))].filter(
+            name => $dataSystem.elements.includes(name));
+        return names.length ? "Weak to " + listNames(names) + "." : "";
     };
 
     //=========================================================================
