@@ -18,7 +18,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 ▸ **Skill Trees** — Customers, orders and trips earn experience. Spend points at Dawn on two radial trees, one for you and one for Lily.
 
 ### ʟɪʟʏ & ᴛʜᴇ ᴛᴏᴡɴ
-▸ **Her Story** — Four chapters of quests, talks and choices, starting the morning you arrive.
+▸ **Her Story** — Four chapters of quests, talks and choices, with story pictures, starting the morning you arrive.
 ▸ **Lily** — Choose her personality and work style at the start. Her traits shape how she serves, responds to orders, and acts on her own. Change her stat-boosting outfit each Dawn.
 ▸ **The Town** *(alpha)* — Meet seven more named characters, from a polite debt collector to six townsfolk with their own routines, stories, and reactions to Lily.
 
@@ -28,7 +28,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 
 ### ᴘʀᴏᴊᴇᴄᴛ ꜱᴛᴀᴛᴜꜱ
 **Platform:** PC · **Engine:** RPG Maker MZ
-**Beta:** Shop, tavern, crafting, mercenaries & Lily's story · **January 10, 2027**
+**Beta:** Shop, tavern, crafting, mercenaries & Lily's story · Built and tested, new look on the way · **January 10, 2027**
 **Alpha v1:** The town, the loan, brewing & Mirela · Follows the beta
 **Alpha v2:** Full town & character stories · Follows alpha v1
 

@@ -18,10 +18,12 @@
 • Turn-based battles: you give the orders, they do the fighting
 • Skills made for certain dungeons and monsters, so pick the right crew
 • After every floor: go deeper, or call them home?
+• *Coming before release:* a new battle screen, and dungeon backgrounds marked by the monsters that live there
 
 **Lɪʟʏ's Sᴛᴏʀʏ**
 • A torn ledger page, a missing crew and a key that fits nothing
 • Quests that start on day 1, with no deadlines
+• Story pictures at the moments that matter
 
 **Bᴇᴛᴡᴇᴇɴ Sʜɪғᴛs**
 • Tidy up for coins and Edmund's old notes, or dress the window for tomorrow's customers
@@ -31,8 +33,9 @@
 
 **Lɪʟʏ & Yᴏᴜ**
 • Lily's trait creator and 2 outfits
+• Lily drawn in 4 poses, with expressions that change as she talks
 • Decision cards
-• Radial skill trees: 84 skills for you, 120 for Lily
+• Radial skill trees: 84 skills for you, 120 for Lily, each with its own icon
 • Stamina for you both
 • Affection, trust and Strain (first version)
 
@@ -48,7 +51,7 @@ __Patrons__ · Familiar Face, Patron, Favorites, Gifts, Devoted, Big Spender, Af
 __Composure__ · Polite No, Cool Head, Read the Room, Gentle Redirect, House Rules, Guard's Friend, Untouchable, Queen of Her Floor, Signal Word, Clear Terms, Afterglow Calm, Her Own Rules
 __Private Hours__ · Reserved Table, Private Dance, Upstairs Room, Evening Booking, Massage, Bath House, Masquerade, Moonlit Walk, Higher Fee, Discretion, Long Night, Courtesan's Grace
 __Together__ · Shared Tea, Shoulder Rub, Sweet Words, Evening Bath, Practice Run, Dressing Up, Night In, Trusted Hands, Day Off, Her Initiative, Vow, Heart and Hearth
-*Special effects of these branches arrive with heat & private scenes.*
+*These branches work through heat & private scenes.*
 
 **Cᴏᴍɪɴɢ ɪɴ Aʟᴘʜᴀ** 🔒
 • The town square and the loan

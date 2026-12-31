@@ -4,7 +4,7 @@
 
 > Rᴜɴ ᴛʜᴇ sʜᴏᴘ ᴀɴᴅ ᴛᴀᴠᴇʀɴ, ᴄʀᴀғᴛ ᴡʜᴀᴛ ʏᴏᴜ sᴇʟʟ, ʜɪʀᴇ ᴍᴇʀᴄᴇɴᴀʀɪᴇs, ᴀɴᴅ ғɪɴᴅ ᴏᴜᴛ ᴡʜᴀᴛ Lɪʟʏ ɪs ɴᴏᴛ ᴛᴇʟʟɪɴɢ ʏᴏᴜ.
 
-✅ Done · 🔶 Built, now testing · ⬜ Not started
+✅ Done · 🔶 In progress · ⬜ Not started
 
 **Pʜᴀsᴇ 1 · Tʜᴇ Sʜᴏᴘ** ✅
 • Shop interior that changes with the time of day ✅
@@ -17,46 +17,53 @@
 • Seats, orders, cooking & serving ✅
 • Pay at the bell, tips & reputation ✅
 
-**Pʜᴀsᴇ 3 · Wᴏʀᴋɪɴɢ ᴡɪᴛʜ Lɪʟʏ**
+**Pʜᴀsᴇ 3 · Wᴏʀᴋɪɴɢ ᴡɪᴛʜ Lɪʟʏ** ✅
 • Split screen (75/25), swap & peek ✅
 • Join her, or call her to you ✅
-• Layered art system ✅ *placeholder art*
-• Lily runs her own station 🔶
-• Skill trees for you and Lily 🔶
+• Lily's art system ✅ *new art is in*
+• Lily runs her own station ✅
+• Skill trees for you and Lily, with an icon for every skill ✅
 
-**Pʜᴀsᴇ 4 · Cʀᴀғᴛɪɴɢ**
-• Workbench: shape, join & finish each piece 🔶
-• Plain, Fine & Masterwork quality 🔶
-• 12 recipes & special orders 🔶
+**Pʜᴀsᴇ 4 · Cʀᴀғᴛɪɴɢ** ✅
+• Workbench: shape, join & finish each piece ✅
+• Plain, Fine & Masterwork quality ✅
+• 12 recipes & special orders ✅
 
-**Pʜᴀsᴇ 5 · Mᴇʀᴄᴇɴᴀʀɪᴇs & Dᴜɴɢᴇᴏɴs**
-• Notice board with 6 mercenaries to hire 🔶
-• Ranks & skills made for certain dungeons and monsters 🔶
-• Turn-based battles you command 🔶
-• 2 dungeons with 3 floors and a guardian each 🔶
-• Contracts, supplies & loaned gear 🔶
-• Loot to craft with or sell 🔶
+**Pʜᴀsᴇ 5 · Mᴇʀᴄᴇɴᴀʀɪᴇs & Dᴜɴɢᴇᴏɴs** ✅
+• Notice board with 6 mercenaries to hire ✅
+• Ranks & skills made for certain dungeons and monsters ✅
+• Turn-based battles you command ✅
+• 2 dungeons with 3 floors and a guardian each ✅
+• Contracts, supplies & loaned gear ✅
+• Loot to craft with or sell ✅
 
-**Pʜᴀsᴇ 6 · Lɪʟʏ's Sᴛᴏʀʏ**
-• Quests, journal & talks at the right time of day 🔶
-• 4 chapters, starting on day 1 🔶
-• Small talk, favors & choices she remembers 🔶
+**Pʜᴀsᴇ 6 · Lɪʟʏ's Sᴛᴏʀʏ** ✅
+• Quests, journal & talks at the right time of day ✅
+• 4 chapters, starting on day 1 ✅
+• Small talk, favors & choices she remembers ✅
+• Story pictures during her talks ✅
 
-**Pʜᴀsᴇ 7 · Wʜᴏ Lɪʟʏ Is**
-• Character creation & trait stats 🔶
-• Outfits, changed at Dawn 🔶
-• Decision cards & Let Her Decide 🔶
-• 🔞 Heat, regulars & private scenes 🔶
+**Pʜᴀsᴇ 7 · Wʜᴏ Lɪʟʏ Is** ✅
+• Character creation & trait stats ✅
+• Outfits, changed at Dawn ✅
+• Decision cards & Let Her Decide ✅
+• 🔞 Heat, regulars & private scenes ✅
 
-**Pʜᴀsᴇ 8 · Bᴇᴛᴡᴇᴇɴ Sʜɪғᴛs** *new*
-• Tidy up, dress the window & tavern dice 🔶
-• Gifts, shared meals & closing time with Lily 🔶
-• Invite her to join what you're doing 🔶
+**Pʜᴀsᴇ 8 · Bᴇᴛᴡᴇᴇɴ Sʜɪғᴛs** ✅
+• Tidy up, dress the window & tavern dice ✅
+• Gifts, shared meals & closing time with Lily ✅
+• Invite her to join what you're doing ✅
 
-**Pʜᴀsᴇ 9 · Rᴇʟᴇᴀsᴇ**
-• Save/load, menus & tutorial 🔶
-• Balance & bug fixes ⬜
-• Final art & CGs ⬜
+**Pʜᴀsᴇ 9 · A Nᴇᴡ Lᴏᴏᴋ** *new*
+• Redesigned menus & side panel ⬜
+• New battle screen layout that shows more at a glance ⬜
+• Battle backgrounds with depth, marked by the monsters that live there ⬜
+
+**Pʜᴀsᴇ 10 · Rᴇʟᴇᴀsᴇ**
+• Save/load, menus & tutorial ✅
+• Lily's outfits & expressions, item icons, mercenary portraits ✅
+• CGs: 15 of 20 done 🔶
+• Balance & bug fixes 🔶
 • Packaging & beta launch ⬜
 
 *🔞 Cᴏɴᴛᴀɪɴs 18+ ᴄᴏɴᴛᴇɴᴛ. Aʟʟ ᴄʜᴀʀᴀᴄᴛᴇʀs ᴀʀᴇ ᴀᴅᴜʟᴛs.*
