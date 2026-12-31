@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.1 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -985,7 +985,9 @@ TM.Story = TM.Story || {};
     TM.Shift.ordersBottom = function() {
         const bottom = _ordersBottom.apply(this, arguments);
         if (!TM.Story.panelLine()) return bottom;
-        stripTop = Math.max(110, bottom) + 8;
+        // TM_Mercs shows its crew tag under the clock, down to y 126
+        const tag = mercs() && TM.Mercs.crewOut && TM.Mercs.crewOut();
+        stripTop = Math.max(tag ? 122 : 110, bottom) + 8;
         return stripTop - 8 + STRIP;
     };
 

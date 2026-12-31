@@ -24,7 +24,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Craft v0.1.4: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_Mercs v0.1: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.1: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Story v0.1.1: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
 - TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
