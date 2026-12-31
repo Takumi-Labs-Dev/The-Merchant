@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.6 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.7 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -55,6 +55,10 @@
  *                                  [{name, icon, quality, pay, daysLeft,
  *                                  ready}]
  *   TM.Craft.addOrder(recipe, quality)  a letter now, for story quests
+ *   TM.Craft.helper                set by TM_Life: {ready(), use(), offer(),
+ *                                  done(worked)}. While it is ready, one
+ *                                  missed step can be tried again. offer and
+ *                                  done return the line to show.
  *
  * Saved data: $gameSystem.tm.craft
  *
@@ -353,7 +357,8 @@ TM.Craft = TM.Craft || {};
         useNeeds(r);
         // The bonus is fixed now, so the numbers shown stay true
         state().piece = { recipe: r.id, step: 0, score: 0, flaws: 0,
-            bonus: bonusFor(r), log: [] };
+            bonus: bonusFor(r), log: [],
+            second: Math.random() }; // for a step Lily tries again
         return true;
     };
 
@@ -376,7 +381,22 @@ TM.Craft = TM.Craft || {};
         const d = state();
         const piece = d.piece;
         const r = recipe(piece.recipe);
-        const hit = d.luck[piece.step] * 100 < chanceOf(way);
+        const again = piece.wait || null; // "yes" or "no" to a second try
+        let hit = d.luck[piece.step] * 100 < chanceOf(way);
+        const helper = TM.Craft.helper;
+        if (!hit && !again && helper && helper.ready()) {
+            piece.wait = { way: way.id };
+            return null;
+        }
+        if (again) {
+            delete piece.wait;
+            if (again.answer === "yes" && helper && helper.ready()) {
+                helper.use();
+                hit = (piece.second === undefined ? Math.random()
+                    : piece.second) * 100 < chanceOf(way);
+                piece.log.push(helper.done(hit));
+            }
+        }
         piece.log.push(bench().steps[piece.step] + ": " + way.name +
             (hit ? ", +" + way.points : ", missed. A flaw."));
         if (hit) piece.score += way.points;
@@ -781,6 +801,21 @@ TM.Craft = TM.Craft || {};
                     ? " (with +" + piece.bonus + " bonus)" : "") +
                     "   Flaws: " + piece.flaws + " of " + bench().maxFlaws,
                 better + "."].concat(piece.log);
+            if (piece.wait) { // a miss, and Lily is here to help
+                const way = bench().ways.find(w => w.id === piece.wait.way);
+                const helper = TM.Craft.helper;
+                const answer = yes => () => {
+                    piece.wait.answer = yes;
+                    this.work(way);
+                };
+                this.show(lines.concat(way.name + ": missed.",
+                    helper ? helper.offer() : ""), [
+                    { left: "Let her try", run: answer("yes"),
+                        enabled: !!helper && helper.ready(),
+                        right: chanceOf(way) + "%, +" + way.points },
+                    { left: "Leave the flaw", run: answer("no") }]);
+                return;
+            }
             this.show(lines, bench().ways.map(way => ({
                 left: way.name, run: () => this.work(way),
                 right: chanceOf(way) + "%, +" + way.points })));
@@ -790,7 +825,7 @@ TM.Craft = TM.Craft || {};
             const flaws = state().piece.flaws;
             const result = workPiece(way);
             const missed = result ? result.ruined
-                : state().piece.flaws > flaws;
+                : state().piece.flaws > flaws || !!state().piece.wait;
             sfx(missed ? "buzzer" : result ? "coin" : "metal");
             this._result = result;
         }

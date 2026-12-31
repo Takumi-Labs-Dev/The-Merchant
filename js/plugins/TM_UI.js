@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3 Theme, sounds, sparkle, main menu, ledger, first tips.
+ * @plugindesc [TM] v0.3.1 Theme, sounds, sparkle, main menu, ledger, first tips.
  * @author Takumi Labs
  * @orderAfter TM_Shift
  * @orderAfter TM_SplitScreen
@@ -46,6 +46,8 @@
  *
  * Script calls
  *   TM.Tips.reset()          show every tip again in this save
+ *   TM.Tips.take(id)         {title, lines} the first time, then null. For
+ *                            things without a command or screen (TM_Life)
  *   TM.Sound.play("coin")    click cursor cancel buzzer page coin pour stew
  *                            bread serve door bell order produce cloth
  *                            metal magic
@@ -484,7 +486,12 @@ var TM = TM || {};
     };
 
     TM.Tips = {
-        reset() { $gameSystem.tm.tips = {}; }
+        reset() { $gameSystem.tm.tips = {}; },
+        take(id) {
+            const tip = tipFor("id", id);
+            if (tip) seenTips()[id] = true;
+            return tip;
+        }
     };
 
     // Long lines wrap, four rows to a page
