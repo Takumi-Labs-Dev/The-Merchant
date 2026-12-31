@@ -13,7 +13,7 @@ var $plugins =
 {"name":"TM_Craft","status":true,"description":"[TM] v0.1.7 Workbench, materials, recipes and special orders.","parameters":{}},
 {"name":"TM_Mercs","status":true,"description":"[TM] v0.1.1 Mercenaries: notice board, hiring, trips and reports.","parameters":{"pickResults":"false"}},
 {"name":"TM_Battle","status":true,"description":"[TM] v0.1 Turn-based battles for hired crews (front view).","parameters":{}},
-{"name":"TM_Story","status":true,"description":"[TM] v0.1.4 Quests, talks with Lily, journal, affection, trust.","parameters":{"openEverything":"false","menuLabel":"Journal","wrapAt":"66","showSign":"true","signX":"480","signY":"6"}},
+{"name":"TM_Story","status":true,"description":"[TM] v0.1.5 Quests, talks with Lily, journal, affection, trust.","parameters":{"openEverything":"false","menuLabel":"Journal","wrapAt":"66","pictureHold":"75","showSign":"true","signX":"480","signY":"6"}},
 {"name":"TM_Traits","status":true,"description":"[TM] v0.1.1 Lily's traits, the stat formula and her menu page.","parameters":{"menuLabel":"Lily"}},
 {"name":"TM_Outfit","status":true,"description":"[TM] v0.1 Lily's outfits: stats, customers, mood and art.","parameters":{}},
 {"name":"TM_Decisions","status":true,"description":"[TM] v0.1 Decision cards at Lily's station.","parameters":{"keyCode":"67"}},
