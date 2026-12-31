@@ -45,6 +45,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - Affection and trust change only through TM.Story.addAffection and addTrust. Choices are TM.Story.flag values. New quests, talks and favors go in data/TM_Story.json (format in the TM_Story help). Names there are filled in from its "names" list.
 - New rows in Lily's talk menu go through TM.Story.addTalkOption.
 - Story pictures: "image" on a line in data/TM_Story.json or in TM.Story.play lines, a 960x720 PNG in img/tm_cg/story/. Private scenes: "image" in data/TM_Scenes.json, in img/tm_scenes/. Only name files that exist, because MZ stops on a missing picture.
+- Skill icons: img/tm_icons/TM_SkillIcons.png, one 96x96 cell per skill, one row per branch ("iconRow" in data/TM_Skills.json). The title picture is img/titles1/TM_Title.png, chosen in Database > System 2 > Title Screen.
 - CG style: Lily as in img/tm_cg/lily, one close fixed angle, two or three things placed as on the shop or tavern map, painted like Lily, a light blur, no full rooms.
 - Pages about Lily go through TM.Traits.addPage, and side panel badges through TM.Decisions.addBadge.
 - Things to do between shifts live in TM_Life. Its spots (dust, window, dice) are drawn from tiles in data/TM_Life.json, so they need no events. Keep other events off those tiles. Anything that uses a time slot goes through TM.Time.advance() and waits while TM.Story.talkWaits(). TM.Shift.forecastNext promises tomorrow's customers, and TM.Tips.take(id) shows a tip once.
