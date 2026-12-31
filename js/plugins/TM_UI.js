@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.2 Wood and parchment theme, sounds, event sparkle.
+ * @plugindesc [TM] v0.2.1 Wood and parchment theme, sounds, event sparkle.
  * @author Takumi Labs
  * @orderAfter TM_Shift
  * @orderAfter TM_SplitScreen
@@ -372,6 +372,10 @@ var TM = TM || {};
             child.rotation = t * 0.8;
         });
     };
+
+    // Other plugins can put the sparkle on anything with an event's
+    // _pageIndex, screenX and screenY (TM_Story: Lily)
+    TM.Shine = Sprite_TmShine;
 
     const _createCharacters = Spriteset_Map.prototype.createCharacters;
     Spriteset_Map.prototype.createCharacters = function() {

@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.13 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.13.1 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -118,6 +118,7 @@
  *   TM.Shift.callLily()             close her station; she helps at yours
  *   TM.Shift.stationHere()          "shop", "tavern" or null for this map
  *   TM.Shift.isOccupied(x, y)       someone or a chair blocks the player
+ *   TM.Shift.lilyActor()            Lily as she stands on this map, or null
  *   TM.Shift.autoOutcome(queue, customer, choice)  a sale made without you
  *
  * SKILLS (TM_Skills, optional): without it every bonus is 0.
@@ -1301,6 +1302,7 @@ TM.Stock = TM.Stock || {};
         }
         return $gameTemp._tmCrowd;
     };
+    TM.Shift.lilyActor = () => crowd().lily;
 
     // Taken if another customer reserved the tile or is still on it
     const isTaken = (actors, key, self) => Object.values(actors).some(
