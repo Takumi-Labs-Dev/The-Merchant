@@ -17,11 +17,11 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_CG v0.2: layered character art (data/TM_CG.json, img/tm_cg/)
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
-- TM_Stock v0.5: stock, prices, restock, cash box (data/TM_Items.json)
+- TM_Stock v0.5.1: stock, prices, restock, cash box, item icons (data/TM_Items.json, img/tm_icons/)
 - TM_Shift v0.13: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.5: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.2: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.2: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Craft v0.1.3: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_UI v0.2: theme, sounds, sparkle
 
 ## Shared rules

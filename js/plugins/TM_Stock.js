@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.5 Shop and tavern stock, restocking, prices, cash box.
+ * @plugindesc [TM] v0.5.1 Shop and tavern stock, restocking, prices, cash box.
  * @author Takumi Labs
  * @orderAfter TM_Time
  *
@@ -28,6 +28,12 @@
  *
  * CRAFTING (TM_Craft, optional): crafted goods share the displays, and the
  * supplier sells materials in the shop restock menu.
+ *
+ * ICONS: "icon" in TM_Items.json and TM_Craft.json. Numbers below 10000 are
+ * icons in MZ's own IconSet. 10000 and up are icons in
+ * img/tm_icons/TM_Icons.png, 32x32 each and 16 to a row: 10000 is the first,
+ * 10016 starts the second row. Both kinds work wherever MZ draws an icon,
+ * also as \I[10000] in messages. 0 is no icon.
  *
  * Script calls
  *   TM.Stock.items(station)  item(id)  count(id)  has(id)  price(id)
@@ -88,6 +94,44 @@ TM.Stock = TM.Stock || {};
     };
 
     const config = () => window.$dataTmItems;
+
+    //-------------------------------------------------------------------------
+    // Icons from our own sheet, so MZ's IconSet stays as it is
+    //-------------------------------------------------------------------------
+    const ICON_BASE = 10000;
+    const ICON_SIZE = 32;
+    const ICON_COLUMNS = 16;
+    let iconSheet = null;
+    // Kept here because MZ empties its own image cache between scenes
+    const icons = () => iconSheet = iconSheet ||
+        Bitmap.load("img/tm_icons/TM_Icons.png");
+
+    const _Scene_Boot_start = Scene_Boot.prototype.start;
+    Scene_Boot.prototype.start = function() {
+        icons(); // ready long before the first menu opens
+        _Scene_Boot_start.call(this);
+    };
+
+    const _drawIcon = Window_Base.prototype.drawIcon;
+    Window_Base.prototype.drawIcon = function(iconIndex, x, y) {
+        if (!(iconIndex >= ICON_BASE)) {
+            _drawIcon.call(this, iconIndex, x, y);
+            return;
+        }
+        if (!icons().isReady()) return; // missing file: no icon, no crash
+        const cell = iconIndex - ICON_BASE;
+        this.contents.blt(icons(), (cell % ICON_COLUMNS) * ICON_SIZE,
+            Math.floor(cell / ICON_COLUMNS) * ICON_SIZE,
+            ICON_SIZE, ICON_SIZE, x, y);
+    };
+
+    // Draws an item's icon in a list row and returns the width it takes
+    TM.Stock.drawRowIcon = (window, icon, rect) => {
+        if (!icon) return 0;
+        window.drawIcon(icon, rect.x,
+            rect.y + Math.floor((rect.height - ICON_SIZE) / 2));
+        return ICON_SIZE + 6;
+    };
     // Skill values from both trees. 0 without TM_Skills.
     const skill = key => TM.Skills && TM.Skills.both ? TM.Skills.both(key) : 0;
 
@@ -403,7 +447,8 @@ TM.Stock = TM.Stock || {};
             const rect = this.itemLineRect(index);
             const half = Math.floor(rect.width / 2);
             this.changePaintOpacity(this.isEnabled(item));
-            this.drawText(item.name, rect.x, rect.y, half);
+            const icon = TM.Stock.drawRowIcon(this, item.icon, rect);
+            this.drawText(item.name, rect.x + icon, rect.y, half - icon - 6);
             this.drawText("Have " + (item.count ? item.count()
                 : TM.Stock.count(item.id)),
                 rect.x + half, rect.y, half / 2);

@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.2 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.3 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -13,7 +13,7 @@
  *
  * Load order: ..., TM_Stock, TM_Shift, TM_Lily, TM_Skills, TM_Craft, TM_UI.
  * Needs data/TM_Craft.json (every number, material, recipe and letter), and
- * TM_Stock v0.5, TM_Shift v0.13 and TM_Skills v0.2 or later.
+ * TM_Stock v0.5.1, TM_Shift v0.13 and TM_Skills v0.2 or later.
  *
  * EVENTS (on every shop map)
  *   Workbench: plugin command "Open workbench".
@@ -217,13 +217,14 @@ TM.Craft = TM.Craft || {};
             for (const q of qualitiesOf(r)) {
                 list.push(like(r.joins, {
                     id: stockId(r.id, q.id), name: goodsName(r, q),
+                    icon: r.icon || 0,
                     price: Math.round(r.price * q.price),
                     recipe: r.id, quality: q.id }));
             }
         }
         for (const m of config().materials) {
             list.push(like("goods", { id: shelfId(m.id), name: m.name,
-                price: m.value, material: m.id }));
+                icon: m.icon || 0, price: m.value, material: m.id }));
         }
         goodsCache = { from: config(), list };
         return list;
@@ -481,7 +482,7 @@ TM.Craft = TM.Craft || {};
     //=========================================================================
     // Windows
     //=========================================================================
-    // Rows of {left, right, enabled, value}
+    // Rows of {left, right, enabled, value, icon}
     class Window_TmRows extends Window_Selectable {
         initialize(rect) {
             super.initialize(rect);
@@ -514,8 +515,9 @@ TM.Craft = TM.Craft || {};
             const rect = this.itemLineRect(index);
             const right = row.right ? this.textWidth(row.right) : 0;
             this.changePaintOpacity(row.enabled !== false);
-            this.drawText(row.left, rect.x, rect.y,
-                rect.width - (right ? right + 12 : 0));
+            const icon = TM.Stock.drawRowIcon(this, row.icon, rect);
+            this.drawText(row.left, rect.x + icon, rect.y,
+                rect.width - icon - (right ? right + 12 : 0));
             if (right) {
                 this.drawText(row.right, rect.x, rect.y, rect.width, "right");
             }
@@ -669,11 +671,11 @@ TM.Craft = TM.Craft || {};
                 gold($gameParty.gold()));
             this._list.setRows(this._tab === "recipes"
                 ? config().recipes.filter(r => TM.Craft.knows(r.id)).map(r => ({
-                    left: r.name, value: r, right: r.keepsake ? ""
+                    left: r.name, icon: r.icon, value: r, right: r.keepsake ? ""
                         : "x" + qualitiesOf(r).reduce((sum, q) => sum +
                             TM.Stock.count(stockId(r.id, q.id)), 0) }))
                 : config().materials.map(m => ({
-                    left: m.name, value: m,
+                    left: m.name, icon: m.icon, value: m,
                     right: TM.Craft.count(m.id) + "/" +
                         config().storageMax })));
             this.refreshPage();
@@ -890,7 +892,8 @@ TM.Craft = TM.Craft || {};
                 " of " + orderSlots() + " open      Gold: " +
                 gold($gameParty.gold()));
             this._list.setRows(state().orders.map(o => ({
-                left: recipe(o.recipe).name, right: gold(orderPay(o)),
+                left: recipe(o.recipe).name, icon: recipe(o.recipe).icon,
+                right: gold(orderPay(o)),
                 value: o })));
             this.refreshPage();
         }
