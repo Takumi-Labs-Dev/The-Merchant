@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.3 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.4 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
