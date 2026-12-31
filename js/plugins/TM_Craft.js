@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.1 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -500,12 +500,13 @@ TM.Craft = TM.Craft || {};
             return this._rows ? this._rows.length : 0;
         }
 
-        row() {
+        // Not row(): MZ uses that name for the cursor's line number
+        picked() {
             return this._rows[this.index()] || null;
         }
 
         isCurrentItemEnabled() {
-            return !!this.row() && this.row().enabled !== false;
+            return !!this.picked() && this.picked().enabled !== false;
         }
 
         drawItem(index) {
@@ -523,7 +524,7 @@ TM.Craft = TM.Craft || {};
 
         select(index) {
             super.select(index);
-            if (this._onMove && this._rows) this._onMove(this.row());
+            if (this._onMove && this._rows) this._onMove(this.picked());
         }
     }
 
@@ -681,7 +682,7 @@ TM.Craft = TM.Craft || {};
         refreshPage() {
             if (!this._page || !this._list._rows) return;
             const piece = state().piece;
-            const row = this._list.row() || this._list._rows[0];
+            const row = this._list.picked() || this._list._rows[0];
             if (piece) this.showPiece(piece);
             else if (this._result) this.showResult(this._result);
             else if (!row) this.show([], []);
@@ -840,7 +841,7 @@ TM.Craft = TM.Craft || {};
         }
 
         onAction() {
-            const run = this._actions.row().run;
+            const run = this._actions.picked().run;
             if (run === "close") {
                 this.closeActions();
                 return;
@@ -896,7 +897,7 @@ TM.Craft = TM.Craft || {};
 
         refreshPage() {
             if (!this._page) return;
-            const row = this._list.row();
+            const row = this._list.picked();
             const order = row && row.value;
             if (this._done) {
                 this._page.setLines(["You send off the " + this._done.name +
@@ -942,7 +943,7 @@ TM.Craft = TM.Craft || {};
         }
 
         onAction() {
-            const run = this._actions.row().run;
+            const run = this._actions.picked().run;
             if (run === "close") {
                 this.closeActions();
                 return;
