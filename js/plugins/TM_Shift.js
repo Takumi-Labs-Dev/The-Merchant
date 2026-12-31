@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.14.1 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14.2 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -40,8 +40,11 @@
  * dish may take a crafted one that shares its place in the same way.
  *
  * SERVING: stand across the counter from the customer (or one tile to the
- * side) and the conversation opens when they arrive. After "Not yet", step
- * away and back, or press OK.
+ * side) and the conversation opens when they arrive. After "Not yet", press
+ * OK or tap the customer.
+ * In the shop you stay at the counter during a shift: keys only turn you and
+ * a tap does not walk. "Leave counter" on the side panel (or its key, see
+ * the parameter) lets you walk. You stay again when you come back to it.
  * Dishes and their times of day are in data/TM_Items.json. "src" is the
  * picture's x, y, width, height on the tile sheet.
  *
@@ -116,6 +119,9 @@
  *   TM.Shift.join(lilyQueue)        close your station and take hers
  *   TM.Shift.takeOrders()           walk the tavern and take orders
  *   TM.Shift.callLily()             close her station; she helps at yours
+ *   TM.Shift.counterButton()        {label} of the button that leaves or
+ *                                   takes the shop counter, or null
+ *   TM.Shift.toggleCounter()        does what that button says
  *   TM.Shift.stationHere()          "shop", "tavern" or null for this map
  *   TM.Shift.isOccupied(x, y)       someone or a chair blocks the player
  *   TM.Shift.lilyActor()            Lily as she stands on this map, or null
@@ -152,6 +158,12 @@
  *
  * @command tavernChest
  * @text Tavern chest (earnings, restock)
+ *
+ * @param leaveKey
+ * @text Leave the shop counter key
+ * @desc An MZ input name: pageup (Q), pagedown (W), shift
+ * @type string
+ * @default pageup
  *
  * @param foodSheet
  * @text Food picture sheet
@@ -401,7 +413,9 @@ TM.Stock = TM.Stock || {};
         if (TM.Sound) TM.Sound.item(id);
         else SoundManager.playOk();
     };
-    const playerOn = tile =>
+    const playerAway = () => !!TM.SplitScreen && !!TM.SplitScreen.isPeeking &&
+        TM.SplitScreen.isPeeking(); // only looking at this room
+    const playerOn = tile => !playerAway() &&
         tile.x === $gamePlayer.x && tile.y === $gamePlayer.y;
     // True once Lily and the player work the same station
     const isJoined = queue => !!queue && queue.helper === "lily";
@@ -3462,6 +3476,105 @@ TM.Stock = TM.Stock || {};
             tile: spot, toward: shop ? counterToward(mark) : 8 };
     };
 
+    //-------------------------------------------------------------------------
+    // Staying at the shop counter. queue.post is "on" while you stay, "off"
+    // after "Leave counter", and gone once you have walked away from it.
+    //-------------------------------------------------------------------------
+    const LEAVE_KEY = String(params.leaveKey || "pageup");
+    const KEY_NAMES = { pageup: "Q", pagedown: "W", tab: "Tab",
+        shift: "Shift" };
+    const leaveKeyName = KEY_NAMES[LEAVE_KEY] || LEAVE_KEY;
+
+    // The running shop shift, if you are at its counter
+    const counterShift = () => {
+        const queue = TM.Time.shift() && TM.Shift.queue();
+        if (!queue || queue.station !== "shop" || !onThisMap(queue) ||
+            TM.Queue.isDone(queue)) return null;
+        const mark = marker("counter");
+        if (!mark || !behindCounter(standTile(mark), counterToward(mark))) {
+            return null;
+        }
+        // Lily's own place beside you: you have to be able to step aside
+        const spots = sideBySide(queue) ? counterSpots() : null;
+        return spots && playerOn(spots.lily) ? null : queue;
+    };
+
+    const staying = () => {
+        const queue = TM.Shift.queue();
+        return !!queue && queue.post === "on" && !!counterShift();
+    };
+
+    const updatePost = () => {
+        const queue = TM.Shift.queue();
+        if (!queue || queue.station !== "shop" || !onThisMap(queue)) return;
+        if (!counterShift()) {
+            delete queue.post;
+        } else if (!queue.post && !$gamePlayer.isMoving() && !Input.dir4 &&
+            !$gameTemp.isDestinationValid()) {
+            queue.post = "on";
+        }
+    };
+
+    TM.Shift.counterButton = () => {
+        const queue = counterShift();
+        if (!queue || !queue.post) return null;
+        return { label: (queue.post === "on" ? "Leave counter ("
+            : "Stay at counter (") + leaveKeyName + ")" };
+    };
+
+    TM.Shift.toggleCounter = () => {
+        const queue = counterShift();
+        if (!queue || !queue.post || $gameMessage.isBusy() ||
+            $gameMap.isEventRunning() || $gameTemp._tmDialog) return;
+        queue.post = queue.post === "on" ? "off" : "on";
+        $gameTemp.clearDestination();
+        notice("");
+        SoundManager.playOk();
+    };
+
+    const stayNotice = () => notice("You are at the counter. Leave counter (" +
+        leaveKeyName + ") lets you walk.");
+
+    // Keys turn you on the spot
+    const _moveByInputForPost = Game_Player.prototype.moveByInput;
+    Game_Player.prototype.moveByInput = function() {
+        if (!staying()) return _moveByInputForPost.call(this);
+        if (this.isMoving() || !this.canMove()) return;
+        const d = this.getInputDirection();
+        if (d > 0) this.setDirection(d);
+        if ([2, 4, 6, 8].some(k => Input.isTriggered(
+            { 2: "down", 4: "left", 6: "right", 8: "up" }[k]))) stayNotice();
+    };
+
+    // A tap on the customer serves them, a tap right beside you still uses
+    // what is there, and any other tap does nothing
+    const _onMapTouchForPost = Scene_Map.prototype.onMapTouch;
+    Scene_Map.prototype.onMapTouch = function() {
+        if (!staying()) return _onMapTouchForPost.call(this);
+        if (!$gamePlayer.canMove() || !TouchInput.isTriggered()) return;
+        if (TM.SplitScreen && TM.SplitScreen.mapWidth &&
+            TouchInput.x >= TM.SplitScreen.mapWidth()) return; // side panel
+        const x = $gameMap.canvasToMapX(TouchInput.x);
+        const y = $gameMap.canvasToMapY(TouchInput.y);
+        const here = atYourCounter();
+        const c = here && here.customer;
+        // Sprites are taller than a tile, so their head counts too
+        if (c && x === here.tile.x &&
+            (y === here.tile.y || y === here.tile.y - 1)) {
+            $gamePlayer.setDirection(10 - here.toward);
+            if (!$gameTemp._tmDialog) $gameTemp._tmDialog = serveDialog();
+            return;
+        }
+        const dx = x - $gamePlayer.x;
+        const dy = y - $gamePlayer.y;
+        if (Math.abs(dx) + Math.abs(dy) === 1) {
+            $gamePlayer.setDirection(directionTo(x, y));
+            _onMapTouchForPost.call(this);
+        } else if (dx !== 0 || dy !== 0) {
+            stayNotice();
+        }
+    };
+
     const STILL_FRAMES = 12;
 
     // Opens the conversation by itself. After "Not yet" it stays closed for
@@ -3602,6 +3715,10 @@ TM.Stock = TM.Stock || {};
         if (!sceneActive) return;
         updateSleep();
         updateRound();
+        updatePost();
+        if (Input.isTriggered(LEAVE_KEY) && !$gameTemp._tmSwapView) {
+            TM.Shift.toggleCounter();
+        }
         watchCounter();
     };
 
