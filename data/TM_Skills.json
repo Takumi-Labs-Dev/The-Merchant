@@ -158,19 +158,19 @@
       {"name": "Artisan", "effect": "Learn the Beast Core Blade recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"recipeBlade": 1}},
       {"name": "Master Crafter", "effect": "+1 score on every recipe.", "stats": {"Crafting skill": 1}, "needs": null, "mods": {"craftScore": 1}}
     ]},
-    {"name": "Dungeons", "color": "#b5645a", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
-      {"name": "Lantern Bearer", "effect": "See further in the dark.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Tough Boots", "effect": "Take less damage.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Forager", "effect": "Gather more nodes.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Pack Mule", "effect": "Carry more loot.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Keen Ear", "effect": "Avoid ambushes.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Trap Sense", "effect": "Spot traps.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Battle Ready", "effect": "Better combat stats.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Treasure Nose", "effect": "Richer chests.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Safe Retreat", "effect": "Keep loot when retreating.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Deep Delver", "effect": "Reach lower floors.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Monster Lore", "effect": "Bonus drops from known foes.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"},
-      {"name": "Dungeon Master", "effect": "A run takes one slot less.", "stats": {"Dungeons skill": 1}, "needs": "Dungeons system"}
+    {"name": "Dungeons", "color": "#b5645a", "trees": ["you"], "release": "beta", "adult": false, "skills": [
+      {"name": "Lantern Bearer", "effect": "See the exact monsters on each floor before you hire.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"dungeonSight": 1}},
+      {"name": "Tough Boots", "effect": "Injuries heal 1 day sooner.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"injuryDays": 1}},
+      {"name": "Forager", "effect": "+1 material on each cleared floor.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"forage": 1}},
+      {"name": "Pack Mule", "effect": "Crew Carry +2.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"crewCarry": 2}},
+      {"name": "Keen Ear", "effect": "The crew acts first in the first round.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"crewFirst": 1}},
+      {"name": "Trap Sense", "effect": "30% chance that a fallen mercenary is not injured.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"injuryLuck": 30}},
+      {"name": "Battle Ready", "effect": "Crew Attack +10%.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"crewAttack": 10}},
+      {"name": "Treasure Nose", "effect": "Finds turn up 5% more often.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"findChance": 5}},
+      {"name": "Safe Retreat", "effect": "A beaten crew keeps all its loot.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"safeRetreat": 1}},
+      {"name": "Deep Delver", "effect": "Guardians have 10% less Health.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"guardianWeak": 10}},
+      {"name": "Monster Lore", "effect": "Beast Cores are twice as common.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"coreChance": 100}},
+      {"name": "Dungeon Master", "effect": "The walk home takes 1 slot less, never under 1.", "stats": {"Dungeons skill": 1}, "needs": null, "mods": {"walkHome": 1}}
     ]},
     {"name": "Clothworking", "color": "#d98ab5", "trees": ["you"], "release": "alpha1", "adult": false, "skills": [
       {"name": "Needle and Thread", "effect": "Sew basic cloth goods.", "stats": {"Clothworking skill": 1}, "needs": "Clothworking system"},

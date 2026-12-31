@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.3 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.4 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -965,6 +965,9 @@ TM.Craft = TM.Craft || {};
     }
 
     TM.Craft.Scenes = { bench: Scene_TmBench, orders: Scene_TmOrders };
+    // The list, page and two-pane screen, for other TM_ plugins (TM_Mercs)
+    TM.Craft.Parts = { Rows: Window_TmRows, Page: Window_TmPage,
+        TwoPane: Scene_TmTwoPane };
 
     //-------------------------------------------------------------------------
     // Event commands
