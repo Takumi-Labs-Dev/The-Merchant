@@ -3,7 +3,7 @@
 The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx and docs/The_Merchant_Alpha_Prompts.docx. Discord embeds are in docs/embeds/. Where a task message conflicts with the plan, the message wins.
 
 ## Beta scope
-- Beta release date: January 10, 2027. All 14 beta steps ship then, plus step 11b (between shifts, game plan section 11b). Game plan section 18 has the test rounds.
+- Beta release date: January 10, 2027. All 14 beta steps ship then, plus step 11b (between shifts, game plan section 11b) and step 12b (UI, panel and battle redesign, section 12b, planned). Game plan section 18 has the test rounds.
 - The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries with turn-based battles, Lily's four-chapter story with quests, things to do between shifts (tidying, window, dice, gifts, meals, Join me, closing time), my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
 - I am a merchant. I never enter a dungeon and I am never in a battle. I hire mercenaries and command them in turn-based battles (MZ's own system, front view) from the shop. Their ranks and skills suit certain dungeons and monsters. No dungeon maps to walk.
 - Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental, tabs, and more to do between shifts.
@@ -55,7 +55,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - The maps are parallax maps: the player sees img/layers, not the editor tiles. Place events on what the layer images show (bench 13,6 and special orders 13,5 and 14,5 in the shop, notice board 16,8 in the tavern). A usable event on a wall or table needs priority Same as characters.
 - While I serve at the shop counter I stay put until I press Leave counter (Q). While I peek I am not on that map (hidden, in nobody's way, no walking): check TM.SplitScreen.isPeeking().
 - Every event I can use has <tm:shine> in its Note, once per object.
-- Dungeons use MZ's own monsters, battle backgrounds, animations and sounds, and the elements of Database > Types ("element", "weak" and "resist" in data/TM_Mercs.json).
+- Dungeons use MZ's own monsters, animations and sounds. Their battle backgrounds are MZ's own until the new ones from step 12b (game plan section 12b) are made. They also use the elements of Database > Types ("element", "weak" and "resist" in data/TM_Mercs.json).
 - Inside a window or scene, do not reuse MZ method names, and remember that activate() selects the current row again.
 - All characters are adults.
 

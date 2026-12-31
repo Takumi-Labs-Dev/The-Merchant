@@ -28,7 +28,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 
 ### ᴘʀᴏᴊᴇᴄᴛ ꜱᴛᴀᴛᴜꜱ
 **Platform:** PC · **Engine:** RPG Maker MZ
-**Beta:** Shop, tavern, crafting, mercenaries & Lily's story · Mechanics built, now testing · **January 10, 2027**
+**Beta:** Shop, tavern, crafting, mercenaries & Lily's story · Built and tested, new look on the way · **January 10, 2027**
 **Alpha v1:** The town, the loan, brewing & Mirela · Follows the beta
 **Alpha v2:** Full town & character stories · Follows alpha v1
 

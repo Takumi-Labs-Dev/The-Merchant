@@ -18,6 +18,7 @@
 • Turn-based battles: you give the orders, they do the fighting
 • Skills made for certain dungeons and monsters, so pick the right crew
 • After every floor: go deeper, or call them home?
+• *Coming before release:* a new battle screen, and dungeon backgrounds marked by the monsters that live there
 
 **Lɪʟʏ's Sᴛᴏʀʏ**
 • A torn ledger page, a missing crew and a key that fits nothing
@@ -34,7 +35,7 @@
 • Lily's trait creator and 2 outfits
 • Lily drawn in 4 poses, with expressions that change as she talks
 • Decision cards
-• Radial skill trees: 84 skills for you, 120 for Lily
+• Radial skill trees: 84 skills for you, 120 for Lily, each with its own icon
 • Stamina for you both
 • Affection, trust and Strain (first version)
 
