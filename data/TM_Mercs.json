@@ -160,11 +160,14 @@
       "rank": "copper", "walk": 2, "openAtStart": true, "families": ["beast", "crawler"],
       "back": ["DirtCave", "DirtCave"], "music": "Battle1", "guardianMusic": "Battle4",
       "floors": [
-        {"name": "The Mouth", "groups": [["boar", "wolf"], ["wolf", "spider"], ["spider", "centipede"]], "items": 4,
+        {"name": "The Mouth", "picture": "TM_Cave1", "air": {"count": 16, "color": "#e6f0dc", "rise": -0.12},
+          "groups": [["boar", "wolf"], ["wolf", "spider"], ["spider", "centipede"]], "items": 4,
           "loot": {"timber": 4, "hide": 3, "herb": 4, "meat": 3}},
-        {"name": "The Webs", "groups": [["spider", "spider", "wolf"], ["boar", "centipede", "wolf"], ["centipede", "spider", "boar"]], "items": 5,
+        {"name": "The Webs", "picture": "TM_Cave2", "air": {"count": 14, "color": "#bfe0dc", "rise": -0.15},
+          "groups": [["spider", "spider", "wolf"], ["boar", "centipede", "wolf"], ["centipede", "spider", "boar"]], "items": 5,
           "loot": {"timber": 2, "hide": 3, "herb": 3, "meat": 3, "silk": 3}},
-        {"name": "The Den", "groups": [["boar", "boar"], ["wolf", "wolf", "spider"], ["centipede", "boar"]], "guardian": "mossback", "items": 6,
+        {"name": "The Den", "picture": "TM_Cave3", "air": {"count": 20, "color": "#f6e2a0", "rise": 0.1},
+          "groups": [["boar", "boar"], ["wolf", "wolf", "spider"], ["centipede", "boar"]], "guardian": "mossback", "items": 6,
           "loot": {"timber": 1, "hide": 4, "herb": 1, "meat": 3, "silk": 4}}
       ],
       "finds": {"coins": 75, "cup": 25}, "blueprints": {"2": "scarf"}},
@@ -172,11 +175,14 @@
       "rank": "iron", "walk": 3, "opensAfter": ["cave", 2], "families": ["stone", "undead"],
       "back": ["RockCave", "RockCave"], "music": "Battle2", "guardianMusic": "Battle5",
       "floors": [
-        {"name": "The Upper Shaft", "groups": [["crab", "miner"], ["crab", "crab"], ["miner", "wisp"]], "items": 4,
+        {"name": "The Upper Shaft", "picture": "TM_Mine1", "air": {"count": 16, "color": "#f0d8a8", "rise": -0.1}, "lights": [[542, 224, 110, "#ffb050"]],
+          "groups": [["crab", "miner"], ["crab", "crab"], ["miner", "wisp"]], "items": 4,
           "loot": {"timber": 2, "copper": 5, "iron": 2}},
-        {"name": "The Long Gallery", "groups": [["golem", "wisp"], ["miner", "miner", "crab"], ["golem", "crab"]], "items": 5,
+        {"name": "The Long Gallery", "picture": "TM_Mine2", "air": {"count": 18, "color": "#b8cce0", "rise": -0.1}, "lights": [[560, 299, 60, "#ffb050"]],
+          "groups": [["golem", "wisp"], ["miner", "miner", "crab"], ["golem", "crab"]], "items": 5,
           "loot": {"timber": 1, "copper": 3, "iron": 4, "crystal": 1}},
-        {"name": "The Bottom", "back": ["LavaCave", "LavaCave"], "groups": [["golem", "miner"], ["golem", "golem"], ["wisp", "miner", "crab"]], "guardian": "warden", "items": 6,
+        {"name": "The Bottom", "picture": "TM_Mine3", "air": {"count": 22, "color": "#ff8a4a", "rise": 0.45}, "lights": [[80, 310, 120, "#ff5a28"], [865, 320, 130, "#ff5a28"]],
+          "back": ["LavaCave", "LavaCave"], "groups": [["golem", "miner"], ["golem", "golem"], ["wisp", "miner", "crab"]], "guardian": "warden", "items": 6,
           "loot": {"copper": 2, "iron": 4, "crystal": 3, "core": 1}}
       ],
       "finds": {"coins": 55, "cup": 30, "relic": 15}, "blueprints": {"2": "dagger", "3": "charm"}}
