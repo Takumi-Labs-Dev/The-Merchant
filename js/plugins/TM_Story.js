@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.2 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.3 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -813,6 +813,15 @@ TM.Story = TM.Story || {};
             const x = $gameMap.roundXWithDirection(this.x, d);
             const y = $gameMap.roundYWithDirection(this.y, d);
             if (talkTo(x, y) || talkAcross(x, y)) return true;
+            // Right beside you, or on your tile, also counts, as long as
+            // you do not face something else you can use
+            const lily = lilyActor();
+            const near = !!lily && Math.abs(lily.x - this.x) +
+                Math.abs(lily.y - this.y) <= 1;
+            const other = [[this.x, this.y], [x, y]].some(([ex, ey]) =>
+                $gameMap.eventsXy(ex, ey).some(e =>
+                    e.page() && e.list().length > 1));
+            if (near && !other && talkTo(lily.x, lily.y)) return true;
         }
         return _triggerButtonAction.call(this);
     };
@@ -832,6 +841,7 @@ TM.Story = TM.Story || {};
         for (const kind of KINDS) {
             const track = trackOf(kind);
             const step = stepOf(kind, track);
+            if (step && step.talk === "intro") return "shop"; // day 1
             if (step && step.place && step.type !== "scene" &&
                 talkReady(step, track, false)) return step.place;
         }
@@ -846,6 +856,8 @@ TM.Story = TM.Story || {};
         return wanted && TM.Shift.stationMap(wanted) > 0
             ? wanted : _room.apply(this, arguments);
     };
+
+    TM.Shift.lilyWaits = () => hasNews();
 
     const NEAR = 3;
     const holdLily = () => {

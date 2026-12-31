@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.5 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.6 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -540,18 +540,28 @@ TM.Craft = TM.Craft || {};
         }
     }
 
-    // Plain lines of text. Long lines wrap.
+    // Plain lines of text. Long lines wrap, and a long page gets smaller
+    // letters, so the end is never cut off.
     class Window_TmPage extends Window_Base {
         setLines(lines) {
             const text = lines.join("\n");
             if (text === this._text) return;
             this._text = text;
             this.contents.clear();
-            let y = 0;
-            for (const line of lines.flatMap(l => this.wrap(l))) {
-                this.drawText(line, 0, y, this.innerWidth);
-                y += this.lineHeight();
+            this.resetFontSettings();
+            let step = this.lineHeight();
+            let rows = lines.flatMap(l => this.wrap(l));
+            while (rows.length * step > this.innerHeight && step > 20) {
+                step -= 2;
+                this.contents.fontSize = Math.min(this.contents.fontSize,
+                    step - 6);
+                rows = lines.flatMap(l => this.wrap(l));
             }
+            rows.forEach((row, i) => this.drawTmRow(row, i * step, step));
+        }
+
+        drawTmRow(row, y, height) {
+            this.contents.drawText(row, 0, y, this.innerWidth, height);
         }
 
         wrap(line) {

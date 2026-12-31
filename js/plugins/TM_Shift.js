@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.14 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14.1 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -119,6 +119,8 @@
  *   TM.Shift.stationHere()          "shop", "tavern" or null for this map
  *   TM.Shift.isOccupied(x, y)       someone or a chair blocks the player
  *   TM.Shift.lilyActor()            Lily as she stands on this map, or null
+ *   TM.Shift.lilyWaits              set by TM_Story: true while she has
+ *                                   something to say and should not step aside
  *   TM.Shift.autoOutcome(queue, customer, choice)  a sale made without you
  *
  * SKILLS (TM_Skills, optional): without it every bonus is 0.
@@ -1597,6 +1599,10 @@ TM.Stock = TM.Stock || {};
         return tiles.length > 0 ? randomOf(tiles) : null;
     };
 
+    // Pushing this long moves her even if she waits for you. With no room to
+    // step aside, she lets you squeeze past.
+    const PUSH_FRAMES = 45;
+
     const roam = (data, look) => {
         if (!data.lily) {
             const start = roamStart();
@@ -1606,13 +1612,20 @@ TM.Stock = TM.Stock || {};
             data.lily._roamWait = 60;
         }
         const actor = data.lily;
-        if ($gameTemp._tmBump) { // you walked into her: she steps aside
-            $gameTemp._tmBump = false;
+        // She stays while she has something to say, unless you keep pushing
+        const pushed = !!$gameTemp._tmBump;
+        $gameTemp._tmBump = false;
+        actor._pushed = pushed ? (actor._pushed || 0) + 1
+            : Math.max(0, (actor._pushed || 0) - 0.1);
+        if (actor._yield > 0) actor._yield -= 1;
+        const asks = !!TM.Shift.lilyWaits && TM.Shift.lilyWaits();
+        if (pushed && (!asks || actor._pushed > PUSH_FRAMES)) {
             const aside = [2, 4, 6, 8].filter(d => canStep(actor.x, actor.y, d))
                 .map(d => ({ x: $gameMap.roundXWithDirection(actor.x, d),
                     y: $gameMap.roundYWithDirection(actor.y, d), face: 0 }))
                 .filter(t => canRoam(t.x, t.y));
             if (aside.length > 0) sendTo(actor, randomOf(aside));
+            else if (actor._pushed > PUSH_FRAMES) actor._yield = 60;
             actor._roamWait = 180; // and stays out of the way for a while
         } else if (actor.hasArrived() && !$gameMap.isEventRunning() &&
             --actor._roamWait <= 0) {
@@ -1966,6 +1979,13 @@ TM.Stock = TM.Stock || {};
                 t = from.get(t)) {
                 blocked.delete(t % width + "," + Math.floor(t / width));
             }
+        }
+        // Off duty she is always solid, even on the only way: walking into
+        // her makes her step aside, so she never shuts you in
+        const lily = crowd().lily;
+        if (lily && !TM.Time.shift() && !$gameTemp._tmSleep &&
+            !(lily._yield > 0) && !playerOn(lily)) {
+            blocked.add(tileKey(lily));
         }
         return blocked;
     };

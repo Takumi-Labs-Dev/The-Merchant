@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Turn-based battles for hired crews (front view).
+ * @plugindesc [TM] v0.2 Turn-based battles for hired crews (front view).
  * @author Takumi Labs
  * @base TM_Mercs
  * @orderAfter TM_Mercs
@@ -31,10 +31,15 @@
  * RULES
  *   Damage is Attack x power - Defense, give or take 20%, at least 1. There
  *   are no critical hits.
- *   A family skill does double damage to its family (star mark).
+ *   A family skill does double damage to its family (star mark). Part of it
+ *   comes from the family's weak element, see below.
  *   Stone and Undead take 60% from everything not made for them.
  *   A mercenary takes 25% less from the family they are strong against.
- *   "Call them home" always works. The crew keeps what it has.
+ *   "Go home" always works. The crew keeps what it has.
+ *   Elements are MZ's own, from Database > Types. Every skill, move and
+ *   monster in data/TM_Mercs.json names them ("element", "weak", "resist").
+ *   A weak monster takes 125%, a resisting one 75% ("weakTo", "resists").
+ *   An element name that is not in your list counts as no element.
  *   Auto-battle shows up on floors a crew has cleared before. Press cancel
  *   (Esc, X or right click) to take over again.
  *
@@ -61,7 +66,7 @@ TM.Battle = TM.Battle || {};
     //=========================================================================
     // Database entries, made at the start of the game
     //=========================================================================
-    const TRAIT = { rate: 13, param: 21, xparam: 22, sparam: 23,
+    const TRAIT = { element: 11, rate: 13, param: 21, xparam: 22, sparam: 23,
         attack: 35, skillType: 41, flag: 62 };
     const SCOPE = { enemy: 1, enemies: 2, ally: 7, crew: 8, fallen: 9,
         self: 11 };
@@ -78,6 +83,14 @@ TM.Battle = TM.Battle || {};
         config().moves.findIndex(m => m.id === id);
     const GUARD = () => base + 1 + config().skills.length;
     const GUARD_STATE = () => base + 1 + config().states.length;
+
+    // An element of Database > Types by its name, 0 when it is not there
+    const elementId = name => Math.max(0,
+        $dataSystem.elements.indexOf(name || "-"));
+    const elementTraits = m => [["weak", "weakTo"], ["resist", "resists"]]
+        .flatMap(([list, rate]) => (m[list] || []).filter(elementId).map(
+            name => trait(TRAIT.element, elementId(name),
+                config()[rate] / 100)));
 
     const put = (table, id, entry) => {
         while (table.length <= id) table.push(null);
@@ -97,8 +110,9 @@ TM.Battle = TM.Battle || {};
                 { code: 11, dataId: 0, value1: s.revive / 100, value2: 0 });
         }
         return Object.assign({ name: s.name, iconIndex: s.icon || 0,
-            description: s.text || "", animationId: s.animation || 0,
-            damage: { critical: false, elementId: 0,
+            description: (elementId(s.element) ? s.element + ". " : "") +
+                (s.text || ""), animationId: s.animation || 0,
+            damage: { critical: false, elementId: elementId(s.element),
                 formula: hits ? "TM.Battle.damage(this, a, b)"
                     : String(s.heal || 0),
                 type: hits ? 1 : s.heal ? 3 : 0, variance: hits ? 20 : 0 },
@@ -178,7 +192,8 @@ TM.Battle = TM.Battle || {};
             traits: [trait(TRAIT.xparam, 0, c.accuracy.monsters / 100)]
                 .concat(m.guardian ? c.states.filter(s => s.stun).map(s =>
                     trait(TRAIT.rate, stateId(s.id),
-                        1 - c.guardianShakesOff / 100)) : []),
+                        1 - c.guardianShakesOff / 100)) : [])
+                .concat(elementTraits(m)),
             _tm: m }));
         for (let i = 0; i < c.suppliesMax; i++) {
             put($dataItems, base + 1 + i, { name: "", iconIndex: 0 });
@@ -224,7 +239,7 @@ TM.Battle = TM.Battle || {};
     const wordsForCrew = terms => {
         const commands = terms.commands.slice();
         commands[0] = "Fight";
-        commands[1] = "Call them home";
+        commands[1] = "Go home";
         commands[2] = "Attack";
         commands[3] = "Guard";
         commands[4] = "Supply";
@@ -332,6 +347,12 @@ TM.Battle = TM.Battle || {};
         return f.others < 100 ? "dull" : "";
     };
 
+    // 1.25 against a weak element, 0.75 against a resisted one, 1 otherwise
+    const elementFeel = (skill, enemy) => {
+        const id = elementId(skill.element);
+        return id ? enemy.elementRate(id) : 1;
+    };
+
     // The damage formula of every skill and move
     TM.Battle.damage = (action, a, b) => {
         const s = action.item()._tm;
@@ -359,6 +380,7 @@ TM.Battle = TM.Battle || {};
         const subject = this.subject();
         const result = target.result();
         result._tmFeel = "";
+        result._tmElement = 1;
         if (!s || !result.used) return;
         if (s.cover) subject.addState(stateId(s.cover));
         if (!subject.isActor() || !result.isHit()) return;
@@ -367,6 +389,8 @@ TM.Battle = TM.Battle || {};
         }
         if (!s.power || !target.isEnemy()) return;
         result._tmFeel = feel(s, target);
+        result._tmElement = elementFeel(s, target);
+        result._tmElementName = s.element;
         fight.hits += 1;
         if (result._tmFeel === "dull") fight.dull += 1;
         if (s.steal && !target._tmRobbed) {
@@ -525,14 +549,17 @@ TM.Battle = TM.Battle || {};
             const action = BattleManager.inputtingAction();
             const skill = action && action.item() && action.item()._tm;
             const how = skill && skill.power ? feel(skill, enemy) : "";
+            const rate = !skill || !skill.power ? 100 : Math.round(
+                (how === "dull" ? f.others : 100) * elementFeel(skill, enemy));
             const mark = how === "strong" ? " " + STAR
-                : how === "dull" ? " -" + (100 - f.others) + "%" : "";
+                : rate === 100 ? ""
+                : (rate > 100 ? " +" : " -") + Math.abs(rate - 100) + "%";
             const right = 150;
             this.resetTextColor();
             this.drawText(enemy.name(), rect.x, rect.y, rect.width - right);
             this.contents.fontSize = 20;
-            if (how) {
-                this.changeTextColor(how === "strong"
+            if (mark) {
+                this.changeTextColor(how === "strong" || rate > 100
                     ? ColorManager.crisisColor()
                     : ColorManager.deathColor());
             }
@@ -547,8 +574,12 @@ TM.Battle = TM.Battle || {};
     Window_BattleLog.prototype.makeHpDamageText = function(target) {
         const text = _makeHpDamageText.call(this, target);
         const how = fight ? target.result()._tmFeel : "";
+        const element = fight ? target.result()._tmElement : 1;
         return text + (how === "strong" ? " Made for it!"
-            : how === "dull" ? " It hardly feels it." : "");
+            : element > 1 ? " Weak to " + target.result()._tmElementName + "!"
+            : how === "dull" ? " It hardly feels it."
+            : element < 1 ? " It shrugs off " +
+                target.result()._tmElementName + "." : "");
     };
 
     const _displayDamage = Window_BattleLog.prototype.displayDamage;
@@ -568,7 +599,9 @@ TM.Battle = TM.Battle || {};
     class Spriteset_TmBattle extends Spriteset_Battle {
         createBattleback() {
             super.createBattleback();
-            const [ground, wall] = find("dungeons", fight.info.dungeon).back;
+            const d = find("dungeons", fight.info.dungeon);
+            const [ground, wall] = d.floors[fight.info.floor - 1].back ||
+                d.back;
             this._back1Sprite.bitmap = ImageManager.loadBattleback1(ground);
             this._back2Sprite.bitmap = ImageManager.loadBattleback2(wall);
         }
