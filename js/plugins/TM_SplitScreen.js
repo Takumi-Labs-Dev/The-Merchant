@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.5 Map on the left, side panel, swap, peek and join.
+ * @plugindesc [TM] v0.5.1 Map on the left, side panel, swap, peek and join.
  * @author Takumi Labs
  *
  * @help TM_SplitScreen.js
@@ -22,7 +22,9 @@
  * SIDE PANEL: the station you are not at. During a shift it has buttons.
  *   Swap (Tab)  her station fills the main panel, yours moves to the side.
  *               Your character does not move. Tab or Esc goes back.
- *   Peek        walk into her map. Both stations stay assigned.
+ *   Peek        look at her map. You are not there: nobody sees or bumps into
+ *               you, and you cannot walk. Go back, Esc or right click returns
+ *               you to where you stood. Both stations stay assigned.
  *   Join        work her station. Yours closes until the shift ends.
  *
  * CONNECTING DOOR: put the plugin command "Go to the other room" on the door
@@ -141,6 +143,8 @@ TM.SplitScreen = TM.SplitScreen || {};
         return !!shift && !shift.joined &&
             stationHere() === other(shift.station);
     };
+
+    TM.SplitScreen.isPeeking = () => ready() && isPeeking();
 
     // A short line on the side panel. Never blocks anything.
     TM.SplitScreen.notice = text => {
@@ -486,17 +490,22 @@ TM.SplitScreen = TM.SplitScreen || {};
     const cardButtons = mode => {
         const button = (label, action, reason) =>
             ({ label, action, enabled: !reason });
-        if (!workingShift() || mode === "joined") return [];
+        // TM_Shift: you stay at the shop counter until you leave it
+        const post = mode !== "swapped" && TM.Shift.counterButton
+            ? TM.Shift.counterButton() : null;
+        const stay = post ? [[button(post.label, "counter",
+            $gameMessage.isBusy())]] : [];
+        if (!workingShift() || mode === "joined") return stay;
         const together = [button("Join her", "join", whyNotJoin(false)),
             button("Call Lily", "call", whyNotCall(false))];
         const look = mode === "swapped"
             ? [button("Back (Tab)", "swap", null),
                 button("Peek", "peek", whyNotPeek())]
             : mode === "peeking"
-                ? [button("Go back", "peek", whyNotPeek())]
+                ? [button("Go back (Esc)", "peek", whyNotPeek())]
                 : [button("Swap (Tab)", "swap", whyNotSwap()),
                     button("Peek", "peek", whyNotPeek())];
-        return [look, together];
+        return stay.concat([look, together]);
     };
 
     // What the player's own station is doing
@@ -580,7 +589,7 @@ TM.SplitScreen = TM.SplitScreen || {};
             bitmap.fillRect(8, 0, panelWidth - 16, 2, "#4a4036");
         }
         if (state.mode === "joined") {
-            this.drawTogether(state, width, height - 12);
+            this.drawTogether(state, width, rows ? buttonY : height - 12);
         } else if (state.mode === "lily") {
             this.drawHer(state, width, rows ? buttonY : height - 12);
         } else {
@@ -910,8 +919,13 @@ TM.SplitScreen = TM.SplitScreen || {};
         } else if ($gameTemp._tmSwapView && (Input.isTriggered("cancel") ||
             TouchInput.isCancelled())) {
             action = "swap";
+        } else if (isPeeking() && !$gameMap.isEventRunning() &&
+            !$gameTemp._tmScene && !$gameTemp._tmDecide &&
+            (Input.isTriggered("cancel") || TouchInput.isCancelled())) {
+            action = "peek";
         }
         if (action === "swap") toggleSwap();
+        else if (action === "counter") TM.Shift.toggleCounter();
         else if (action === "peek") {
             if (!whyNotPeek()) SoundManager.playOk();
             peek();
@@ -930,13 +944,26 @@ TM.SplitScreen = TM.SplitScreen || {};
     //-------------------------------------------------------------------------
     const _canMove = Game_Player.prototype.canMove;
     Game_Player.prototype.canMove = function() {
-        if ($gameTemp._tmSwapView) return false;
+        if ($gameTemp._tmSwapView || TM.SplitScreen.isPeeking()) return false;
         return _canMove.call(this);
+    };
+
+    // While you peek you are not in her room: not drawn (followers copy
+    // this) and in nobody's way. Nothing is stored, so it ends by itself.
+    const _isTransparent = Game_Player.prototype.isTransparent;
+    Game_Player.prototype.isTransparent = function() {
+        return TM.SplitScreen.isPeeking() || _isTransparent.call(this);
+    };
+
+    const _isThrough = Game_Player.prototype.isThrough;
+    Game_Player.prototype.isThrough = function() {
+        return TM.SplitScreen.isPeeking() || _isThrough.call(this);
     };
 
     const _onMapTouch = Scene_Map.prototype.onMapTouch;
     Scene_Map.prototype.onMapTouch = function() {
-        if (!isOverPanel(TouchInput.x) && !$gameTemp._tmSwapView) {
+        if (!isOverPanel(TouchInput.x) && !$gameTemp._tmSwapView &&
+            !TM.SplitScreen.isPeeking()) {
             _onMapTouch.call(this);
         }
     };
@@ -944,6 +971,9 @@ TM.SplitScreen = TM.SplitScreen || {};
     const _isMenuCalled = Scene_Map.prototype.isMenuCalled;
     Scene_Map.prototype.isMenuCalled = function() {
         if ($gameTemp._tmSwapView) return false;
+        // Esc goes back from a peek. The menu button still opens the menu.
+        if (TM.SplitScreen.isPeeking() && (Input.isTriggered("cancel") ||
+            TouchInput.isCancelled())) return false;
         if (TouchInput.isCancelled() && isOverPanel(TouchInput.x)) {
             return Input.isTriggered("menu");
         }
