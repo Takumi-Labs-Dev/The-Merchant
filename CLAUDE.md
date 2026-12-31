@@ -3,10 +3,10 @@
 The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in docs/The_Merchant_Beta_Prompts.docx and docs/The_Merchant_Alpha_Prompts.docx. Discord embeds are in docs/embeds/. Where a task message conflicts with the plan, the message wins.
 
 ## Beta scope
-- Beta release date: January 10, 2027. All 14 beta steps ship then. Game plan section 18 has the test rounds.
-- The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries with turn-based battles, Lily's four-chapter story with quests, my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
+- Beta release date: January 10, 2027. All 14 beta steps ship then, plus step 11b (between shifts, game plan section 11b). Game plan section 18 has the test rounds.
+- The beta covers the shop, the tavern, Lily, crafting with special orders, hired mercenaries with turn-based battles, Lily's four-chapter story with quests, things to do between shifts (tidying, window, dice, gifts, meals, Join me, closing time), my 84 open skills, all 120 of Lily's, and a first version of heat, regulars, affection, trust, Strain and private scenes.
 - I am a merchant. I never enter a dungeon and I am never in a battle. I hire mercenaries and command them in turn-based battles (MZ's own system, front view) from the shop. Their ranks and skills suit certain dungeons and monsters. No dungeon maps to walk.
-- Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental and tabs.
+- Later alphas: town square, loan, brewing, clothworking, smelting, the Potions, Clothworking and Smelting branches, named NPCs and their scenes, dialogue picker, rotation, Advertise, replay log, instruction gates, supplier unlocks, foraging, rumors, room rental, tabs, and more to do between shifts.
 - The shop and tavern are separate MZ maps, with a version per time of day. Both are playable.
 - Station state is stored as data. Maps and side panel only display it, because unloaded maps do not run.
 - Scenes on Lily's side are data beats that advance one per tick, not common events, so they never block my message window.
@@ -18,18 +18,19 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Time v0.4: slots, calendar, shift rules, fatigue
 - TM_TimeButton v1.0: testing tool, off for release
 - TM_Stock v0.5.1: stock, prices, restock, cash box, item icons (data/TM_Items.json, img/tm_icons/)
-- TM_Shift v0.14.2: shop and tavern shifts, queue, orders, bed, time-of-day maps
+- TM_Shift v0.14.3: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.6: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.3: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.6: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Craft v0.1.7: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_Mercs v0.2: notice board, hiring, ranks, trips, loot, reports (data/TM_Mercs.json)
 - TM_Battle v0.2: turn-based battles for the hired crew, made from data/TM_Mercs.json at the start of the game (database ids 901 and up)
-- TM_Story v0.1.3: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Story v0.1.5: quests, talks with Lily, story pictures, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_Traits v0.1.1: her traits, the stat formula, the Lily menu page (data/TM_Traits.json, table in docs/Lily_Trait_Tables.xlsx)
 - TM_Outfit v0.1: Work and Showy, changed at Dawn (data/TM_Outfit.json)
 - TM_Decisions v0.1: decision cards and the side panel badge (data/TM_Decisions.json)
 - TM_Scenes v0.1: heat, regulars, Strain, private scenes and their setting (data/TM_Scenes.json)
-- TM_UI v0.3: theme, sounds, sparkle, main menu, ledger, first-use tips (data/TM_Tips.json)
+- TM_Life v0.1: between shifts: tidying, window, dice, gifts, meals, Join me, closing time (data/TM_Life.json)
+- TM_UI v0.3.1: theme, sounds, sparkle, main menu, ledger, first-use tips (data/TM_Tips.json)
 
 ## Shared rules
 - Screen 1280x720: map/main panel 960x720, side panel 320 px on the right.
@@ -43,7 +44,10 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - Mercenary matters go through TM.Mercs (deepest, reported, addStory, weaken, crewOut, onEvent; the plugin help has the list). A battle never touches the real party, gold or items.
 - Affection and trust change only through TM.Story.addAffection and addTrust. Choices are TM.Story.flag values. New quests, talks and favors go in data/TM_Story.json (format in the TM_Story help). Names there are filled in from its "names" list.
 - New rows in Lily's talk menu go through TM.Story.addTalkOption.
+- Story pictures: "image" on a line in data/TM_Story.json or in TM.Story.play lines, a 960x720 PNG in img/tm_cg/story/. Private scenes: "image" in data/TM_Scenes.json, in img/tm_scenes/. Only name files that exist, because MZ stops on a missing picture.
+- CG style: Lily as in img/tm_cg/lily, one close fixed angle, two or three things placed as on the shop or tavern map, painted like Lily, a light blur, no full rooms.
 - Pages about Lily go through TM.Traits.addPage, and side panel badges through TM.Decisions.addBadge.
+- Things to do between shifts live in TM_Life. Its spots (dust, window, dice) are drawn from tiles in data/TM_Life.json, so they need no events. Keep other events off those tiles. Anything that uses a time slot goes through TM.Time.advance() and waits while TM.Story.talkWaits(). TM.Shift.forecastNext promises tomorrow's customers, and TM.Tips.take(id) shows a tip once.
 - The main menu, the ledger (Today, Stock, Earnings, Special orders, Mercenaries) and first-use tips belong to TM_UI. Tips are data in data/TM_Tips.json, each tied to a plugin command or a scene.
 - Saving is allowed everywhere except while a crew is inside a dungeon. Anything new under $gameSystem.tm must survive a save in the middle of a shift.
 - Whatever starts by itself on the map (talks, reports, scenes, cards) first checks $gameTemp._tmScene and _tmDecide, so two never overlap.

@@ -1,0 +1,1057 @@
+{
+  "note": "TM_Life. Between shifts: every number, spot and line. Spots are map tiles. The trait words shy, bold, submissive, dominant, teasing and reserved are other versions of a line.",
+  "perDay": {
+    "note": "The most that gifts, meals and closing time give in one day, before her Stamina trait",
+    "affection": 2,
+    "trust": 1
+  },
+  "tidy": {
+    "perDay": 3,
+    "withLily": 1,
+    "coinPct": 60,
+    "materialPct": 25,
+    "gold": [
+      2,
+      6
+    ],
+    "materials": [
+      "timber",
+      "hide",
+      "herb"
+    ],
+    "spots": [
+      { "station": "shop", "x": 2, "y": 2 },
+      { "station": "shop", "x": 5, "y": 2 },
+      { "station": "shop", "x": 9, "y": 2 },
+      { "station": "shop", "x": 15, "y": 3 },
+      { "station": "shop", "x": 2, "y": 9 },
+      { "station": "shop", "x": 11, "y": 10 },
+      { "station": "shop", "x": 14, "y": 10 },
+      { "station": "shop", "x": 2, "y": 12 },
+      { "station": "shop", "x": 12, "y": 13 },
+      { "station": "shop", "x": 9, "y": 9 },
+      { "station": "shop", "x": 5, "y": 13 },
+      { "station": "shop", "x": 9, "y": 5 },
+      { "station": "shop", "x": 6, "y": 4 },
+      { "station": "tavern", "x": 7, "y": 2 },
+      { "station": "tavern", "x": 9, "y": 2 },
+      { "station": "tavern", "x": 6, "y": 2 },
+      { "station": "tavern", "x": 13, "y": 8 },
+      { "station": "tavern", "x": 15, "y": 3 },
+      { "station": "tavern", "x": 17, "y": 2 },
+      { "station": "tavern", "x": 18, "y": 2 },
+      { "station": "tavern", "x": 18, "y": 13 },
+      { "station": "tavern", "x": 15, "y": 12 },
+      { "station": "tavern", "x": 10, "y": 10 },
+      { "station": "tavern", "x": 15, "y": 10 },
+      { "station": "tavern", "x": 3, "y": 6 }
+    ]
+  },
+  "window": { "station": "shop", "x": 11, "y": 13 },
+  "dice": {
+    "station": "tavern",
+    "x": 14,
+    "y": 12,
+    "rounds": 3,
+    "target": 15,
+    "bets": [
+      5,
+      10
+    ],
+    "stops": {
+      "lily": 12,
+      "bram": 14,
+      "tessa": 10,
+      "dunstan": 11,
+      "fenn": 10,
+      "ysolde": 12,
+      "nadia": 13
+    }
+  },
+  "gift": {
+    "any": 1,
+    "liked": 2
+  },
+  "meal": {
+    "affection": 1,
+    "stamina": 15,
+    "mood": 5,
+    "favoriteMood": 10
+  },
+  "bench": {
+    "stamina": 5
+  },
+  "closing": {
+    "strain": 3,
+    "restStrain": 3,
+    "affection": 1,
+    "mood": 5,
+    "trust": 1
+  },
+  "likes": {
+    "gifts": {
+      "shy": [
+        "shelves"
+      ],
+      "bold": [
+        "craft:lantern"
+      ],
+      "teasing": [
+        "craft:scarf",
+        "fabric"
+      ],
+      "reserved": [
+        "craft:salve",
+        "potion"
+      ]
+    },
+    "dishes": {
+      "submissive": [
+        "soup"
+      ],
+      "dominant": [
+        "chicken"
+      ]
+    }
+  },
+  "typeNames": {
+    "townsfolk": [
+      "townsperson",
+      "townsfolk"
+    ],
+    "adventurer": [
+      "adventurer",
+      "adventurers"
+    ],
+    "guard": [
+      "guard",
+      "guards"
+    ],
+    "mage": [
+      "mage",
+      "mages"
+    ]
+  },
+  "notes": [
+    {
+      "id": "n1",
+      "name": "Note: The third stair",
+      "text": "The third stair creaks. Leave it. It tells me when someone comes down for the pie."
+    },
+    {
+      "id": "n2",
+      "name": "Note: Bread and nails",
+      "text": "Sold bread to a man who asked for nails. He came back for more bread. Lesson in there somewhere."
+    },
+    {
+      "id": "n3",
+      "name": "Note: Lily's wages",
+      "text": "Raise {lily}'s wages. She will say no. Put it in the flour tin, she counts the flour."
+    },
+    {
+      "id": "n4",
+      "name": "Note: Two chairs",
+      "text": "Bought two good chairs for the corner table. Nobody sits there. I will know who they are for when they come."
+    },
+    {
+      "id": "n5",
+      "name": "Note: The lantern",
+      "text": "The old lantern burns all night and I never fill it. I have decided not to ask."
+    },
+    {
+      "id": "n6",
+      "name": "Note: Dice rules",
+      "text": "House rules for dice: over fifteen loses, no elbows, and Dunstan is not to be told that I cheat."
+    },
+    {
+      "id": "n7",
+      "name": "Note: Rain",
+      "text": "Rain all week. Four customers. Best week of talk this shop has ever had."
+    },
+    {
+      "id": "n8",
+      "name": "Note: The scales",
+      "text": "The scales are a hair off, in the customer's favor. Do not fix them. It is the cheapest sign I ever paid for."
+    },
+    {
+      "id": "n9",
+      "name": "Note: For whoever sweeps",
+      "text": "If you are reading this you moved the cupboard. Good. I never did. There is a broom behind the door."
+    },
+    {
+      "id": "n10",
+      "name": "Note: The ledger",
+      "text": "A shop is only a room. It is a good room if somebody asks how your day was. Write that in the ledger, under profit."
+    }
+  ],
+  "lines": {
+    "tidy": {
+      "coins": [
+        {
+          "text": "You sweep the corner. A few coins had rolled out of sight."
+        },
+        {
+          "text": "Under the dust: loose change. Somebody's, once."
+        },
+        {
+          "text": "You wipe it down. A handful of coins was stuck behind it."
+        },
+        {
+          "text": "Two cobwebs, one button, and some coins nobody came back for."
+        }
+      ],
+      "material": [
+        {
+          "text": "Behind the dust is something useful: {thing}."
+        },
+        {
+          "text": "You clear the corner and find some {thing} worth keeping."
+        },
+        {
+          "text": "It looked like rubbish. Half of it was. The rest is {thing}."
+        }
+      ],
+      "note": [
+        {
+          "text": "A folded piece of paper is stuck in the gap. The writing is {uncle}'s."
+        },
+        {
+          "text": "Something slides out with the dust. A note, in {uncle}'s hand."
+        },
+        {
+          "text": "You find a scrap of paper, folded very small. {uncle} again."
+        }
+      ],
+      "done": [
+        {
+          "text": "That was the last of it. The place looks cared for."
+        },
+        {
+          "text": "Nothing left to dust today."
+        },
+        {
+          "text": "Clean enough that {lily} will notice, and pretend she didn't."
+        }
+      ]
+    },
+    "window": {
+      "set": [
+        {
+          "text": "You set it in the front window: {item}. It catches the light nicely."
+        },
+        {
+          "text": "{item}, front and center. People will stop for that."
+        },
+        {
+          "text": "You move two crates, wipe the glass and give the best spot to this: {item}."
+        }
+      ],
+      "done": [
+        {
+          "text": "The window did its work today. Tomorrow you can dress it again."
+        }
+      ]
+    },
+    "dice": {
+      "nobody": [
+        {
+          "text": "Two dice and a cup. There is nobody here to play with right now."
+        },
+        {
+          "text": "You roll once, for luck. It would be better with company."
+        }
+      ],
+      "friend": [
+        {
+          "who": "lily",
+          "text": "I'll sit with you. Look my way if you're not sure.",
+          "face": "smile",
+          "shy": "I'll sit here. If you want to know what I think... just look.",
+          "bold": "I'm on your side of the table. Look at me before you do something silly.",
+          "dominant": "I sit here, you roll, and you ask me before you ruin it.",
+          "teasing": "I'll watch your dice. And your face. It gives everything away."
+        },
+        {
+          "who": "lily",
+          "text": "Same table, same side. Look my way once and I'll tell you.",
+          "face": "wink"
+        },
+        {
+          "who": "lily",
+          "text": "I know how they all play. You can ask me once.",
+          "face": "curious"
+        }
+      ],
+      "more": [
+        {
+          "who": "lily",
+          "text": "{name} never stops below {stop}. Roll again.",
+          "shy": "Um. {name} doesn't stop below {stop}. I'd... roll again.",
+          "bold": "{name} waits for {stop}. Roll. Go on."
+        },
+        {
+          "who": "lily",
+          "text": "One more. {name} keeps going until {stop}, at least.",
+          "face": "wink"
+        },
+        {
+          "who": "lily",
+          "text": "That won't beat someone who plays to {stop}. Again.",
+          "face": "curious"
+        }
+      ],
+      "enough": [
+        {
+          "who": "lily",
+          "text": "{name} plays to {stop}. I'd stop there.",
+          "shy": "{name} goes until {stop}. Maybe... that's enough?",
+          "dominant": "Stop. {name} plays to {stop}, and you've got enough."
+        },
+        {
+          "who": "lily",
+          "text": "Leave it. {name} has to reach {stop}, and that's where people fall.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "Hands off the cup. Let {name} worry about {stop}.",
+          "face": "wink"
+        }
+      ],
+      "lily": {
+        "hello": [
+          {
+            "who": "lily",
+            "text": "All right. But I wiped this table, so no elbows."
+          },
+          {
+            "who": "lily",
+            "text": "You want to lose to me again? Sit down."
+          },
+          {
+            "who": "lily",
+            "text": "One game. Then I have glasses to put away."
+          }
+        ],
+        "win": [
+          {
+            "who": "lily",
+            "text": "That's mine. Don't sulk, it's only three rounds."
+          },
+          {
+            "who": "lily",
+            "text": "I did warn you. Not out loud, but I did."
+          },
+          {
+            "who": "lily",
+            "text": "I'll put it toward a new ladle."
+          }
+        ],
+        "lose": [
+          {
+            "who": "lily",
+            "text": "Hm. You've been practicing."
+          },
+          {
+            "who": "lily",
+            "text": "Fine. Take it. I know where you keep the cash box."
+          },
+          {
+            "who": "lily",
+            "text": "Beginner's luck. Still. Every time."
+          }
+        ]
+      },
+      "bram": {
+        "hello": [
+          {
+            "text": "Bram: \"HA! The boss plays! Somebody bring sausages!\""
+          },
+          {
+            "text": "Bram: \"Sit, sit! I always roll big! It's my whole plan!\""
+          },
+          {
+            "text": "Bram: \"Winner buys dinner! Loser too!\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Bram: \"DINNER'S ON YOU, BOSS!\""
+          },
+          {
+            "text": "Bram: \"Did you see that? Tell me you saw that!\""
+          },
+          {
+            "text": "Bram: \"Big hands, big rolls! That's how it works!\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Bram: \"One more! It's always one roll too many!\""
+          },
+          {
+            "text": "Bram: \"Gah! I could feel the next one was good!\""
+          },
+          {
+            "text": "Bram: \"Take it, take it. I was too hungry to count.\""
+          }
+        ]
+      },
+      "tessa": {
+        "hello": [
+          {
+            "text": "Tessa: \"Fine. I sit facing the door.\""
+          },
+          {
+            "text": "Tessa: \"Three rounds. I'm counting.\""
+          },
+          {
+            "text": "Tessa: \"You blink before you stop. Just so you know.\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Tessa: \"You should have rolled once more.\""
+          },
+          {
+            "text": "Tessa: \"Quiet hands win.\""
+          },
+          {
+            "text": "Tessa: \"That's one.\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Tessa: \"Good. You waited.\""
+          },
+          {
+            "text": "Tessa: \"Noted.\""
+          },
+          {
+            "text": "Tessa: \"I stopped too early. I usually do. It keeps me alive.\""
+          }
+        ]
+      },
+      "dunstan": {
+        "hello": [
+          {
+            "text": "Dunstan: \"Aye, pull up a chair. No hurry.\""
+          },
+          {
+            "text": "Dunstan: \"My knees like this better than stairs.\""
+          },
+          {
+            "text": "Dunstan: \"I played your uncle at this table. He cheated, badly.\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Dunstan: \"Slow and steady, see.\""
+          },
+          {
+            "text": "Dunstan: \"There we are. No rush.\""
+          },
+          {
+            "text": "Dunstan: \"That'll go toward a softer chair.\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Dunstan: \"Well played. Your uncle never got that far.\""
+          },
+          {
+            "text": "Dunstan: \"Ah, well. I've dropped worse. No crates, mind.\""
+          },
+          {
+            "text": "Dunstan: \"Good roll. Take your time and it comes.\""
+          }
+        ]
+      },
+      "fenn": {
+        "hello": [
+          {
+            "text": "Fenn: \"Oh! Me? Are you sure? All right. All right.\""
+          },
+          {
+            "text": "Fenn: \"Is this allowed? It's your tavern. So it's allowed.\""
+          },
+          {
+            "text": "Fenn: \"I'll go easy. Easy is the only way I know.\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Fenn: \"Oh no. I won. Sorry! Do you want it back?\""
+          },
+          {
+            "text": "Fenn: \"Was that good? That was good, wasn't it?\""
+          },
+          {
+            "text": "Fenn: \"I didn't even breathe.\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Fenn: \"Good! I mean, not good. Well done!\""
+          },
+          {
+            "text": "Fenn: \"That's fair. I was scared of the next roll.\""
+          },
+          {
+            "text": "Fenn: \"Better you than a cave spider.\""
+          }
+        ]
+      },
+      "ysolde": {
+        "hello": [
+          {
+            "text": "Ysolde: \"I accept. The rules are simple. Follow them.\""
+          },
+          {
+            "text": "Ysolde: \"Three rounds. Correct stakes. Proceed.\""
+          },
+          {
+            "text": "Ysolde: \"You may begin when you have stopped smiling.\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Ysolde: \"As expected.\""
+          },
+          {
+            "text": "Ysolde: \"You hesitated. It cost you.\""
+          },
+          {
+            "text": "Ysolde: \"The result is correct.\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Ysolde: \"Acceptable. You read that well.\""
+          },
+          {
+            "text": "Ysolde: \"I have no complaint. I looked for one.\""
+          },
+          {
+            "text": "Ysolde: \"You win. Say nothing.\""
+          }
+        ]
+      },
+      "nadia": {
+        "hello": [
+          {
+            "text": "Nadia: \"You want to play dice with a woman who does sums for fun? Charming.\""
+          },
+          {
+            "text": "Nadia: \"Do try to make it look close.\""
+          },
+          {
+            "text": "Nadia: \"I'll play. The light is good on this side.\""
+          }
+        ],
+        "win": [
+          {
+            "text": "Nadia: \"It's arithmetic, darling.\""
+          },
+          {
+            "text": "Nadia: \"Even my luck has taste.\""
+          },
+          {
+            "text": "Nadia: \"Don't feel bad. I'm like this with everyone.\""
+          }
+        ],
+        "lose": [
+          {
+            "text": "Nadia: \"That was improbable. I'd like it written down.\""
+          },
+          {
+            "text": "Nadia: \"The dice are clearly badly made.\""
+          },
+          {
+            "text": "Nadia: \"Enjoy it. I'm told it's rare.\""
+          }
+        ]
+      }
+    },
+    "gift": {
+      "ask": [
+        {
+          "who": "lily",
+          "text": "For me? Out with it, then.",
+          "face": "curious",
+          "shy": "F-for me? You didn't have to.",
+          "bold": "A present? Show me. Now.",
+          "dominant": "You brought me something. Good. Let me see it.",
+          "teasing": "A present? What did you break?",
+          "reserved": "Something for me. ...All right."
+        },
+        {
+          "who": "lily",
+          "text": "What are you hiding behind your back?",
+          "face": "curious"
+        },
+        {
+          "who": "lily",
+          "text": "You've got the face of someone holding something.",
+          "face": "smile"
+        }
+      ],
+      "plain": [
+        {
+          "who": "lily",
+          "text": "The {item}? For me? That's kind of you.",
+          "face": "smile",
+          "shy": "Oh. The {item}. Thank you. Really.",
+          "bold": "The {item}! I'll take it. Thank you.",
+          "teasing": "The {item}. You do know I stocked that shelf?"
+        },
+        {
+          "who": "lily",
+          "text": "I can use that. I'd have paid for it, you know. Thank you.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "You could have sold this. I noticed that you didn't.",
+          "face": "happy"
+        }
+      ],
+      "fine": [
+        {
+          "who": "lily",
+          "text": "You made this. I can tell by the edges. It's lovely.",
+          "face": "happy",
+          "shy": "You made this? For... I'll look after it.",
+          "bold": "You made this for me? It's the best thing on that bench.",
+          "reserved": "Your own work. ...I'll keep it."
+        },
+        {
+          "who": "lily",
+          "text": "Look at that finish. And you're giving it away? To me?",
+          "face": "happy"
+        },
+        {
+          "who": "lily",
+          "text": "I watched you sweat over this one. Thank you.",
+          "face": "smile"
+        }
+      ],
+      "again": [
+        {
+          "who": "lily",
+          "text": "Another {item}? I still have the last one. Thank you, though.",
+          "face": "neutral",
+          "teasing": "Another {item}? Shall I open my own shop?"
+        },
+        {
+          "who": "lily",
+          "text": "I'm starting a collection, it seems. That's sweet, but one was plenty.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "You know there are other shelves, yes?",
+          "face": "wink"
+        }
+      ],
+      "favorite": {
+        "shelves": [
+          {
+            "who": "lily",
+            "text": "A book? I haven't read this one. Don't tell me the ending.",
+            "face": "happy",
+            "shy": "A book... You noticed I read. Nobody notices that."
+          },
+          {
+            "who": "lily",
+            "text": "Another one for the pile. I like the pile.",
+            "face": "happy"
+          },
+          {
+            "who": "lily",
+            "text": "I'll read it upstairs tonight, with one candle too many.",
+            "face": "smile"
+          }
+        ],
+        "lantern": [
+          {
+            "who": "lily",
+            "text": "A copper lantern! Now I can stay out as late as I please.",
+            "face": "happy",
+            "bold": "A lantern. For walking home from places I shouldn't be. Perfect."
+          },
+          {
+            "who": "lily",
+            "text": "It's warm even before you light it. I love it.",
+            "face": "happy"
+          },
+          {
+            "who": "lily",
+            "text": "This goes by my window. You'll see it from the street.",
+            "face": "wink"
+          }
+        ],
+        "scarf": [
+          {
+            "who": "lily",
+            "text": "Silk? You do want me to be impossible, don't you?",
+            "face": "happy",
+            "teasing": "Silk. Careful, I might wear it just to watch you look."
+          },
+          {
+            "who": "lily",
+            "text": "How does it look? Wrong answer costs you a week of dishes.",
+            "face": "wink"
+          },
+          {
+            "who": "lily",
+            "text": "Oh, that's soft. I'm never taking it off. Except for the stove.",
+            "face": "happy"
+          }
+        ],
+        "fabric": [
+          {
+            "who": "lily",
+            "text": "Good cloth! I know exactly what this will be. You'll have to wait.",
+            "face": "happy"
+          },
+          {
+            "who": "lily",
+            "text": "Look at that color. You have an eye. Who knew?",
+            "face": "wink"
+          },
+          {
+            "who": "lily",
+            "text": "Enough for a sleeve and a half. I'll be creative.",
+            "face": "smile"
+          }
+        ],
+        "salve": [
+          {
+            "who": "lily",
+            "text": "For my hands? ...You saw. The lye does that. Thank you.",
+            "face": "happy",
+            "reserved": "Salve. You noticed my hands. I didn't say anything. ...Thank you."
+          },
+          {
+            "who": "lily",
+            "text": "Practical. And kind. I like both.",
+            "face": "smile"
+          },
+          {
+            "who": "lily",
+            "text": "This is the good one. I'll make it last.",
+            "face": "happy"
+          }
+        ],
+        "potion": [
+          {
+            "who": "lily",
+            "text": "A potion. For the long days. You think ahead. I like that.",
+            "face": "happy"
+          },
+          {
+            "who": "lily",
+            "text": "I'll keep it under the counter. Knowing it's there helps already.",
+            "face": "smile"
+          },
+          {
+            "who": "lily",
+            "text": "Useful. The best sort of present.",
+            "face": "happy"
+          }
+        ]
+      }
+    },
+    "meal": {
+      "ask": [
+        {
+          "who": "lily",
+          "text": "Sit down for once? I won't say no. What are we having?",
+          "face": "smile",
+          "shy": "With me? I'd... like that. What should we have?",
+          "bold": "Finally. I'm starving. What are we eating?",
+          "dominant": "Good. You're sitting, and you're eating. What will it be?"
+        },
+        {
+          "who": "lily",
+          "text": "If you carry the plates, I'll find two clean forks.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "I've served forty of these and eaten none. Yes, please.",
+          "face": "happy"
+        }
+      ],
+      "any": [
+        [
+          {
+            "text": "You share a plate of {dish} at the small table by the wall."
+          },
+          {
+            "who": "lily",
+            "text": "{uncle} always ate standing up. This is better.",
+            "face": "smile"
+          }
+        ],
+        [
+          {
+            "text": "The {dish} is hot, the chairs are not too bad, and nobody rings the bell."
+          },
+          {
+            "who": "lily",
+            "text": "Listen to that. Nothing. I love nothing.",
+            "face": "closed"
+          }
+        ],
+        [
+          {
+            "text": "You eat {dish} and she tells you who in town owes whom money."
+          },
+          {
+            "who": "lily",
+            "text": "And that is why the baker crosses the street. Eat, it's getting cold.",
+            "face": "laugh"
+          }
+        ],
+        [
+          {
+            "text": "She steals the best bite of {dish} off your plate and looks at the ceiling."
+          },
+          {
+            "who": "lily",
+            "text": "What? I'm checking the quality.",
+            "face": "wink",
+            "shy": "...Sorry. It looked better than mine.",
+            "reserved": "Quality control."
+          }
+        ]
+      ],
+      "favorite": [
+        [
+          {
+            "text": "Her eyes go to the {dish} before you even set it down."
+          },
+          {
+            "who": "lily",
+            "text": "How did you know? That's my favorite. Don't tell the regulars.",
+            "face": "happy"
+          }
+        ],
+        [
+          {
+            "text": "She is quiet for a while. With {dish} in front of her, that is a compliment."
+          },
+          {
+            "who": "lily",
+            "text": "It tastes better when somebody else carries it over. Thank you.",
+            "face": "happy"
+          }
+        ],
+        [
+          {
+            "text": "There is no {dish} left. You had perhaps a third."
+          },
+          {
+            "who": "lily",
+            "text": "I regret nothing. Sit with me a bit longer.",
+            "face": "laugh"
+          }
+        ]
+      ]
+    },
+    "join": {
+      "ask": [
+        {
+          "who": "lily",
+          "text": "Join you? Where are we going?",
+          "face": "curious",
+          "shy": "With you? All right. Where?",
+          "bold": "About time. What are we doing?",
+          "dominant": "I'll come along. You carry things. What is it?",
+          "teasing": "Just the two of us? What did you have in mind?"
+        },
+        {
+          "who": "lily",
+          "text": "I've got a moment. What do you need?",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "Go on, then. It beats counting spoons.",
+          "face": "wink"
+        }
+      ],
+      "tidy": [
+        {
+          "who": "lily",
+          "text": "I know a corner you keep missing. Come on, I'll show you.",
+          "face": "wink",
+          "shy": "There's a corner I've been meaning to get to. We could do it together?"
+        },
+        {
+          "who": "lily",
+          "text": "You take the high shelves. I'll point.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "There's one more spot. {uncle} called it \"the cat's business\". We had no cat.",
+          "face": "laugh"
+        }
+      ],
+      "bench": [
+        {
+          "who": "lily",
+          "text": "I'll hold the lamp. If it goes wrong, let me have a go.",
+          "face": "smile",
+          "shy": "I can hold things. And... if you slip, I could try?",
+          "dominant": "I'll watch your hands. When you slip, I take over."
+        },
+        {
+          "who": "lily",
+          "text": "I've got steady hands. Ask anyone I've ever poured for.",
+          "face": "wink"
+        },
+        {
+          "who": "lily",
+          "text": "Don't mind me. I'll only speak up when you ruin something.",
+          "face": "smile"
+        }
+      ]
+    },
+    "bench": {
+      "offer": {
+        "text": "Oops. Let me try that step.",
+        "shy": "Could I... try that one?",
+        "bold": "Move over. My turn."
+      },
+      "hit": {
+        "text": "There. Good as new.",
+        "shy": "It worked! Oh, it worked.",
+        "teasing": "See? Gentle hands."
+      },
+      "miss": {
+        "text": "Hm. Now we both did it. Sorry.",
+        "shy": "Oh no. I'm so sorry.",
+        "bold": "Well. The wood started it."
+      }
+    },
+    "closing": {
+      "ask": [
+        [
+          {
+            "text": "The last chair is up. {lily} blows out all the candles but one."
+          },
+          {
+            "who": "lily",
+            "text": "Long day. Sit a minute before you go up.",
+            "face": "closed"
+          }
+        ],
+        [
+          {
+            "text": "You lock the door together. The street is quiet."
+          },
+          {
+            "who": "lily",
+            "text": "I like it best like this. When it's only the clock and us.",
+            "face": "smile"
+          }
+        ],
+        [
+          {
+            "text": "{lily} pours two small cups and pushes one across the counter."
+          },
+          {
+            "who": "lily",
+            "text": "Closing time. Tell me something.",
+            "face": "curious"
+          }
+        ]
+      ],
+      "praise": [
+        {
+          "who": "lily",
+          "text": "...You noticed. Good. I wasn't sure anybody did.",
+          "face": "happy",
+          "shy": "I... thank you. I'll remember that.",
+          "bold": "I was, wasn't I? Say it again tomorrow.",
+          "submissive": "Thank you. I wanted you to be pleased.",
+          "dominant": "I know. But I like hearing you say it.",
+          "teasing": "Good? Only good? ...I'll take it.",
+          "reserved": "...Thank you."
+        },
+        {
+          "who": "lily",
+          "text": "So were you. Don't let it go to your head.",
+          "face": "smile"
+        },
+        {
+          "who": "lily",
+          "text": "Careful. I could get used to that.",
+          "face": "wink"
+        }
+      ],
+      "plan": [
+        [
+          {
+            "text": "She pulls the ledger closer and turns it so that you can both read."
+          },
+          {
+            "who": "lily",
+            "text": "Let's see who said they'd come by.",
+            "face": "curious"
+          }
+        ],
+        [
+          {
+            "who": "lily",
+            "text": "I hear things at the tables. Here's what I'd get ready for.",
+            "face": "smile"
+          }
+        ],
+        [
+          {
+            "who": "lily",
+            "text": "Tomorrow? Look, I made a list. I always make a list.",
+            "face": "wink"
+          }
+        ]
+      ],
+      "rest": [
+        [
+          {
+            "text": "You sit side by side. The candle gets shorter. Neither of you says a word."
+          },
+          {
+            "who": "lily",
+            "text": "...That was nice. Good night.",
+            "face": "closed"
+          }
+        ],
+        [
+          {
+            "text": "Four sore feet on one crate. The house creaks. You both listen to it."
+          },
+          {
+            "who": "lily",
+            "text": "Mm. Five more minutes. Then bed.",
+            "face": "closed"
+          }
+        ],
+        [
+          {
+            "text": "She leans back and closes her eyes. After a while, so do you."
+          },
+          {
+            "who": "lily",
+            "text": "You snore, you know. A little.",
+            "face": "smile"
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -926,7 +926,7 @@
   ],
   "keys": [
    {"who": "lily", "text": "You're early. {uncle} was never early."},
-   {"who": "lily", "text": "These are the keys. Front door, cellar, cash box. The small one doesn't fit anything. I've tried."},
+   {"image": "cg_keys", "who": "lily", "text": "These are the keys. Front door, cellar, cash box. The small one doesn't fit anything. I've tried."},
    {
     "choices": [
      {
@@ -956,7 +956,7 @@
    {"who": "lily", "text": "Come find me in the tavern at noon. I'll save you a plate, and you can tell me why you really came.", "face": "curious"}
   ],
   "lunch": [
-   {"text": "Two plates on the corner table. One of them has clearly been waiting."},
+   {"image": "cg_lunch", "text": "Two plates on the corner table. One of them has clearly been waiting."},
    {"who": "lily", "text": "Sit. Eat. The bread's from this morning and the soup is from an argument I won with the stove."},
    {"who": "lily", "text": "You had a life somewhere else. People like that sell a place like this. Why didn't you?", "face": "curious", "shy": "You could have sold it. I kept... waiting to hear that you had. Why didn't you?", "bold": "Out with it. You could have sold this place without leaving home. Why didn't you?"},
    {
@@ -986,7 +986,7 @@
    {"who": "lily", "text": "Finish that. And come by the shop tonight, once it's quiet. There's something under a sheet you should see."}
   ],
   "bench": [
-   {"text": "{lily} is waiting by the old workbench. She takes hold of the sheet and pulls. The dust makes her sneeze."},
+   {"image": "cg_bench", "text": "{lily} is waiting by the old workbench. She takes hold of the sheet and pulls. The dust makes her sneeze."},
    {"who": "lily", "text": "{uncle}'s workbench. He made half of what he sold here. The good half."},
    {"text": "Words are painted on the wall above it, neat as a shop sign: \"A merchant's place is behind the counter. Pay them well, pack them well, and bring them home.\""},
    {
@@ -1037,7 +1037,7 @@
   "board": [
    {"text": "{lily} has taken the old notices down and pinned up new ones. Two small lanterns stand on the table between you."},
    {"who": "lily", "text": "The board's for hiring. Mercenaries. They go down, they bring up what you can't buy. {uncle} did it for years."},
-   {"who": "lily", "text": "These are the twins. One goes in the crew's camp, the other stands on your counter. Whatever one sees, the other shows."},
+   {"image": "cg_lanterns", "who": "lily", "text": "These are the twins. One goes in the crew's camp, the other stands on your counter. Whatever one sees, the other shows."},
    {"who": "lily", "text": "So you give the orders from here. You don't go. That was his rule and it's mine.", "submissive": "So you give the orders from here. Please don't go yourself. It's the one thing I'll ask.", "dominant": "So you give the orders from here. You don't go down there. That isn't a suggestion."},
    {
     "choices": [
@@ -1061,8 +1061,8 @@
    {"text": "She wipes a clean table, and then she wipes it again."}
   ],
   "count": [
-   {"text": "The crew is back and loud about it. {lily} stands by the door with a tray she has forgotten to put down."},
-   {"who": "lily", "text": "All of them. They all came back in."},
+   {"text": "The crew is back and loud about it. {lily} stands by the door with a lantern she has forgotten to put down."},
+   {"image": "cg_count", "who": "lily", "text": "All of them. They all came back in."},
    {
     "choices": [
      {
@@ -1084,7 +1084,7 @@
    {"who": "lily", "text": "Next time, count with me.", "face": "smile", "dominant": "Next time you count with me. Out loud, if you like."}
   ],
   "ledger": [
-   {"text": "You lay {uncle}'s ledger open on the counter. Between two full pages there is a thin torn edge."},
+   {"image": "cg_ledger", "text": "You lay {uncle}'s ledger open on the counter. Between two full pages there is a thin torn edge."},
    {"who": "lily", "text": "That's his good ledger. Where was it?"},
    {
     "choices": [
@@ -1146,7 +1146,7 @@
    {"who": "lily", "text": "...I have glasses to wash."}
   ],
   "lamp": [
-   {"text": "Midnight. The chairs are up. {lily} sits alone at the bar with one of the twin lanterns in front of her, lit."},
+   {"image": "cg_midnight_lamp", "text": "Midnight. The chairs are up. {lily} sits alone at the bar with one of the twin lanterns in front of her, lit."},
    {"text": "There is no crew out. The glass shows nothing but dark."},
    {"who": "lily", "text": "I wasn't expecting anyone. It uses hardly any oil."},
    {
@@ -1177,7 +1177,7 @@
    {"who": "lily", "text": "Go to bed. I'll put it out in a minute."}
   ],
   "soup": [
-   {"text": "{lily} is at the corner table with no plate in front of her. You put the soup down. She looks at it, then at you."},
+   {"image": "cg_soup", "text": "{lily} is at the corner table with no plate in front of her. You put the soup down. She looks at it, then at you."},
    {"who": "lily", "text": "That's my job.", "submissive": "You didn't have to. I would have got it.", "dominant": "Sit down before somebody sees you being useful."},
    {"who": "lily", "text": "I haven't sat on this side of a bowl since... I don't know. It's good. I make good soup.", "face": "smile"},
    {
@@ -1207,7 +1207,7 @@
    {"who": "lily", "text": "Tonight, when we've closed up. In the shop, by the bench. I have something of yours."}
   ],
   "rowan": [
-   {"text": "{lily} is standing under the painted rule. She holds a folded page. One edge is torn, and you know which ledger it fits."},
+   {"image": "cg_torn_page", "text": "{lily} is standing under the painted rule. She holds a folded page. One edge is torn, and you know which ledger it fits."},
    {"who": "lily", "text": "I lied to you. I knew what was on it. I'm the one who tore it out.", "shy": "I lied. About the page. I... it was me. I tore it out.", "bold": "I lied to your face, and I'm not good at it, and you let me. It was me. I tore it out."},
    {"text": "It is a contract. {uncle} borrowed money to send a crew into the Old Mine. There are two names at the bottom: his, and {brother}'s."},
    {"who": "lily", "text": "{brother} is my brother. He led that crew. {uncle} wouldn't sign alone, and {brother} wouldn't let him."},
@@ -1351,7 +1351,7 @@
    {"text": "\"{lily}. We are all out. There's an old shaft behind the third floor, and it comes up on the far side of the hill.\""},
    {"text": "\"The loan has two names on it. If I come home, the collectors come with me, and they'll find you standing there. So I'm going to be seen leaving town, loudly, in another direction.\""},
    {"text": "\"Tell {uncle} it was a good crew. Eat something. I'll write when it's safe to have an address. {brother}.\""},
-   {"who": "lily", "text": "...He's alive. He's alive, and he's an idiot.", "face": "laugh", "shy": "He's... he got out. He got out, and he never... oh, he's an idiot.", "bold": "He's alive. I'm going to hug him and then I'm going to hit him with a tray."},
+   {"image": "cg_strongbox", "who": "lily", "text": "...He's alive. He's alive, and he's an idiot.", "face": "laugh", "shy": "He's... he got out. He got out, and he never... oh, he's an idiot.", "bold": "He's alive. I'm going to hug him and then I'm going to hit him with a tray."},
    {"who": "lily", "text": "And {uncle} never saw it. {brother} put it where only his crews would look, and he never sent another one."},
    {
     "who": "lily",
@@ -1395,7 +1395,7 @@
    {"who": "lily", "text": "And think about what it should say. It'll be up there for a long time.", "face": "smile"}
   ],
   "sign": [
-   {"text": "The new sign lies on the bench, blank and smelling of oil. {lily} puts down a pot of paint and two brushes."},
+   {"image": "cg_sign", "text": "The new sign lies on the bench, blank and smelling of oil. {lily} puts down a pot of paint and two brushes."},
    {"who": "lily", "text": "Two brushes. I'm not doing the whole thing. So, what are we painting?", "face": "curious"},
    {
     "choices": [
@@ -1437,7 +1437,7 @@
    {"who": "lily", "text": "Two names on that old contract, and look what came of it. I like this one better.", "submissive": "It's yours. But I like that I'm in it somewhere.", "dominant": "That's ours. Both halves. I checked."}
   ],
   "letter": [
-   {"text": "There is a letter under the door this morning. Good paper, straight lines, no hurry in it anywhere."},
+   {"image": "cg_letter", "text": "There is a letter under the door this morning. Good paper, straight lines, no hurry in it anywhere."},
    {"who": "corvin", "text": "\"To the new owner. Please accept my sympathy for your loss, and my compliments on the new sign.\""},
    {"who": "corvin", "text": "\"I hold a loan signed by your late uncle {uncle}. I am told the second signature has been the talk of two towns this week. How pleasant.\""},
    {"who": "corvin", "text": "\"There is no cause for alarm. I will call on Sunday, and we will talk like sensible people. Yours, {corvin}.\""},
@@ -1450,12 +1450,12 @@
    {"who": "lily", "text": "He used to sit there with his wife. He left a coin under the plate. I've put it in the cash box, but I wanted you to know which one it was.", "face": "smile"}
   ],
   "stewDone": [
-   {"text": "{lily} takes one spoonful, and then she does not say anything for a moment."},
+   {"image": "cg_stew", "text": "{lily} takes one spoonful, and then she does not say anything for a moment."},
    {"who": "lily", "text": "Too much pepper. She always put in too much pepper. That's it. That's exactly it."},
    {"who": "lily", "text": "Put it on the menu. Somebody else should get to have it.", "face": "smile"}
   ],
   "birthdayDone": [
-   {"text": "The doors are shut and the chairs are already up. {lily} has found two clean glasses, and a very small cake."},
+   {"image": "cg_birthday", "text": "The doors are shut and the chairs are already up. {lily} has found two clean glasses, and a very small cake."},
    {"who": "lily", "text": "You closed early. You actually did it. {uncle} always said he would.", "face": "happy"},
    {"who": "lily", "text": "I don't want anything. I just wanted to see the place empty while I was still awake.", "bold": "No speech. If you make a speech I'll have to make one back, and we'll be here until Dawn."},
    {
@@ -1495,7 +1495,7 @@
    {"who": "lily", "text": "Eat half. I'm not being kind, you've given me too much.", "submissive": "Would you eat half with me? It's strange, sitting here on my own.", "dominant": "You're eating half. Sit."}
   ],
   "flowersDone": [
-   {"text": "The flowers stand in a jug on the bar. One of them is already leaning."},
+   {"image": "cg_flowers", "text": "The flowers stand in a jug on the bar. One of them is already leaning."},
    {
     "who": "lily",
     "text": "Poppies. They'll be all over the counter by Friday. I don't mind sweeping up something red.",

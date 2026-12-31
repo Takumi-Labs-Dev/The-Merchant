@@ -11,7 +11,7 @@
 `3` · Herbalist's hut, Hana, forest & foraging ⬜
 `4` · Deeper tavern & Seren: shows, rumors, rooms & tabs ⬜
 `5` · Higher dungeon tiers, bosses & Kaito ⬜
-`6` · Building upgrades, weather & goals ⬜
+`6` · Building upgrades, weather, festivals & goals ⬜
 `7` · More for Lily: the end of her family's story, wardrobe & heart-to-hearts ⬜
 `8` · Full recipe book ⬜
 `9` · Audio, UI & balance polish ⬜
@@ -30,6 +30,7 @@
 ▸ Turn-based boss battles won by the crew you pick and the gear you make
 ▸ A signature recipe from every townsperson, and a full wardrobe
 ▸ Foraging that changes with time and season
+▸ Seasonal festivals to visit with Lily
 ▸ Fame ranks and a goals tracker
 ▸ A loan difficulty option
 

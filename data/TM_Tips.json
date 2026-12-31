@@ -65,5 +65,21 @@
       "Points are spent at Dawn. Press Tab to change between the two trees.",
       "A skill opens the next one on its branch."
     ]
+  },
+  {
+    "id": "tidy",
+    "title": "Between shifts",
+    "lines": [
+      "A few spots gather dust every day, in the shop and the tavern. Cleaning one takes no time.",
+      "You can also dress the front window of the shop, or play dice in the tavern."
+    ]
+  },
+  {
+    "id": "lilyTime",
+    "title": "Time with Lily",
+    "lines": [
+      "Small things take no time. A meal, dice and closing up move the clock by one slot, and the menu says so.",
+      "None of it is needed for the story. She remembers it all the same."
+    ]
   }
 ]

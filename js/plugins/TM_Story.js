@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.3 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.5 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -67,6 +67,9 @@
  *   "face"      her expression (see TM_CG.json)
  *   "if"        {flag: value}, or minAffection, minTrust: skip it otherwise
  *   "choices"   answers: text, set, do, beats (the lines that follow)
+ *   "image"     a full picture over the map from this line on, until the talk
+ *               ends or a line has another. "" takes it away. A 960x720 file
+ *               in img/tm_cg/story/, without .png. The file has to exist.
  * {uncle}, {brother} and the other "names" in the JSON are filled in, so a
  * name is changed in one place.
  *
@@ -82,6 +85,8 @@
  *   TM.Story.play(lines, onEnd)            plays lines when nothing else is
  *                                          happening
  *   TM.Story.text(line)                    its text for her traits
+ *   TM.Story.talkWaits()                   a quest talk could happen now, in
+ *                                          either room
  *   TM.Story.panelLine()                   the line on the side panel
  *   TM.Story.skip()                        testing: ends the current step
  *
@@ -114,6 +119,12 @@
  * @text Letters per line in talks
  * @type number
  * @default 66
+ *
+ * @param pictureHold
+ * @text Picture alone, before its line
+ * @desc In frames (60 is a second). OK or a tap skips it.
+ * @type number
+ * @default 75
  *
  * @param showSign
  * @text Show the shop sign on the shop map
@@ -587,7 +598,7 @@ TM.Story = TM.Story || {};
     // Playing lines. It runs on the map's event interpreter, so walking, the
     // menu, saving, customers and the clock all wait like for any event.
     //=========================================================================
-    let talk = null;    // {list, onEnd, lily}
+    let talk = null;    // {list, onEnd, lily, face, image, hold}
     let pending = [];   // functions for the next quiet moment
 
     const ownFace = () => {
@@ -595,7 +606,11 @@ TM.Story = TM.Story || {};
         return cg && cg.expression || null;
     };
 
+    const picture = name =>
+        ImageManager.loadBitmap("img/tm_cg/story/", name);
+
     const begin = (beats, onEnd, lily) => {
+        beats.forEach(b => b.image && picture(b.image)); // ready in time
         talk = { list: beats.slice(), onEnd, lily, face: ownFace() };
         const interpreter = $gameMap._interpreter;
         interpreter.setup([{ code: 0, indent: 0, parameters: [] }], 0);
@@ -629,6 +644,14 @@ TM.Story = TM.Story || {};
         while (list.length > 0) {
             const beat = list.shift();
             if (!fits(beat.if)) continue;
+            if (beat.image !== undefined && beat.image !== talk.image) {
+                talk.image = beat.image;
+                if (talk.image) { // first the picture alone, then the line
+                    talk.hold = num("pictureHold", 75);
+                    list.unshift(beat);
+                    return true;
+                }
+            }
             apply(beat.do, "talk");
             if (beat.face && TM.CG && TM.CG.setExpression) {
                 TM.CG.setExpression("lily", beat.face);
@@ -655,6 +678,11 @@ TM.Story = TM.Story || {};
     Game_Interpreter.prototype.updateWaitMode = function() {
         if (this._waitMode !== "tmStory") return _updateWaitMode.call(this);
         if ($gameMessage.isBusy()) return true;
+        if (talk && talk.hold > 0) {
+            talk.hold = Input.isTriggered("ok") || TouchInput.isTriggered()
+                ? 0 : talk.hold - 1;
+            return true;
+        }
         if (talk && nextBeat()) return true;
         const done = talk;
         talk = null;
@@ -692,6 +720,8 @@ TM.Story = TM.Story || {};
         const step = stepOf(kind, track);
         return !!step && step.type !== "scene" && talkReady(step, track, here);
     });
+
+    TM.Story.talkWaits = () => !!readyKind(false);
 
     const nextFavor = () => {
         const d = state();
@@ -1084,10 +1114,39 @@ TM.Story = TM.Story || {};
         }
     }
 
+    // The picture of a line with "image": over the map, under the message
+    class Sprite_TmPicture extends Sprite {
+        initialize() {
+            super.initialize();
+            this.opacity = 0;
+        }
+
+        update() {
+            super.update();
+            const name = talk && talk.image || "";
+            if (name && name !== this._name) {
+                this._name = name;
+                this.bitmap = picture(name);
+            }
+            const ready = !!this.bitmap && this.bitmap.isReady();
+            this.opacity += name && ready ? 24 : -24;
+            this.visible = this.opacity > 0;
+            if (!name && !this.visible) {
+                this._name = "";
+                this.bitmap = null;
+            }
+            if (!ready || !this.visible) return;
+            this.scale.x = (TM.SplitScreen ? TM.SplitScreen.mapWidth()
+                : Graphics.width) / this.bitmap.width;
+            this.scale.y = Graphics.height / this.bitmap.height;
+        }
+    }
+
     const _createSpriteset = Scene_Map.prototype.createSpriteset;
     Scene_Map.prototype.createSpriteset = function() {
         _createSpriteset.call(this);
         if (SHOW_SIGN) this._spriteset.addChild(new Sprite_TmSign());
+        this.addChild(new Sprite_TmPicture());
     };
 
     //=========================================================================

@@ -6,14 +6,15 @@
 ✅ Done · 🔶 In progress · ⬜ Not started
 
 ### ʀᴏᴀᴅᴍᴀᴘ
-`1` · Town square & new dialogue system ⬜
+`1` · Town square, new dialogue system & days out with Lily ⬜
 `2` · The loan & Corvin's chapter ⬜
 `3` · Smelting & clothworking ⬜
-`4` · Cellar & brewing ⬜
+`4` · Cellar, brewing & herb boxes ⬜
 `5` · Magic shop, suppliers & 🔞 Mirela ⬜
 `6` · Regulars' rotation & Advertise ⬜
 `7` · Mercenary company & the third dungeon ⬜
 `8` · Lily's room, guest rooms & 🔞 scene replay log ⬜
+`8b` · Edmund's books, a shop cat & notes from Lily ⬜
 `9` · Balance & bug fixes ⬜
 `10` · Final art & CGs ⬜
 `11` · Packaging & release ⬜
@@ -26,6 +27,7 @@
 ▸ **Mercenary Company** — Two crews at once, Gold rank, loyalty, new monsters, and a short quest for each mercenary.
 ▸ **Rotation & Advertise** — Named patrons keep weekly schedules, or pay to bring them all in.
 ▸ **36 More Skills** — Potions, Clothworking and Smelting complete your tree.
+▸ **More Between Shifts** — Walks and market days with Lily, kitchen experiments, a shop cat, Edmund's books, and drinks with your crew.
 ▸ **Standing Orders** — Give Lily instructions at Dawn, based on her trust, affection, traits and outfit.
 ▸ **🔞 Mirela** — The first named character with her own story and scenes.
 
