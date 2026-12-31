@@ -22,7 +22,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Lily v0.5: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.2: skill trees, XP, your stamina (data/TM_Skills.json)
 - TM_Craft v0.1.3: workbench, materials, recipes, special orders (data/TM_Craft.json)
-- TM_Story v0.1: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
+- TM_Story v0.1.1: quests, talks with Lily, journal, affection and trust, shop sign (data/TM_Story.json)
 - TM_UI v0.2.1: theme, sounds, sparkle
 
 ## Shared rules
