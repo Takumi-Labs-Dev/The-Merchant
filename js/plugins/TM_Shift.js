@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.12 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -33,6 +33,11 @@
  * bell, and you charge them there.
  * On your own, "Take orders" on the orders panel walks you to everyone
  * seated and back. A direction key or a tap on the map stops it.
+ *
+ * WHAT THEY PICK: customers come for a display, such as goods. At the counter
+ * they want one item from what is on it: bought, crafted or materials. The
+ * more you have of an item, the likelier it is picked. A patron who wants a
+ * dish may take a crafted one that shares its place in the same way.
  *
  * SERVING: stand across the counter from the customer (or one tile to the
  * side) and the conversation opens when they arrive. After "Not yet", step
@@ -113,6 +118,7 @@
  *   TM.Shift.callLily()             close her station; she helps at yours
  *   TM.Shift.stationHere()          "shop", "tavern" or null for this map
  *   TM.Shift.isOccupied(x, y)       someone or a chair blocks the player
+ *   TM.Shift.lilyActor()            Lily as she stands on this map, or null
  *   TM.Shift.autoOutcome(queue, customer, choice)  a sale made without you
  *
  * SKILLS (TM_Skills, optional): without it every bonus is 0.
@@ -439,7 +445,7 @@ TM.Stock = TM.Stock || {};
         const who = personOf(by);
         if (TM.Skills) { // bonus gold, tips and a possible second item
             TM.Skills.settle(queue, customer, outcome, who,
-                TYPES[customer.type].items);
+                TYPES[customer.type].items.flatMap(onDisplay));
         }
         customer.result = outcome.result;
         queue.served += 1;
@@ -508,10 +514,16 @@ TM.Stock = TM.Stock || {};
         return list;
     };
 
-    const menu = (category, slot) => TM.Stock.items("tavern")
+    const menuOf = (items, category, slot) => items
         .filter(i => i.category === category && TM.Stock.unlocked(i.id) &&
             (!i.slots || i.slots.includes(SLOT_KEYS[slot])))
         .map(i => i.id);
+    // What patrons ask for, and what you can make (crafted dishes too)
+    const menu = (category, slot) =>
+        menuOf(TM.Stock.items("tavern"), category, slot);
+    const cookMenu = (category, slot) =>
+        menuOf(TM.Stock.shelf("tavern").filter(
+            i => !i.joins || TM.Stock.has(i.id)), category, slot);
 
     const rollOrder = (slot, upsell) => {
         const roll = Math.random();
@@ -530,8 +542,12 @@ TM.Stock = TM.Stock || {};
         const types = size ? [] : ids.slice(0, count);
         while (types.length < count) types.push(randomOf(ids));
         // Signboard: one more of the chosen type, in place of another
-        const sign = who === "player" && !size && TM.Skills
-            ? TM.Skills.signType() : null;
+        // Lily's outfit does the same for her customers (TM_Outfit)
+        const sign = size ? null : who === "player"
+            ? TM.Skills ? TM.Skills.signType() : null
+            : TM.Outfit && TM.Outfit.leanType ? TM.Outfit.leanType() : null;
+        const outfitPct = who === "lily" && TM.Outfit && TM.Outfit.effect
+            ? TM.Outfit.effect("budgetPct") : 0;
         if (sign) {
             const spare = types.map((t, i) => [t, i]).filter(([t]) => t !== sign)
                 .sort(([a], [b]) => types.filter(t => t === b).length -
@@ -545,6 +561,7 @@ TM.Stock = TM.Stock || {};
             const request = order ? order.food || order.drink
                 : randomOf(TYPES[type].items);
             const strength = TM.Time.budgetMultiplier(station, slot) *
+                (1 + outfitPct / 100) *
                 (type === "townsfolk"
                     ? 1 + skill(who, "townBudgetPct") / 100 : 1);
             const [sheet, index] = randomOf(TYPES[type].looks);
@@ -557,6 +574,7 @@ TM.Stock = TM.Stock || {};
                 type, request, slot, sheet, index,
                 budget: TM.Stock.rollBudget(TM.Stock.price(request), strength),
                 patience: TYPES[type].patience,
+                pick: Math.random(), // decides the item, see pickFrom
                 result: null
             };
         });
@@ -577,8 +595,11 @@ TM.Stock = TM.Stock || {};
         if (data.forecasts.day !== TM.Time.day()) {
             data.forecasts = { day: TM.Time.day(), list: {} };
         }
-        // Shop keys are unchanged, so older saves keep their forecasts
-        const key = (who === "lily" ? "lily:" : "") +
+        // Shop keys are unchanged, so older saves keep their forecasts.
+        // Lily's customers depend on what she wears.
+        const wears = who === "lily" && TM.Outfit && TM.Outfit.id
+            ? TM.Outfit.id() + ":" : "";
+        const key = (who === "lily" ? "lily:" : "") + wears +
             (station === "shop" ? "" : "orders:") + start + ":" + length;
         data.forecasts.list[key] =
             data.forecasts.list[key] ||
@@ -650,6 +671,50 @@ TM.Stock = TM.Stock || {};
     };
 
     //=========================================================================
+    // What they take from the display. Rolled once per customer and saved.
+    //=========================================================================
+    // The item itself and everything that shares its display
+    const onDisplay = id => [id].concat(TM.Stock.shelf()
+        .filter(i => i.joins === id).map(i => i.id));
+
+    // left(id): how many are free to take. More of one makes it likelier.
+    const pickFrom = (id, customer, left) => {
+        if (customer.pick === undefined) customer.pick = Math.random();
+        const ids = onDisplay(id).filter(i => left(i) > 0);
+        let at = customer.pick * ids.reduce((sum, i) => sum + left(i), 0);
+        return ids.find(i => (at -= left(i)) < 0) || ids[ids.length - 1] || id;
+    };
+
+    // Shop: once at the counter. Again only if that item sold out meanwhile.
+    const chooseItem = c => {
+        if (!c || (c.display && TM.Stock.has(c.request))) return;
+        c.display = c.display || { id: c.request, budget: c.budget };
+        const { id, budget } = c.display;
+        c.request = pickFrom(id, c, TM.Stock.count);
+        // The same purse, compared to the price of the new item
+        c.budget = Math.round(budget * TM.Stock.price(c.request) /
+            TM.Stock.price(id));
+    };
+
+    // Tavern: when the order is taken. Dishes other patrons still wait for
+    // are not promised twice.
+    const chooseOrder = (queue, c) => {
+        const first = !c.wanted;
+        c.wanted = c.wanted || Object.assign({}, c.order);
+        for (const part of ["food", "drink"]) {
+            const id = c.wanted[part];
+            if (!id || (!first && TM.Stock.has(c.order[part]))) continue;
+            const promised = i => queue.customers.filter(o => o !== c &&
+                !o.result && o.stage === "ordered" && o.order[part] === i &&
+                !(o.got || {})[part]).length;
+            const others = onDisplay(id).slice(1)
+                .some(i => TM.Stock.count(i) > promised(i));
+            c.order[part] = others ? pickFrom(id, c, i =>
+                Math.max(0, TM.Stock.count(i) - promised(i))) : id;
+        }
+    };
+
+    //=========================================================================
     // Sales made without the player (Lily), and Join
     //=========================================================================
     // A tavern bill is always paid: a refused price falls back to the fair
@@ -674,6 +739,7 @@ TM.Stock = TM.Stock || {};
             TM.Time.tipMultiplier(queue.station, customer.slot);
         const soldOut = { result: "soldout", gold: 0, tip: 0 };
         if (queue.station === "shop") {
+            chooseItem(customer);
             if (!TM.Stock.has(customer.request)) return soldOut;
             const listed = TM.Stock.price(customer.request);
             const outcome = TM.Queue.quote(customer,
@@ -682,6 +748,7 @@ TM.Stock = TM.Stock || {};
             if (outcome.result === "sale") TM.Stock.take(customer.request);
             return outcome;
         }
+        chooseOrder(queue, customer);
         const ids = ["food", "drink"].map(k => customer.order[k])
             .filter(id => id && TM.Stock.has(id));
         if (ids.length === 0) return soldOut;
@@ -929,7 +996,10 @@ TM.Stock = TM.Stock || {};
     TM.Shift.counterInfo = () => {
         const queue = TM.Shift.queue();
         if (!queue || !sideBySide(queue)) return null;
-        const wants = c => c ? itemName(c.request) : "";
+        const wants = c => {
+            chooseItem(c);
+            return c ? itemName(c.request) : "";
+        };
         return { mine: wants(sideCustomer(queue, "me")),
             hers: wants(sideCustomer(queue, "lily")) };
     };
@@ -961,9 +1031,9 @@ TM.Stock = TM.Stock || {};
         }
         if (--data.sell.left > 0) return;
         data.sell = null;
-        const wanted = itemName(c.request);
         const outcome = TM.Shift.autoOutcome(
             queue, c, lilyChoice(queue.station));
+        const wanted = itemName(c.request);
         outcome.by = "lily";
         TM.Queue.resolve(queue, outcome, c);
         lilyWorked(outcome, queue.station);
@@ -1240,6 +1310,7 @@ TM.Stock = TM.Stock || {};
         }
         return $gameTemp._tmCrowd;
     };
+    TM.Shift.lilyActor = () => crowd().lily;
 
     // Taken if another customer reserved the tile or is still on it
     const isTaken = (actors, key, self) => Object.values(actors).some(
@@ -2298,6 +2369,7 @@ TM.Stock = TM.Stock || {};
                 stage = "end";
                 return true;
             }
+            if (stage === "offer") chooseItem(customer);
             const name = TYPES[customer.type].name;
             const wants = itemName(customer.request);
             const price = TM.Stock.price(customer.request);
@@ -2400,6 +2472,7 @@ TM.Stock = TM.Stock || {};
         finishCustomer(queue, c, { result, gold: 0, tip: 0 });
 
     const takeOrder = (queue, c, actor) => {
+        chooseOrder(queue, c);
         const name = TYPES[c.type].name;
         if (!PARTS.some(k => c.order[k] && obtainable(queue, c, k))) {
             leave(queue, c, "soldout");
@@ -2599,6 +2672,7 @@ TM.Stock = TM.Stock || {};
             $gameMessage.isBusy()) return;
         for (const c of TM.Queue.waiting(queue)) {
             if (c.stage !== "seated") continue;
+            chooseOrder(queue, c);
             c.stage = "ordered";
             queue.line.push(c.id);
             sfx("order");
@@ -2659,7 +2733,7 @@ TM.Stock = TM.Stock || {};
             afterCooking(queue);
             return;
         }
-        const ids = menu(category, queue.slot);
+        const ids = cookMenu(category, queue.slot);
         if (!ids.includes(wanted)) ids.push(wanted);
         talk(["Table " + c.table + ". " + title], ids.map(id =>
             itemName(id) + " (" + TM.Stock.count(id) + ")"), ids.slice(),
@@ -2831,7 +2905,7 @@ TM.Stock = TM.Stock || {};
             return;
         }
         const own = skill("player", "secondTray") ? places(part) : [part];
-        const ids = menu(category, queue.slot);
+        const ids = cookMenu(category, queue.slot);
         const labels = ids.map(id =>
             itemName(id) + " (" + TM.Stock.count(id) + ")");
         const values = ids.slice();
@@ -3437,6 +3511,7 @@ TM.Stock = TM.Stock || {};
 
     // Their order, with no popup. Sold-out patrons leave with a notice.
     const noteOrder = (queue, c) => {
+        chooseOrder(queue, c);
         const actor = crowd().actors[c.id];
         if (PARTS.some(k => c.order[k] && obtainable(queue, c, k))) {
             c.stage = "ordered";

@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Shop and tavern stock, restocking, prices, cash box.
+ * @plugindesc [TM] v0.5.1 Shop and tavern stock, restocking, prices, cash box.
  * @author Takumi Labs
  * @orderAfter TM_Time
  *
@@ -26,10 +26,27 @@
  * profit by item and bonuses to price and tip rolls. An item with "skill" in
  * TM_Items.json appears once a skill with that effect value is learned.
  *
+ * CRAFTING (TM_Craft, optional): crafted goods share the displays, and the
+ * supplier sells materials in the shop restock menu.
+ *
+ * ICONS: "icon" in TM_Items.json and TM_Craft.json. Numbers below 10000 are
+ * icons in MZ's own IconSet. 10000 and up are icons in
+ * img/tm_icons/TM_Icons.png, 32x32 each and 16 to a row: 10000 is the first,
+ * 10016 starts the second row. Both kinds work wherever MZ draws an icon,
+ * also as \I[10000] in messages. 0 is no icon.
+ *
  * Script calls
  *   TM.Stock.items(station)  item(id)  count(id)  has(id)  price(id)
  *   TM.Stock.unlocked(id)    maxStock()   recordItem(station, id, gold)
  *   TM.Stock.take(id)        buy(id, amount)
+ *   TM.Stock.put(id, amount) adds finished work, even above the cap
+ *   TM.Stock.shelf(station)  items() plus goods added by other plugins
+ *   TM.Stock.addGoods(fn)    fn() lists extra goods, same fields as in
+ *                            TM_Items.json. "joins" is the id of the item
+ *                            whose display they share. They have no cost.
+ *   TM.Stock.addSupplies(fn) fn() lists extra rows for the restock menu:
+ *                            {id, name, cost, station, category, count(),
+ *                            room(), add(n)}. They are not shelf stock.
  *   TM.Stock.quote(budget, choice, price, tipMultiplier, mods)
  *   TM.Stock.recordSale(station, gold, tip)
  *   TM.Stock.reputation(station)   addReputation(station, amount)
@@ -77,6 +94,44 @@ TM.Stock = TM.Stock || {};
     };
 
     const config = () => window.$dataTmItems;
+
+    //-------------------------------------------------------------------------
+    // Icons from our own sheet, so MZ's IconSet stays as it is
+    //-------------------------------------------------------------------------
+    const ICON_BASE = 10000;
+    const ICON_SIZE = 32;
+    const ICON_COLUMNS = 16;
+    let iconSheet = null;
+    // Kept here because MZ empties its own image cache between scenes
+    const icons = () => iconSheet = iconSheet ||
+        Bitmap.load("img/tm_icons/TM_Icons.png");
+
+    const _Scene_Boot_start = Scene_Boot.prototype.start;
+    Scene_Boot.prototype.start = function() {
+        icons(); // ready long before the first menu opens
+        _Scene_Boot_start.call(this);
+    };
+
+    const _drawIcon = Window_Base.prototype.drawIcon;
+    Window_Base.prototype.drawIcon = function(iconIndex, x, y) {
+        if (!(iconIndex >= ICON_BASE)) {
+            _drawIcon.call(this, iconIndex, x, y);
+            return;
+        }
+        if (!icons().isReady()) return; // missing file: no icon, no crash
+        const cell = iconIndex - ICON_BASE;
+        this.contents.blt(icons(), (cell % ICON_COLUMNS) * ICON_SIZE,
+            Math.floor(cell / ICON_COLUMNS) * ICON_SIZE,
+            ICON_SIZE, ICON_SIZE, x, y);
+    };
+
+    // Draws an item's icon in a list row and returns the width it takes
+    TM.Stock.drawRowIcon = (window, icon, rect) => {
+        if (!icon) return 0;
+        window.drawIcon(icon, rect.x,
+            rect.y + Math.floor((rect.height - ICON_SIZE) / 2));
+        return ICON_SIZE + 6;
+    };
     // Skill values from both trees. 0 without TM_Skills.
     const skill = key => TM.Skills && TM.Skills.both ? TM.Skills.both(key) : 0;
 
@@ -106,13 +161,24 @@ TM.Stock = TM.Stock || {};
     //-------------------------------------------------------------------------
     TM.Stock.items = station => config().items.filter(
         i => !station || i.station === station);
-    TM.Stock.item = id => config().items.find(i => i.id === id) || null;
+    const goods = [];
+    const supplies = [];
+    TM.Stock.addGoods = fn => goods.push(fn);
+    TM.Stock.addSupplies = fn => supplies.push(fn);
+    const listed = (sources, station) => sources.flatMap(fn => fn())
+        .filter(i => !station || i.station === station);
+
+    TM.Stock.shelf = station =>
+        TM.Stock.items(station).concat(listed(goods, station));
+    TM.Stock.item = id => config().items.find(i => i.id === id) ||
+        listed(goods).find(i => i.id === id) || null;
+    const supply = id => listed(supplies).find(i => i.id === id) || null;
 
     TM.Stock.count = id => {
         const item = TM.Stock.item(id);
         if (!item) return 0;
         const shelf = saved()[item.station];
-        if (shelf[id] === undefined) shelf[id] = item.start;
+        if (shelf[id] === undefined) shelf[id] = item.start || 0;
         return shelf[id];
     };
 
@@ -143,20 +209,33 @@ TM.Stock = TM.Stock || {};
         if (item) setCount(item, TM.Stock.count(id) + 1);
     };
 
-    TM.Stock.maxBuy = id => {
+    // Adds finished work, even above the cap: it is never thrown away
+    TM.Stock.put = (id, amount) => {
         const item = TM.Stock.item(id);
-        if (!item) return 0;
-        const room = TM.Stock.maxStock() - TM.Stock.count(id);
+        if (item) {
+            const count = TM.Stock.count(id);
+            saved()[item.station][id] = count + amount;
+        }
+    };
+
+    TM.Stock.maxBuy = id => {
+        const extra = supply(id);
+        const item = extra || TM.Stock.item(id);
+        if (!item || !item.cost) return 0; // crafted goods are not for sale
+        const room = extra ? extra.room()
+            : TM.Stock.maxStock() - TM.Stock.count(id);
         return Math.max(0, Math.min(room,
             Math.floor($gameParty.gold() / item.cost)));
     };
 
     TM.Stock.buy = (id, amount = 1) => {
         if (amount < 1 || amount > TM.Stock.maxBuy(id)) return false;
-        const item = TM.Stock.item(id);
+        const extra = supply(id);
+        const item = extra || TM.Stock.item(id);
         const paid = item.cost * amount - discountOn(item.cost, amount);
         $gameParty.loseGold(paid);
-        setCount(item, TM.Stock.count(id) + amount);
+        if (extra) extra.add(amount);
+        else setCount(item, TM.Stock.count(id) + amount);
         ledger().today[item.station].spent += paid;
         itemEntry(item.station, id).spent += paid;
         return true;
@@ -177,7 +256,8 @@ TM.Stock = TM.Stock || {};
     TM.Stock.safetyNet = station => {
         const items = TM.Stock.items(station).filter(
             i => TM.Stock.unlocked(i.id));
-        if (items.length === 0 || items.some(i => TM.Stock.has(i.id))) {
+        if (items.length === 0 ||
+            TM.Stock.shelf(station).some(i => TM.Stock.has(i.id))) {
             return null;
         }
         const item = items.reduce((a, b) => (b.cost < a.cost ? b : a));
@@ -305,7 +385,8 @@ TM.Stock = TM.Stock || {};
         for (const key of Object.keys(STATIONS)) {
             const items = ledger().today[key].items || {};
             for (const [id, e] of Object.entries(items)) {
-                const name = (TM.Stock.item(id) || { name: id }).name;
+                const name = (supply(id) || TM.Stock.item(id) ||
+                    { name: id }).name;
                 const profit = e.sales - e.spent;
                 parts.push(name + " " + (profit > 0 ? "+" : "") + profit);
             }
@@ -366,8 +447,10 @@ TM.Stock = TM.Stock || {};
             const rect = this.itemLineRect(index);
             const half = Math.floor(rect.width / 2);
             this.changePaintOpacity(this.isEnabled(item));
-            this.drawText(item.name, rect.x, rect.y, half);
-            this.drawText("Have " + TM.Stock.count(item.id),
+            const icon = TM.Stock.drawRowIcon(this, item.icon, rect);
+            this.drawText(item.name, rect.x + icon, rect.y, half - icon - 6);
+            this.drawText("Have " + (item.count ? item.count()
+                : TM.Stock.count(item.id)),
                 rect.x + half, rect.y, half / 2);
             this.drawText(item.cost + TextManager.currencyUnit,
                 rect.x + half, rect.y, rect.width - half, "right");
@@ -406,8 +489,9 @@ TM.Stock = TM.Stock || {};
             this.addWindow(number);
 
             list.setItems(TM.Stock.items(this._station).filter(
-                i => TM.Stock.unlocked(i.id) &&
-                    (!this._category || i.category === this._category)));
+                i => TM.Stock.unlocked(i.id))
+                .concat(listed(supplies, this._station)).filter(
+                    i => !this._category || i.category === this._category));
             list.select(0);
             list.activate();
             this.refreshTitle();

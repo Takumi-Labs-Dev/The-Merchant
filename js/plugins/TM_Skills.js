@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Skill trees, XP, points and your Stamina.
+ * @plugindesc [TM] v0.3 Skill trees, XP, points and your Stamina.
  * @author Takumi Labs
  * @base TM_Lily
  * @orderAfter TM_Lily
@@ -33,8 +33,8 @@
  * STATS: every Charm point adds 0.5% tip chance and every Allure point 1% tip
  * size (statEffects in the JSON). Other named stats are only listed for now.
  *
- * NOT YET ACTIVE: Lily's 18+ branches wait for TM_Scenes. You can learn them
- * and their plain stats count, but their effects do nothing yet.
+ * Lily's 18+ branches need TM_Scenes. Without it you can learn them and their
+ * plain stats count, but their effects do nothing.
  *
  * Saved data: $gameSystem.tm.skills
  *
@@ -46,6 +46,8 @@
  *   TM.Skills.flat(who, stat)     SkillFlat for a stat
  *   TM.Skills.stat(who, name)     that stat through TM.Traits.stat
  *   TM.Skills.stamina()  maxStamina(who)  tired()
+ *   TM.Skills.useStamina(amount)  for work other than customers. False, and
+ *                                 nothing is spent, if you have too little.
  *
  * Used by TM_Shift, TM_Stock and TM_Lily
  *   TM.Skills.quoteMods(who, context)   bonuses to price and tip rolls
@@ -177,8 +179,12 @@ TM.Skills = TM.Skills || {};
         return total;
     };
 
-    TM.Skills.stat = (who, name) =>
-        TM.Traits.stat(0, TM.Skills.flat(who, name), 1, 0, 0, 999);
+    // Her traits multiply hers (TM_Traits)
+    const traitMult = (who, name) => who === "lily" && TM.Traits.mult
+        ? TM.Traits.mult(name) : 1;
+
+    TM.Skills.stat = (who, name) => TM.Traits.stat(
+        0, TM.Skills.flat(who, name), traitMult(who, name), 0, 0, 999);
 
     // Percent added by a stat, for example Charm to tip chance
     const fromStats = (who, effect) => {
@@ -260,7 +266,7 @@ TM.Skills = TM.Skills || {};
     const rule = () => config().stamina;
 
     TM.Skills.maxStamina = who => TM.Traits.stat(rule().base,
-        TM.Skills.flat(who, "Stamina"), 1, 0, 0, 999);
+        TM.Skills.flat(who, "Stamina"), traitMult(who, "Stamina"), 0, 0, 999);
 
     // Full stamina for a fresh day (Bright Morning goes above the maximum)
     const dayStamina = () =>
@@ -286,6 +292,14 @@ TM.Skills = TM.Skills || {};
             d.wind = true;
             d.stamina += mod("player", "secondWind");
         }
+    };
+
+    // Work other than customers, for example crafting
+    TM.Skills.useStamina = amount => {
+        const d = state();
+        if (d.stamina < amount) return false;
+        d.stamina -= amount;
+        return true;
     };
 
     // A bed rest
@@ -969,7 +983,8 @@ TM.Skills = TM.Skills || {};
                     18, 3);
             }
 
-            const totals = STATS.map(name => [name, TM.Skills.stat(who, name)])
+            const totals = STATS.map(
+                name => [name, Math.round(TM.Skills.stat(who, name))])
                 .filter(([, value]) => value > 0)
                 .map(([name, value]) => name + " +" + value).join(", ");
             write(bitmap, "Stats from skills", 20, 470, width, 17, "#c9a86a");
