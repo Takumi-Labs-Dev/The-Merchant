@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Skill trees, XP, points and your Stamina.
+ * @plugindesc [TM] v0.2 Skill trees, XP, points and your Stamina.
  * @author Takumi Labs
  * @base TM_Lily
  * @orderAfter TM_Lily
@@ -46,6 +46,8 @@
  *   TM.Skills.flat(who, stat)     SkillFlat for a stat
  *   TM.Skills.stat(who, name)     that stat through TM.Traits.stat
  *   TM.Skills.stamina()  maxStamina(who)  tired()
+ *   TM.Skills.useStamina(amount)  for work other than customers. False, and
+ *                                 nothing is spent, if you have too little.
  *
  * Used by TM_Shift, TM_Stock and TM_Lily
  *   TM.Skills.quoteMods(who, context)   bonuses to price and tip rolls
@@ -286,6 +288,14 @@ TM.Skills = TM.Skills || {};
             d.wind = true;
             d.stamina += mod("player", "secondWind");
         }
+    };
+
+    // Work other than customers, for example crafting
+    TM.Skills.useStamina = amount => {
+        const d = state();
+        if (d.stamina < amount) return false;
+        d.stamina -= amount;
+        return true;
     };
 
     // A bed rest

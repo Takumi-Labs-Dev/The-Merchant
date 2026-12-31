@@ -1,0 +1,76 @@
+{
+  "storageMax": 30,
+  "supplierMarkup": 1.5,
+  "openAtStart": {"bench": true, "orders": true},
+  "bench": {
+    "stamina": 8,
+    "quickStamina": 4,
+    "quickBatch": 3,
+    "maxFlaws": 2,
+    "ruinReturn": 0.5,
+    "practiceAfter": 5,
+    "practiceBonus": 1,
+    "maxBonus": 2,
+    "smallPrice": 30,
+    "steps": ["Shape", "Join", "Finish"],
+    "ways": [
+      {"id": "safe", "name": "Safe", "chance": 100, "points": 1},
+      {"id": "steady", "name": "Steady", "chance": 80, "points": 2},
+      {"id": "daring", "name": "Daring", "chance": 60, "points": 3}
+    ],
+    "qualities": [
+      {"id": "plain", "name": "Plain", "from": 0, "price": 1},
+      {"id": "fine", "name": "Fine", "from": 5, "price": 1.4},
+      {"id": "master", "name": "Masterwork", "from": 8, "price": 2}
+    ]
+  },
+  "materials": [
+    {"id": "timber", "name": "Timber", "value": 4, "supplier": true},
+    {"id": "hide", "name": "Hide", "value": 6, "supplier": true},
+    {"id": "herb", "name": "Cave Herb", "value": 4, "supplier": true},
+    {"id": "meat", "name": "Game Meat", "value": 5},
+    {"id": "silk", "name": "Spider Silk", "value": 10},
+    {"id": "copper", "name": "Copper", "value": 8},
+    {"id": "iron", "name": "Iron", "value": 12},
+    {"id": "crystal", "name": "Crystal", "value": 20},
+    {"id": "core", "name": "Beast Core", "value": 40},
+    {"id": "coins", "name": "Old Coins", "value": 15, "find": true},
+    {"id": "cup", "name": "Silver Cup", "value": 35, "find": true},
+    {"id": "relic", "name": "Ancient Relic", "value": 90, "find": true}
+  ],
+  "recipes": [
+    {"id": "toy", "name": "Carved Toy", "needs": {"timber": 2}, "price": 18, "joins": "goods", "start": true},
+    {"id": "satchel", "name": "Travel Satchel", "needs": {"hide": 1, "timber": 1}, "price": 24, "joins": "goods", "start": true},
+    {"id": "salve", "name": "Healing Salve", "needs": {"herb": 2}, "price": 20, "joins": "potion", "start": true},
+    {"id": "lantern", "name": "Copper Lantern", "needs": {"copper": 1, "timber": 1}, "price": 28, "joins": "goods"},
+    {"id": "stew", "name": "Hunter's Stew", "needs": {"meat": 2, "herb": 1}, "price": 14, "joins": "stew", "makes": 3, "simple": true},
+    {"id": "scarf", "name": "Silk Scarf", "needs": {"silk": 1, "herb": 1}, "price": 32, "joins": "fabric"},
+    {"id": "vest", "name": "Hide Vest", "needs": {"hide": 3}, "price": 42, "joins": "armor"},
+    {"id": "dagger", "name": "Copper Dagger", "needs": {"copper": 2, "timber": 1}, "price": 45, "joins": "sword"},
+    {"id": "sword", "name": "Iron Sword", "needs": {"iron": 2, "hide": 1}, "price": 72, "joins": "sword"},
+    {"id": "shield", "name": "Iron Shield", "needs": {"iron": 2, "timber": 2}, "price": 76, "joins": "armor", "skill": "recipeShield"},
+    {"id": "charm", "name": "Crystal Charm", "needs": {"crystal": 1, "silk": 1}, "price": 75, "joins": "scroll"},
+    {"id": "blade", "name": "Beast Core Blade", "needs": {"core": 1, "iron": 2, "crystal": 1}, "price": 220, "joins": "sword", "skill": "recipeBlade"},
+    {"id": "signboard", "name": "Signboard", "needs": {"timber": 3, "copper": 1}, "price": 0, "simple": true, "keepsake": true}
+  ],
+  "orders": {
+    "everyDays": 2,
+    "maxOpen": 3,
+    "daysMin": 4,
+    "daysMax": 7,
+    "pay": 1.5,
+    "xp": 2,
+    "firstCraftXp": 1,
+    "qualityOdds": {"plain": 35, "fine": 45, "master": 20},
+    "letters": [
+      {"from": "A miller's widow", "text": "It is for my sister. Please make it with care."},
+      {"from": "A carter on the north road", "text": "I pass through often and will collect it myself."},
+      {"from": "A retired guard", "text": "I have bought from your shop since before your time."},
+      {"from": "A traveling tinker", "text": "I could make my own, but I hear yours are better."},
+      {"from": "A clerk at the town hall", "text": "A gift for a colleague. No hurry at all."},
+      {"from": "An innkeeper two towns over", "text": "Word reached us that the workbench is in use again."},
+      {"from": "A young couple", "text": "It is the first thing we are buying for the new house."},
+      {"from": "A ferryman", "text": "The river is kind this season, so I can pay properly."}
+    ]
+  }
+}
