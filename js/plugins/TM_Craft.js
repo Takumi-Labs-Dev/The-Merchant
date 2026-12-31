@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.1 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.2 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -633,8 +633,8 @@ TM.Craft = TM.Craft || {};
             this._tabs._onMove = tab => {
                 if (tab && tab !== this._tab) {
                     this._tab = tab;
-                    this._list.select(0);
-                    this.refresh();
+                    this.refresh(); // first the rows of this tab
+                    this._list.scrollTo(0, 0);
                 }
             };
             this._list.setHandler("cancel", () => this.leaveList());
@@ -686,7 +686,7 @@ TM.Craft = TM.Craft || {};
             if (piece) this.showPiece(piece);
             else if (this._result) this.showResult(this._result);
             else if (!row) this.show([], []);
-            else if (this._tab === "recipes") this.showRecipe(row.value);
+            else if (row.value.needs) this.showRecipe(row.value);
             else this.showMaterial(row.value);
         }
 

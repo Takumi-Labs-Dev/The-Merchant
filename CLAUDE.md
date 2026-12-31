@@ -21,7 +21,7 @@ The design reference is docs/The_Merchant_Game_Plan.docx. Task prompts are in do
 - TM_Shift v0.13: shop and tavern shifts, queue, orders, bed, time-of-day maps
 - TM_Lily v0.5: her station, choices and pose (data/TM_Lily.json)
 - TM_Skills v0.2: skill trees, XP, your stamina (data/TM_Skills.json)
-- TM_Craft v0.1.1: workbench, materials, recipes, special orders (data/TM_Craft.json)
+- TM_Craft v0.1.2: workbench, materials, recipes, special orders (data/TM_Craft.json)
 - TM_UI v0.2: theme, sounds, sparkle
 
 ## Shared rules
