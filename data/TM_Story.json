@@ -98,7 +98,7 @@
    "name": "Something You Made",
    "why": "A thing is not finished until a stranger pays for it.",
    "steps": [
-    {"type": "sell", "line": "Sell something you crafted", "hint": "Crafted goods go on display by themselves. Open the shop until someone picks one."},
+    {"type": "sell", "line": "Sell something you crafted", "hint": "Crafted goods go on display by themselves. The more you make, the sooner one sells."},
     {"type": "scene", "talk": "sold", "line": "{lily} saw it, too"}
    ],
    "reward": {"affection": 3, "learn": ["vest"]},

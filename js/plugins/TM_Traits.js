@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Lily's traits, the stat formula and her menu page.
+ * @plugindesc [TM] v0.1.1 Lily's traits, the stat formula and her menu page.
  * @author Takumi Labs
  * @base TM_Lily
  * @base TM_Skills
@@ -312,7 +312,11 @@ TM.Traits = TM.Traits || {};
                 this._picked[axis.id] = axis.options[0].id;
             }
             this._sure = false;
+            this._at = 0;
             this._list._onMove = () => {
+                // MZ selects the same row again after every OK
+                if (this._list.index() === this._at) return;
+                this._at = this._list.index();
                 this._sure = false;
                 this.refresh();
             };
@@ -369,8 +373,8 @@ TM.Traits = TM.Traits || {};
             const type = archetypeIn(this._picked);
             const about = axis ? optionOf(axis, this._picked[axis.id]) : null;
             this._text.setLines([type ? "\"" + type.tag + "\"" : "",
-                type ? type.work : "", ""]
-                .concat(about ? [about.name + ": " + about.up,
+                type ? type.work : ""]
+                .concat(about ? "" : [], about ? [about.name + ": " + about.up,
                     "But: " + about.down] : axes.map(a => {
                     const o = optionOf(a, this._picked[a.id]);
                     return o.name + ": " + o.up;

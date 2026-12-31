@@ -1006,6 +1006,21 @@ var TM = TM || {};
         TM.Theme.wood(sprite.bitmap, 0, 0, width, Graphics.height);
         sprite.x = TM.SplitScreen.mapWidth();
         this.addChild(sprite);
+        // The day, as on the map
+        if (!$gameSystem || !$gameSystem.tm || !$gameSystem.tm.time) return;
+        const b = sprite.bitmap;
+        TM.Theme.card(b, 8, 4, width - 16, 112);
+        TM.Theme.ink(b);
+        b.fontFace = $gameSystem.mainFontFace();
+        b.fontSize = 24;
+        b.drawText("Day " + TM.Time.day() + " - " + TM.Time.dayName(),
+            16, 8, width - 32, 34);
+        b.drawText(TM.Time.slotName(), 16, 42, width - 32, 34);
+        b.fontSize = 18;
+        if (TM.Skills) {
+            b.drawText("Stamina " + TM.Skills.stamina(), 16, 42, width - 32,
+                34, "right");
+        }
     };
 
     //=========================================================================
