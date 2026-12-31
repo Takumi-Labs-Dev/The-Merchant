@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1 Mercenaries: notice board, hiring, trips and reports.
+ * @plugindesc [TM] v0.1.1 Mercenaries: notice board, hiring, trips and reports.
  * @author Takumi Labs
  * @base TM_Craft
  * @orderAfter TM_Craft
@@ -722,6 +722,7 @@ TM.Mercs = TM.Mercs || {};
     const mapIsFree = () => !TM.Time.shift() && !$gameMessage.isBusy() &&
         !$gameMap.isEventRunning() && !$gamePlayer.isTransferring() &&
         !$gameTemp._tmSwap && !$gameTemp._tmAfter && !$gameTemp._tmSwapView &&
+        !$gameTemp._tmScene && !$gameTemp._tmDecide && // TM_Scenes, TM_Decisions
         !($gameTemp._tmSleep && $gameTemp._tmSleep.stage !== "beside") &&
         $gameScreen.brightness() === 255;
 

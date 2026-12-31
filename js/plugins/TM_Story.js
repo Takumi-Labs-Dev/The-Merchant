@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.1 Quests, talks with Lily, journal, affection, trust.
+ * @plugindesc [TM] v0.1.2 Quests, talks with Lily, journal, affection, trust.
  * @author Takumi Labs
  * @base TM_Shift
  * @base TM_Lily
@@ -681,6 +681,7 @@ TM.Story = TM.Story || {};
             !SceneManager.isSceneChanging() &&
             !t._tmSwapView && !t._tmSwap && !t._tmJoin && !t._tmCall &&
             !t._tmAfter && !t._tmLater && !t._tmDialog &&
+            !t._tmScene && !t._tmDecide && // TM_Scenes, TM_Decisions
             (!t._tmSleep || t._tmSleep.stage === "beside") &&
             TM.Shift.variantMap($gameMap.mapId()) === $gameMap.mapId();
     };

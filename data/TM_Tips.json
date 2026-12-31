@@ -1,0 +1,69 @@
+[
+  {
+    "id": "bell",
+    "command": "TM_Shift:startShopShift",
+    "title": "The bell",
+    "lines": [
+      "Pick when to open and for how long. The clock only moves with the customers, so take your time.",
+      "You work here and Lily takes the other room. If the side panel says she needs you, press C or click it.",
+      "Stand across the counter from a customer to serve them."
+    ]
+  },
+  {
+    "id": "tavernBell",
+    "command": "TM_Shift:tavernBell",
+    "title": "The tavern bell",
+    "lines": [
+      "Face a patron who shows \"!\" to take the order. Food is at the stove, drinks are at the barrel.",
+      "Bring it to the table. They pay at the bell when they are done."
+    ]
+  },
+  {
+    "id": "restock",
+    "scene": "Scene_TmRestock",
+    "title": "The supplier",
+    "lines": [
+      "You can buy stock at Dawn and at Night. The shop and the tavern each keep their own.",
+      "A little of everything sells better than a lot of one thing. Keep some gold for tomorrow."
+    ]
+  },
+  {
+    "id": "bench",
+    "scene": "Scene_TmBench",
+    "title": "The workbench",
+    "lines": [
+      "A piece takes three steps. Each step is Safe, Steady or Daring: more risk, more points.",
+      "Points decide the quality. Two misses ruin the piece, and half the materials come back.",
+      "It costs stamina, but no time. What you make goes on display by itself."
+    ]
+  },
+  {
+    "id": "orders",
+    "scene": "Scene_TmOrders",
+    "title": "The open book",
+    "lines": [
+      "People write to ask for things you can craft. They pay more than the shelf price.",
+      "Send a piece of the quality they want, or better. A letter you leave open costs you nothing."
+    ]
+  },
+  {
+    "id": "board",
+    "scene": "Scene_TmBoard",
+    "title": "The notice board",
+    "lines": [
+      "Pick a dungeon, hire up to three people, lend them gear and pack food. A star marks who suits the place.",
+      "You stay here and give the orders by lantern light. After each floor, send them deeper or call them home.",
+      "You cannot save until they start the walk home. Save first if you want to be careful."
+    ]
+  },
+  {
+    "id": "skills",
+    "scene": "Scene_TmSkills",
+    "title": "Skills",
+    "lines": [
+      "You and Lily each have a tree. Work earns XP, and XP earns points.",
+      "Points are spent at Dawn. Press Tab to change between the two trees.",
+      "A skill opens the next one on its branch."
+    ]
+  }
+]

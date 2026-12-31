@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.4 Workbench, materials, recipes and special orders.
+ * @plugindesc [TM] v0.1.5 Workbench, materials, recipes and special orders.
  * @author Takumi Labs
  * @base TM_Stock
  * @base TM_Skills
@@ -50,6 +50,10 @@
  *                                  out of crafted, sold or ordered for all.
  *   TM.Craft.supply(material)      the supplier sells it from now on
  *   TM.Craft.setOpen("bench" or "orders", true or false)
+ *   TM.Craft.isOpen("bench" or "orders")
+ *   TM.Craft.orders()              the open letters, to show them:
+ *                                  [{name, icon, quality, pay, daysLeft,
+ *                                  ready}]
  *   TM.Craft.addOrder(recipe, quality)  a letter now, for story quests
  *
  * Saved data: $gameSystem.tm.craft
@@ -141,6 +145,7 @@ TM.Craft = TM.Craft || {};
         return set === undefined ? !!config().openAtStart[key] : set;
     };
     TM.Craft.setOpen = (key, open) => { state().open[key] = !!open; };
+    TM.Craft.isOpen = isOpen;
 
     //-------------------------------------------------------------------------
     // Materials. Everything goes through these functions, so the storage can
@@ -463,6 +468,11 @@ TM.Craft = TM.Craft || {};
             .find(x => TM.Stock.has(stockId(order.recipe, x.id)));
         return q ? stockId(order.recipe, q.id) : null;
     };
+
+    TM.Craft.orders = () => state().orders.map(o => ({
+        name: recipe(o.recipe).name, icon: recipe(o.recipe).icon,
+        quality: quality(o.quality).name, pay: orderPay(o),
+        daysLeft: o.until - TM.Time.day(), ready: !!pieceFor(o) }));
 
     const fillOrder = order => {
         const d = state();
