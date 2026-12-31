@@ -14,6 +14,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 ▸ **The Tavern** — Seat patrons, cook, pour and serve. A good name brings better mercenaries to your notice board.
 ▸ **Crafting** — Shape, join and finish each piece. Play it safe, or push your luck for a Masterwork.
 ▸ **Mercenaries & Dungeons** — Hire the right crew for each dungeon, lend them your best blade, and command them in turn-based battles from your own counter. They bring back materials and treasure.
+▸ **Between Shifts** — Tidy up, dress the window, roll dice in the tavern, or share a meal with Lily. All optional, never rushed.
 ▸ **Skill Trees** — Customers, orders and trips earn experience. Spend points at Dawn on two radial trees, one for you and one for Lily.
 
 ### ʟɪʟʏ & ᴛʜᴇ ᴛᴏᴡɴ
@@ -22,7 +23,7 @@ You and **Lily**, your shop partner, each work a station on a split screen — *
 ▸ **The Town** *(alpha)* — Meet seven more named characters, from a polite debt collector to six townsfolk with their own routines, stories, and reactions to Lily.
 
 ### ᴛɪᴍᴇ & ᴘʀᴏɢʀᴇꜱꜱɪᴏɴ
-▸ **The Day** — Six slots: `Dawn` · `Morning` · `Noon` · `Afternoon` · `Night` · `Midnight`. Decide when to work, craft, talk and rest.
+▸ **The Day** — Six slots: `Dawn` · `Morning` · `Noon` · `Afternoon` · `Night` · `Midnight`. Decide when to work, craft, talk, play and rest.
 ▸ **No Rush** — No countdowns, no missable quests, and **no game over**.
 
 ### ᴘʀᴏᴊᴇᴄᴛ ꜱᴛᴀᴛᴜꜱ

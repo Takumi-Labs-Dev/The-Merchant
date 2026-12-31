@@ -4,7 +4,7 @@
 
 > Rᴜɴ ᴛʜᴇ sʜᴏᴘ ᴀɴᴅ ᴛᴀᴠᴇʀɴ, ᴄʀᴀғᴛ ᴡʜᴀᴛ ʏᴏᴜ sᴇʟʟ, ʜɪʀᴇ ᴍᴇʀᴄᴇɴᴀʀɪᴇs, ᴀɴᴅ ғɪɴᴅ ᴏᴜᴛ ᴡʜᴀᴛ Lɪʟʏ ɪs ɴᴏᴛ ᴛᴇʟʟɪɴɢ ʏᴏᴜ.
 
-✅ Done · 🔶 In progress · ⬜ Not started
+✅ Done · 🔶 Built, now testing · ⬜ Not started
 
 **Pʜᴀsᴇ 1 · Tʜᴇ Sʜᴏᴘ** ✅
 • Shop interior that changes with the time of day ✅
@@ -21,35 +21,40 @@
 • Split screen (75/25), swap & peek ✅
 • Join her, or call her to you ✅
 • Layered art system ✅ *placeholder art*
-• Lily runs her own station 🔶 *built, now testing*
-• Skill trees for you and Lily 🔶 *built, now testing*
+• Lily runs her own station 🔶
+• Skill trees for you and Lily 🔶
 
 **Pʜᴀsᴇ 4 · Cʀᴀғᴛɪɴɢ**
-• Workbench: shape, join & finish each piece ⬜
-• Plain, Fine & Masterwork quality ⬜
-• 12 recipes & special orders ⬜
+• Workbench: shape, join & finish each piece 🔶
+• Plain, Fine & Masterwork quality 🔶
+• 12 recipes & special orders 🔶
 
 **Pʜᴀsᴇ 5 · Mᴇʀᴄᴇɴᴀʀɪᴇs & Dᴜɴɢᴇᴏɴs**
-• Notice board with 6 mercenaries to hire ⬜
-• Ranks & skills made for certain dungeons and monsters ⬜
-• Turn-based battles you command ⬜
-• 2 dungeons with 3 floors and a guardian each ⬜
-• Contracts, supplies & loaned gear ⬜
-• Loot to craft with or sell ⬜
+• Notice board with 6 mercenaries to hire 🔶
+• Ranks & skills made for certain dungeons and monsters 🔶
+• Turn-based battles you command 🔶
+• 2 dungeons with 3 floors and a guardian each 🔶
+• Contracts, supplies & loaned gear 🔶
+• Loot to craft with or sell 🔶
 
 **Pʜᴀsᴇ 6 · Lɪʟʏ's Sᴛᴏʀʏ**
-• Quests, journal & talks at the right time of day ⬜
-• 4 chapters, starting on day 1 ⬜
-• Small talk, favors & choices she remembers ⬜
+• Quests, journal & talks at the right time of day 🔶
+• 4 chapters, starting on day 1 🔶
+• Small talk, favors & choices she remembers 🔶
 
 **Pʜᴀsᴇ 7 · Wʜᴏ Lɪʟʏ Is**
-• Character creation & trait stats ⬜
-• Outfits, changed at Dawn ⬜
-• Decision cards & Let Her Decide ⬜
-• 🔞 Heat, regulars & private scenes ⬜
+• Character creation & trait stats 🔶
+• Outfits, changed at Dawn 🔶
+• Decision cards & Let Her Decide 🔶
+• 🔞 Heat, regulars & private scenes 🔶
 
-**Pʜᴀsᴇ 8 · Rᴇʟᴇᴀsᴇ**
-• Save/load, menus & tutorial 🔶 *theme & sounds done*
+**Pʜᴀsᴇ 8 · Bᴇᴛᴡᴇᴇɴ Sʜɪғᴛs** *new*
+• Tidy up, dress the window & tavern dice ⬜
+• Gifts, shared meals & closing time with Lily ⬜
+• Invite her to join what you're doing ⬜
+
+**Pʜᴀsᴇ 9 · Rᴇʟᴇᴀsᴇ**
+• Save/load, menus & tutorial 🔶
 • Balance & bug fixes ⬜
 • Final art & CGs ⬜
 • Packaging & beta launch ⬜
