@@ -1,0 +1,844 @@
+{
+ "note": "Decision cards at Lily's station. station: shop, tavern or any. needs: crafted, order or merc. lines: her words by trait, with a neutral version. lean: what makes her pick a choice on her own. effects: see TM_Decisions help.",
+ "cardChance": 22,
+ "maxPerShift": 2,
+ "respectStart": 10,
+ "lean": {
+  "perPoint": 10,
+  "affectionFull": 100,
+  "random": 30,
+  "goodMoodFrom": 70,
+  "badMoodBelow": 45,
+  "tiredBelow": 40
+ },
+ "override": {
+  "refuseShare": 40,
+  "respect": -2,
+  "easedByAffection": 0.2,
+  "easedByTrust": 0.2,
+  "incomePct": 50
+ },
+ "watch": {
+  "mood": 2
+ },
+ "cards": [
+  {
+   "id": "shop_short",
+   "station": "shop",
+   "text": "A townswoman is three coins short for something warm. She has already put it back twice.",
+   "lines": {
+    "neutral": "She walked here in the rain. What do we do?",
+    "shy": "Um. She's only a little short. Could we...?",
+    "bold": "She's three coins short and too proud to say it. Your call.",
+    "shy+dominant": "I'd like to let her have it. I'm asking so you can agree."
+   },
+   "choices": [
+    {
+     "label": "Let her have it",
+     "result": "The woman says little, and holds Lily's hand a moment longer than she needs to.",
+     "lean": {
+      "shy": 1,
+      "submissive": 1,
+      "affection": 1,
+      "goodMood": 1
+     },
+     "effects": {
+      "gold": [
+       -3,
+       -3
+      ],
+      "mood": 5,
+      "affection": 1,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Pay the rest next time",
+     "result": "Lily writes it in the ledger. The woman nods, relieved.",
+     "lean": {
+      "reserved": 1,
+      "work": 1
+     },
+     "effects": {
+      "respect": 1,
+      "mood": 1
+     }
+    },
+    {
+     "label": "Full price only",
+     "result": "The woman leaves without it. Lily folds the cloth very neatly.",
+     "lean": {
+      "badMood": 1,
+      "tired": 1
+     },
+     "effects": {
+      "mood": -5,
+      "respect": -1,
+      "strain": 2,
+      "push": true
+     }
+    }
+   ]
+  },
+  {
+   "id": "shop_bulk",
+   "station": "shop",
+   "text": "A caravan cook wants a pile of goods at once, and a discount for the trouble of carrying it.",
+   "lines": {
+    "neutral": "He's serious about the pile. Less serious about the price.",
+    "bold": "Oh, I can get more out of him than that. Watch.",
+    "submissive": "How low may I go?",
+    "teasing": "He's blushing. That's worth at least ten percent."
+   },
+   "choices": [
+    {
+     "label": "Give a small discount",
+     "result": "He shakes on it and promises to stop here every season.",
+     "lean": {
+      "submissive": 1,
+      "reserved": 1
+     },
+     "effects": {
+      "gold": [
+       12,
+       18
+      ],
+      "respect": 2
+     }
+    },
+    {
+     "label": "Hold the price",
+     "result": "He grumbles, counts, and pays.",
+     "lean": {
+      "dominant": 2,
+      "work": 1
+     },
+     "effects": {
+      "gold": [
+       18,
+       24
+      ],
+      "mood": 1,
+      "respect": -1
+     }
+    },
+    {
+     "label": "Charm him into more",
+     "result": "He leaves with twice what he came for and a slightly dazed look.",
+     "lean": {
+      "bold": 2,
+      "teasing": 2,
+      "showy": 1,
+      "tired": -2
+     },
+     "effects": {
+      "gold": [
+       20,
+       34
+      ],
+      "stamina": -6
+     }
+    }
+   ]
+  },
+  {
+   "id": "shop_thief",
+   "station": "shop",
+   "text": "A boy has a biscuit tin up his coat. It rattles when he breathes.",
+   "lines": {
+    "neutral": "I saw it. He knows I saw it.",
+    "shy": "I don't want to shout at him in front of everyone.",
+    "dominant": "He'll put it back. The question is how he feels afterwards.",
+    "bold": "Shall I ask him what the weather's like in there?"
+   },
+   "choices": [
+    {
+     "label": "Talk to him quietly",
+     "result": "He puts it back. Tomorrow he sweeps the step without being asked.",
+     "lean": {
+      "shy": 2,
+      "reserved": 1,
+      "affection": 1
+     },
+     "effects": {
+      "mood": 3,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Call the guard over",
+     "result": "The guard makes a speech. Nobody enjoys it, least of all the boy.",
+     "lean": {
+      "dominant": 1,
+      "badMood": 1
+     },
+     "effects": {
+      "mood": -3,
+      "respect": -1
+     }
+    },
+    {
+     "label": "Give him the tin",
+     "result": "He runs. He comes back to say thank you, then runs again.",
+     "lean": {
+      "goodMood": 2,
+      "submissive": 1
+     },
+     "effects": {
+      "gold": [
+       -6,
+       -6
+      ],
+      "mood": 5,
+      "respect": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "shop_rush",
+   "station": "shop",
+   "text": "Four people want to pay at the same time, and two of them say they were first.",
+   "lines": {
+    "neutral": "I can go fast or I can go fair. Not both.",
+    "easilyTired": "Can we go slowly? Please say we can go slowly.",
+    "tireless": "Let them all come. I've barely started.",
+    "dominant": "There is a line. I'm about to explain what a line is."
+   },
+   "choices": [
+    {
+     "label": "Go fast",
+     "result": "Coins fly. By the end nobody remembers who was first.",
+     "lean": {
+      "tireless": 2,
+      "bold": 1,
+      "tired": -2
+     },
+     "effects": {
+      "gold": [
+       10,
+       16
+      ],
+      "stamina": -8
+     }
+    },
+    {
+     "label": "Make them line up",
+     "result": "It takes a while, but everyone is served and nobody shouts.",
+     "lean": {
+      "dominant": 2,
+      "work": 1
+     },
+     "effects": {
+      "respect": 1,
+      "mood": 1
+     }
+    },
+    {
+     "label": "Take a breath first",
+     "result": "Lily counts to ten. The queue, oddly, does the same.",
+     "lean": {
+      "easilyTired": 2,
+      "tired": 3,
+      "shy": 1
+     },
+     "effects": {
+      "stamina": 6,
+      "mood": 2,
+      "respect": -1
+     }
+    }
+   ]
+  },
+  {
+   "id": "shop_crafted",
+   "station": "shop",
+   "needs": "crafted",
+   "text": "A collector turns your {item} over in both hands and asks, a little too casually, who made it.",
+   "lines": {
+    "neutral": "He likes it more than he's letting on.",
+    "submissive": "Should I tell him it was you?",
+    "teasing": "I could let him guess. People pay for guessing.",
+    "shy": "He asked me about the work. I said you'd know better."
+   },
+   "choices": [
+    {
+     "label": "Say who made it",
+     "result": "He repeats your name twice so he'll remember it, and pays in full.",
+     "lean": {
+      "submissive": 1,
+      "reserved": 1,
+      "affection": 1
+     },
+     "effects": {
+      "sellPct": 110,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Name a collector's price",
+     "result": "Lily names a number. There's a long silence. Then he pays it.",
+     "lean": {
+      "dominant": 1,
+      "bold": 2,
+      "teasing": 1
+     },
+     "effects": {
+      "sellPct": 150,
+      "mood": 2
+     }
+    },
+    {
+     "label": "It's not for sale today",
+     "result": "He asks when it will be. He asks again at the door.",
+     "lean": {
+      "shy": 1,
+      "badMood": 1
+     },
+     "effects": {
+      "respect": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "shop_order",
+   "station": "shop",
+   "needs": "order",
+   "text": "A messenger asks after the special order for a {recipe}, and whether it could be hurried along.",
+   "lines": {
+    "neutral": "They're nervous, not rude. What shall I say?",
+    "bold": "I can calm them down or shake them down. Pick one.",
+    "shy": "I don't like promising things you haven't made yet."
+   },
+   "choices": [
+    {
+     "label": "Promise it will be good",
+     "result": "The messenger relaxes and leaves a coin for Lily's trouble.",
+     "lean": {
+      "reserved": 1,
+      "work": 1,
+      "submissive": 1
+     },
+     "effects": {
+      "gold": [
+       4,
+       8
+      ],
+      "respect": 1
+     }
+    },
+    {
+     "label": "Ask for a rush fee",
+     "result": "They pay. They also make a note of it.",
+     "lean": {
+      "bold": 1,
+      "dominant": 2
+     },
+     "effects": {
+      "gold": [
+       12,
+       18
+      ],
+      "respect": -2
+     }
+    },
+    {
+     "label": "Offer tea while they wait",
+     "result": "They stay an hour and buy something small on the way out.",
+     "lean": {
+      "goodMood": 1,
+      "tireless": 1
+     },
+     "effects": {
+      "gold": [
+       6,
+       10
+      ],
+      "stamina": -3,
+      "mood": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_song",
+   "station": "tavern",
+   "text": "The room is flat tonight. Someone calls for a song, and the whole table looks at Lily.",
+   "lines": {
+    "neutral": "One song. I know three. Two of them are decent.",
+    "shy": "In front of everyone? ...Is it very important?",
+    "bold": "Finally. I thought they'd never ask.",
+    "dominant": "I'll sing if they stop banging the cups."
+   },
+   "choices": [
+    {
+     "label": "Sing one",
+     "result": "The room goes quiet, then loud, then generous.",
+     "lean": {
+      "bold": 3,
+      "showy": 1,
+      "goodMood": 1,
+      "shy": -2,
+      "tired": -2
+     },
+     "effects": {
+      "tip": [
+       10,
+       18
+      ],
+      "stamina": -6,
+      "reputation": 1,
+      "heat": 8
+     }
+    },
+    {
+     "label": "Get the regulars to sing",
+     "result": "It is terrible, and everyone loves it.",
+     "lean": {
+      "shy": 1,
+      "teasing": 1
+     },
+     "effects": {
+      "tip": [
+       4,
+       9
+      ],
+      "mood": 3,
+      "reputation": 1
+     }
+    },
+    {
+     "label": "Not tonight",
+     "result": "A groan, a laugh, and back to the drinks.",
+     "lean": {
+      "reserved": 2,
+      "tired": 2
+     },
+     "effects": {
+      "mood": 1,
+      "stamina": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_tab",
+   "station": "tavern",
+   "text": "An old regular pats his pockets and asks to settle up on market day.",
+   "lines": {
+    "neutral": "He always pays. Eventually. In his own century.",
+    "submissive": "You decide. I'll be nice about it either way.",
+    "dominant": "I'll allow it if he fixes the hinge on the back door."
+   },
+   "choices": [
+    {
+     "label": "Trust him",
+     "result": "He tips his hat to you both. Market day comes, and so does he.",
+     "lean": {
+      "submissive": 1,
+      "affection": 1,
+      "goodMood": 1
+     },
+     "effects": {
+      "gold": [
+       -6,
+       -6
+      ],
+      "reputation": 1,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Have him work it off",
+     "result": "The back door closes properly for the first time in years.",
+     "lean": {
+      "dominant": 3,
+      "work": 1
+     },
+     "effects": {
+      "respect": 1,
+      "mood": 2
+     }
+    },
+    {
+     "label": "Ask for it now",
+     "result": "He finds the coins, slowly, in his boot.",
+     "lean": {
+      "badMood": 1,
+      "bold": 1
+     },
+     "effects": {
+      "gold": [
+       8,
+       8
+      ],
+      "reputation": -1,
+      "strain": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_argument",
+   "station": "tavern",
+   "text": "Two guards are arguing over a card game, and the table has started to lean.",
+   "lines": {
+    "neutral": "I give it one more round before a cup gets thrown.",
+    "shy": "They're very loud. Would you want me to go over there?",
+    "bold": "I'm going in. Any last requests?",
+    "dominant": "They'll stop when I tell them to. Shall I tell them to?",
+    "reserved": "If I stand there and say nothing, they usually hear it."
+   },
+   "choices": [
+    {
+     "label": "Step between them",
+     "result": "She says four words. Nobody hears which. The game ends.",
+     "lean": {
+      "dominant": 3,
+      "bold": 1,
+      "shy": -1
+     },
+     "effects": {
+      "reputation": 2,
+      "stamina": -4,
+      "respect": 2,
+      "push": true
+     }
+    },
+    {
+     "label": "Bring a round on us",
+     "result": "Peace, at the price of two mugs.",
+     "lean": {
+      "submissive": 1,
+      "goodMood": 1
+     },
+     "effects": {
+      "stock": {
+       "ale": -2
+      },
+      "reputation": 1,
+      "mood": 1
+     }
+    },
+    {
+     "label": "Let them sort it out",
+     "result": "A cup goes over. So does a chair. They pay for both, mostly.",
+     "lean": {
+      "tired": 2,
+      "shy": 1
+     },
+     "effects": {
+      "gold": [
+       -5,
+       3
+      ],
+      "reputation": -1,
+      "mood": -2
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_compliment",
+   "station": "tavern",
+   "text": "A patron has been working on a compliment for half an hour. It finally arrives, and it is about her smile.",
+   "lines": {
+    "neutral": "It took him three drinks to get to the verb.",
+    "shy": "I... said thank you. Was that right?",
+    "teasing": "I made him say it twice. For the pronunciation.",
+    "reserved": "I'd rather he complimented the soup.",
+    "bold+dominant": "I told him he may continue."
+   },
+   "choices": [
+    {
+     "label": "Smile back",
+     "result": "He orders another and tells his friends he was witty.",
+     "lean": {
+      "bold": 1,
+      "teasing": 2,
+      "showy": 2,
+      "heat": 1
+     },
+     "effects": {
+      "tip": [
+       6,
+       12
+      ],
+      "heat": 10
+     }
+    },
+    {
+     "label": "Bring him the soup",
+     "result": "He eats it like a man given a medal.",
+     "lean": {
+      "shy": 1,
+      "work": 1,
+      "reserved": 1
+     },
+     "effects": {
+      "gold": [
+       6,
+       8
+      ],
+      "stock": {
+       "soup": -1
+      },
+      "mood": 1
+     }
+    },
+    {
+     "label": "Move on politely",
+     "result": "He takes it well. Practice makes perfect.",
+     "lean": {
+      "reserved": 2,
+      "badMood": 1,
+      "strain": 2
+     },
+     "effects": {
+      "mood": 2,
+      "heat": -8
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_pushy",
+   "station": "tavern",
+   "text": "A patron keeps finding reasons to call Lily back to his table, and he is running out of good ones.",
+   "lines": {
+    "neutral": "He's dropped his spoon four times. It's not a slippery spoon.",
+    "shy": "I'd rather not go back over there, if that's all right.",
+    "dominant": "One more spoon and he's drinking his soup.",
+    "submissive": "I'll keep going if you say so. I'd rather you didn't.",
+    "teasing": "I may have encouraged the first spoon."
+   },
+   "choices": [
+    {
+     "label": "Take that table yourself",
+     "result": "You bring him five spoons. He gets the message.",
+     "lean": {
+      "shy": 2,
+      "submissive": 1,
+      "affection": 2,
+      "strain": 2
+     },
+     "effects": {
+      "mood": 6,
+      "trust": 1,
+      "respect": 1,
+      "heat": -15
+     }
+    },
+    {
+     "label": "Let her set him straight",
+     "result": "It is short, polite and final. The next table applauds.",
+     "lean": {
+      "dominant": 3,
+      "bold": 1
+     },
+     "effects": {
+      "reputation": 1,
+      "mood": 2,
+      "respect": 1,
+      "heat": -10
+     }
+    },
+    {
+     "label": "Ask her to be patient with him",
+     "result": "She is. It costs her something, and he tips as if he knows.",
+     "lean": {
+      "goodMood": 1
+     },
+     "effects": {
+      "tip": [
+       8,
+       14
+      ],
+      "mood": -8,
+      "strain": 6,
+      "trust": -1,
+      "push": true,
+      "heat": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_merc",
+   "station": "tavern",
+   "needs": "merc",
+   "text": "{merc} is telling the whole tavern about a dungeon. The monster gets bigger with every mug.",
+   "lines": {
+    "neutral": "It was a boar at sunset. It has wings now.",
+    "teasing": "I asked how many heads it had. Now it has three.",
+    "reserved": "People are listening, at least. And drinking.",
+    "shy": "It's a good story. I didn't like the part with the lantern."
+   },
+   "choices": [
+    {
+     "label": "Keep the drinks coming",
+     "result": "The room stays to hear how it ends. It does not end.",
+     "lean": {
+      "goodMood": 1,
+      "bold": 1,
+      "tireless": 1
+     },
+     "effects": {
+      "gold": [
+       10,
+       16
+      ],
+      "stamina": -5,
+      "reputation": 1
+     }
+    },
+    {
+     "label": "Ask for the true version",
+     "result": "It's shorter, and better. The room goes quiet in the right way.",
+     "lean": {
+      "shy": 1,
+      "reserved": 2,
+      "affection": 1
+     },
+     "effects": {
+      "reputation": 1,
+      "mood": 2,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Call it a night for them",
+     "result": "{merc} bows, misses the door, and finds it on the second try.",
+     "lean": {
+      "dominant": 2,
+      "tired": 1
+     },
+     "effects": {
+      "mood": 1,
+      "respect": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_merc_bet",
+   "station": "tavern",
+   "needs": "merc",
+   "text": "{merc} has bet a stranger that nobody here can stack nine mugs. The stranger is looking at Lily.",
+   "lines": {
+    "neutral": "I've done eleven. Nobody asked, so I never said.",
+    "shy": "Everybody is watching. I've only done it when it's empty.",
+    "bold": "Eleven. Tell him eleven, and double it.",
+    "dominant": "My mugs, my rules. I take a share."
+   },
+   "choices": [
+    {
+     "label": "Let her stack them",
+     "result": "Nine. Ten. Eleven. The room loses its mind.",
+     "lean": {
+      "bold": 3,
+      "showy": 1,
+      "tired": -2
+     },
+     "effects": {
+      "tip": [
+       12,
+       20
+      ],
+      "stamina": -5,
+      "reputation": 1,
+      "mood": 3
+     }
+    },
+    {
+     "label": "Bet on her yourself",
+     "result": "You win, and she sees you didn't even look at the mugs.",
+     "lean": {
+      "affection": 2,
+      "submissive": 1
+     },
+     "effects": {
+      "gold": [
+       8,
+       14
+      ],
+      "affection": 1,
+      "mood": 4
+     }
+    },
+    {
+     "label": "Mugs are for drinking",
+     "result": "A chorus of disappointment. Nothing gets broken.",
+     "lean": {
+      "reserved": 2,
+      "work": 1
+     },
+     "effects": {
+      "respect": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "tavern_soupcook",
+   "station": "tavern",
+   "text": "The kitchen pot has caught at the bottom, and there are three bowls promised.",
+   "lines": {
+    "neutral": "It's not burnt. It's smoky. There's a difference and I'm about to sell it.",
+    "easilyTired": "I only sat down for a moment.",
+    "reserved": "I should tell them. They'd rather know.",
+    "teasing": "Smoked soup. A mountain recipe. Very old."
+   },
+   "choices": [
+    {
+     "label": "Tell them and start again",
+     "result": "They wait, and they trust the kitchen a little more.",
+     "lean": {
+      "reserved": 2,
+      "work": 1,
+      "submissive": 1
+     },
+     "effects": {
+      "stock": {
+       "soup": -1
+      },
+      "reputation": 1,
+      "stamina": -4,
+      "respect": 2
+     }
+    },
+    {
+     "label": "Call it smoked soup",
+     "result": "Two of them ask for the recipe.",
+     "lean": {
+      "teasing": 3,
+      "bold": 1
+     },
+     "effects": {
+      "gold": [
+       8,
+       12
+      ],
+      "mood": 2,
+      "respect": -1
+     }
+    },
+    {
+     "label": "Serve cheese instead",
+     "result": "Cheese has never let anybody down.",
+     "lean": {
+      "tired": 1,
+      "shy": 1
+     },
+     "effects": {
+      "stock": {
+       "cheese": -1
+      },
+      "mood": 1
+     }
+    }
+   ]
+  }
+ ]
+}

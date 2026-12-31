@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.13 Shop and tavern shifts: customers, queue and sales.
+ * @plugindesc [TM] v0.14 Shop and tavern shifts: customers, queue and sales.
  * @author Takumi Labs
  * @base TM_Time
  * @orderAfter TM_Time
@@ -541,8 +541,12 @@ TM.Stock = TM.Stock || {};
         const types = size ? [] : ids.slice(0, count);
         while (types.length < count) types.push(randomOf(ids));
         // Signboard: one more of the chosen type, in place of another
-        const sign = who === "player" && !size && TM.Skills
-            ? TM.Skills.signType() : null;
+        // Lily's outfit does the same for her customers (TM_Outfit)
+        const sign = size ? null : who === "player"
+            ? TM.Skills ? TM.Skills.signType() : null
+            : TM.Outfit && TM.Outfit.leanType ? TM.Outfit.leanType() : null;
+        const outfitPct = who === "lily" && TM.Outfit && TM.Outfit.effect
+            ? TM.Outfit.effect("budgetPct") : 0;
         if (sign) {
             const spare = types.map((t, i) => [t, i]).filter(([t]) => t !== sign)
                 .sort(([a], [b]) => types.filter(t => t === b).length -
@@ -556,6 +560,7 @@ TM.Stock = TM.Stock || {};
             const request = order ? order.food || order.drink
                 : randomOf(TYPES[type].items);
             const strength = TM.Time.budgetMultiplier(station, slot) *
+                (1 + outfitPct / 100) *
                 (type === "townsfolk"
                     ? 1 + skill(who, "townBudgetPct") / 100 : 1);
             const [sheet, index] = randomOf(TYPES[type].looks);
@@ -589,8 +594,11 @@ TM.Stock = TM.Stock || {};
         if (data.forecasts.day !== TM.Time.day()) {
             data.forecasts = { day: TM.Time.day(), list: {} };
         }
-        // Shop keys are unchanged, so older saves keep their forecasts
-        const key = (who === "lily" ? "lily:" : "") +
+        // Shop keys are unchanged, so older saves keep their forecasts.
+        // Lily's customers depend on what she wears.
+        const wears = who === "lily" && TM.Outfit && TM.Outfit.id
+            ? TM.Outfit.id() + ":" : "";
+        const key = (who === "lily" ? "lily:" : "") + wears +
             (station === "shop" ? "" : "orders:") + start + ":" + length;
         data.forecasts.list[key] =
             data.forecasts.list[key] ||
