@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.5.1 Map on the left, side panel, swap, peek and join.
+ * @plugindesc [TM] v0.5.2 Map on the left, side panel, swap, peek and join.
  * @author Takumi Labs
  *
  * @help TM_SplitScreen.js
@@ -642,7 +642,7 @@ TM.SplitScreen = TM.SplitScreen || {};
         let y = top + 32;
         if (joined) {
             write(bitmap, "Takings today", x, y, width, 17, "#cfc4ae");
-            write(bitmap, view.money + "G", x + 110, y, 90, 17);
+            write(bitmap, view.money + "G", x + 118, y, 90, 17);
         } else {
             write(bitmap, roaming ? "Wandering the " + NAMES[roaming]
                 : view.stateName, x, y, width, 18, "#ffd24a");

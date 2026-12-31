@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.2.1 Mercenaries: notice board, hiring, trips and reports.
+ * @plugindesc [TM] v0.2.2 Mercenaries: notice board, hiring, trips and reports.
  * @author Takumi Labs
  * @base TM_Craft
  * @orderAfter TM_Craft
@@ -766,7 +766,7 @@ TM.Mercs = TM.Mercs || {};
     };
 
     // A tag pinned to the clock card: how long they still walk
-    const TAG = { width: 150, height: 23, y: 103 };
+    const TAG = { width: 150, height: 27, y: 106 };
 
     class Sprite_TmCrew extends Sprite {
         constructor(width) {
@@ -786,14 +786,19 @@ TM.Mercs = TM.Mercs || {};
             const bitmap = this.bitmap;
             bitmap.clear();
             if (!text) return;
-            bitmap.fillRect(0, 0, TAG.width, TAG.height, "#7a5530");
-            bitmap.fillRect(2, 2, TAG.width - 4, TAG.height - 4,
-                isHome() ? "#f2b83c" : "#f4e6c4");
+            if (TM.Theme && TM.Theme.label) { // TM_UI
+                TM.Theme.label(bitmap, 2, 1, TAG.width - 8, TAG.height - 6,
+                    isHome() ? "#f0c25c" : "");
+            } else {
+                bitmap.fillRect(0, 0, TAG.width, TAG.height, "#7a5530");
+                bitmap.fillRect(2, 2, TAG.width - 4, TAG.height - 4,
+                    isHome() ? "#f2b83c" : "#f4e6c4");
+            }
             bitmap.fontFace = $gameSystem.mainFontFace();
             bitmap.fontSize = 16;
             bitmap.outlineWidth = 0;
             bitmap.textColor = "#3b2a1a";
-            bitmap.drawText(text, 4, 0, TAG.width - 8, TAG.height, "center");
+            bitmap.drawText(text, 6, -2, TAG.width - 16, TAG.height, "center");
         }
     }
 

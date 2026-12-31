@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Skill trees, XP, points and your Stamina.
+ * @plugindesc [TM] v0.4.1 Skill trees, XP, points and your Stamina.
  * @author Takumi Labs
  * @base TM_Lily
  * @orderAfter TM_Lily

@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3.2 Theme, sounds, sparkle, main menu, ledger, first tips.
+ * @plugindesc [TM] v0.4 The look of the shop, sounds, main menu, ledger, tips.
  * @author Takumi Labs
  * @orderAfter TM_Shift
  * @orderAfter TM_SplitScreen
@@ -14,14 +14,24 @@
  *
  * @help TM_UI.js
  *
- * THEME: the side panel, clock, order list and buttons are drawn as wood and
- * parchment. The message and menu windows use img/system/TM_Window.png.
+ * THEME: the side panel is the shop wall with Lily behind the counter and a
+ * wall calendar. Talk is written on the black cloth of her dress. The menus
+ * are books, letters, notices and pattern paper on the work table.
+ * It needs img/tm_ui/ (Wall, Counter, Table, Things) and fonts/TM_Book.woff2
+ * and fonts/TM_Heading.woff2. If one is missing the game still runs, with
+ * MZ's letters or plain colors. The letters are Alegreya, free to use and to
+ * share (fonts/TM_Fonts_License.txt).
+ *
+ * Each screen's paper, cover color, title and things on the table are in the
+ * list LOOKS in this file, by scene name. A new screen without an entry gets
+ * a plain sheet. Other plugins draw with TM.Theme: card, note, label, button,
+ * meter, heading, thing (a picture of Things.png by name), frame, wood.
  *
  * SOUNDS: the files are audio/se/TM_*.ogg. Replace any of them with your own
  * file of the same name.
  *
- * IMPORTANT: copy the picture and all the sound files into your project
- * before you turn this on. MZ stops with a loading error on a missing file.
+ * IMPORTANT: copy all the sound files into your project before you turn this
+ * on. MZ stops with a loading error on a missing sound.
  *
  * An item in TM_Items.json can name its own sound with "sound": "Name"
  * (a file in audio/se, without .ogg).
@@ -55,7 +65,7 @@
  *
  *
  * @param theme
- * @text Wood and parchment theme
+ * @text Look of the shop
  * @type boolean
  * @default true
  *
@@ -563,8 +573,9 @@ var TM = TM || {};
             done(bitmap);
         },
 
-        label(bitmap, x, y, w, h) {
-            paper(bitmap.context, x, y, w, h, { color: "#f8f1df", line: 1.8 });
+        label(bitmap, x, y, w, h, color) {
+            paper(bitmap.context, x, y, w, h,
+                { color: color || "#f8f1df", line: 1.8 });
             done(bitmap);
         },
 
@@ -760,7 +771,9 @@ var TM = TM || {};
         Scene_Save: { kind: "letter", things: [] },
         Scene_Load: { kind: "letter", things: [] },
         Scene_Options: { kind: "slip", name: "Options",
-            things: [["hourglass", 60, 600, 100], ["bell", 800, 606, 100]] }
+            things: [["hourglass", 60, 600, 100], ["bell", 800, 606, 100]] },
+        Scene_GameEnd: { kind: "slip", name: "Game End",
+            things: [["door", 424, 130, 112], ["candle", 60, 596, 104]] }
     };
     const PLAIN = { kind: "slip", things: [] };
     const lookOf = scene => LOOKS[scene.constructor.name] || PLAIN;
@@ -1899,10 +1912,11 @@ var TM = TM || {};
         };
     }
 
-    // A pale pen drawing in the corner of a page with room for it
-    const sketch = window => {
+    // A pale pen drawing in the corner of a page, if the text leaves room
+    // under it. bottom: where the text ends.
+    const sketch = (window, bottom) => {
         const name = window._tmSketch || lookOf(SceneManager._scene).sketch;
-        const size = Math.min(190, window.innerHeight - 190);
+        const size = Math.min(190, window.innerHeight - bottom - 16);
         const c = window.contentsBack.context;
         window.contentsBack.clear();
         if (!name || size < 110) return;
@@ -1936,12 +1950,20 @@ var TM = TM || {};
         const { Page, Rows } = TM.Craft.Parts;
         const _drawRow = Page.prototype.drawTmRow;
         Page.prototype.drawTmRow = function(row, y, height) {
-            if (y > 0 || this._tmRole !== "page") {
+            this._tmBottom = y + height;
+            // A first line that wraps is a sentence, not a heading
+            if (y > 0 || this._tmRole !== "page" ||
+                row !== this._text.split("\n")[0]) {
                 _drawRow.call(this, row, y, height);
-                return;
+            } else {
+                drawHeading(this, row, 0, height, 1);
             }
-            sketch(this);
-            drawHeading(this, row, 0, height, 1);
+        };
+
+        const _setLines = Page.prototype.setLines;
+        Page.prototype.setLines = function(lines) {
+            _setLines.call(this, lines);
+            if (this._tmRole === "page") sketch(this, this._tmBottom || 0);
         };
 
         // Headings inside a list
@@ -1965,26 +1987,30 @@ var TM = TM || {};
 
     // Pages that draw line by line with drawText (journal, Lily's page)
     if (THEME) {
-        const headed = (Base, name) => {
+        const headed = (Base, name, firstOf) => {
             if (!Base) return;
             const _set = Base.prototype[name];
             Base.prototype[name] = function(...args) {
-                this._tmHead = true;
+                const drawn = this._tmDrawn = { head: firstOf(args[0]), y: -1 };
                 _set.apply(this, args);
-                this._tmHead = false;
+                this._tmDrawn = null;
+                if (drawn.y >= 0) sketch(this, drawn.y + this.lineHeight());
             };
             const _text = Base.prototype.drawText;
             Base.prototype.drawText = function(text, x, y, ...rest) {
-                const first = this._tmHead && y === 0 && text;
-                this._tmHead = this._tmHead && !first;
-                if (!first) return _text.call(this, text, x, y, ...rest);
-                sketch(this);
-                drawHeading(this, text, y, this.lineHeight(), 2);
+                const drawn = this._tmDrawn;
+                if (drawn && text) drawn.y = Math.max(drawn.y, y);
+                if (!drawn || y > 0 || !text || text !== drawn.head) {
+                    _text.call(this, text, x, y, ...rest);
+                } else {
+                    drawHeading(this, text, y, this.lineHeight(), 2);
+                }
             };
         };
-        headed(TM.Story && TM.Story.Parts && TM.Story.Parts.Page, "showPage");
+        headed(TM.Story && TM.Story.Parts && TM.Story.Parts.Page, "showPage",
+            page => page && page.lines[0]);
         headed(TM.Traits && TM.Traits.Windows && TM.Traits.Windows.Text,
-            "setLines");
+            "setLines", lines => lines[0]);
     }
 
     // Lily behind the counter, beside the menus

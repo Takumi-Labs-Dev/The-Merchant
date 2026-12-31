@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.3 Turn-based battles for hired crews (front view).
+ * @plugindesc [TM] v0.3.1 Turn-based battles for hired crews (front view).
  * @author Takumi Labs
  * @base TM_Mercs
  * @orderAfter TM_Mercs

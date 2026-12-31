@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.1.1 Decision cards at Lily's station.
+ * @plugindesc [TM] v0.1.2 Decision cards at Lily's station.
  * @author Takumi Labs
  * @base TM_Traits
  * @orderAfter TM_Traits

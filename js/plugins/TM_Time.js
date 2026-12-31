@@ -3,7 +3,7 @@
 //=============================================================================
 /*:
  * @target MZ
- * @plugindesc [TM] v0.4 Day slots, calendar, shift rules and fatigue.
+ * @plugindesc [TM] v0.4.1 Day slots, calendar, shift rules and fatigue.
  * @author Takumi Labs
  * @base TM_SplitScreen
  * @orderAfter TM_SplitScreen
